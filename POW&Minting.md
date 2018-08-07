@@ -1,5 +1,4 @@
 ## 概述
-
 | 源文件             | 类                 |
 | ------------------ | ------------------ |
 | miner.h、miner.cpp | CMinerWork、CMiner |
@@ -60,3 +59,10 @@ bool CMiner::SubmitWork(const vector<unsigned char>& vchWorkData)
 void CMiner::LaunchMiner()
 ```
 
+
+
+## 整理
+
+| 整理者   | 日期       |
+| -------- | ---------- |
+| Chun Gao | 2018.08.06 |
