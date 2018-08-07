@@ -9,3 +9,5 @@ Welcome to the FnFnMvWallet-Pre wiki!
 [[Network]]
 
 [[Block and Transaction]]
+
+[[FAQ]]
