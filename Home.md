@@ -8,4 +8,4 @@ Welcome to the FnFnMvWallet-Pre wiki!
 
 [[Network]]
 
-[[Block]]
+[[Block and Transaction]]
