@@ -5,3 +5,7 @@ Welcome to the FnFnMvWallet-Pre wiki!
 [miner](https://github.com/FissionAndFusion/FnFnWallet-Miner/blob/master/doc/miner.md)
 
 [[POW\&Minting]]
+
+[[P2P]]
+
+[[Block]]
