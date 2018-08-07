@@ -6,6 +6,6 @@ Welcome to the FnFnMvWallet-Pre wiki!
 
 [[POW and Minting]]
 
-[[P2P]]
+[[Network]]
 
 [[Block]]
