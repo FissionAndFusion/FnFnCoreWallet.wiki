@@ -4,10 +4,4 @@ Welcome to the FnFnMvWallet-Pre wiki!
 
 [miner](https://github.com/FissionAndFusion/FnFnWallet-Miner/blob/master/doc/miner.md)
 
-[[POW and Minting]]
-
-[[Network]]
-
-[[Block and Transaction]]
-
 [[FAQ]]
