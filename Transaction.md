@@ -57,7 +57,7 @@ FnFn链采用与比特币一致的 [UTXO 模型](http://8btc.com/article-4381-1.
 
 #### 交易相关类的方法
 
-##### CTransaction类的主要方法:
+##### CTransaction类的主要方法
 1. 设置交易为空
 ```cpp
 void SetNull()
@@ -76,10 +76,96 @@ std::string GetTypeString() const
 ```
 5. 得到交易的Hash,对交易的所有二进制数据作Hash
 ```cpp
-uint256 GetHash() const
+     uint256 GetHash() const
+    {
+        walleve::CWalleveBufStream ss;
+        ss << (*this);
+        return multiverse::crypto::CryptoHash(ss.GetData(),ss.GetSize());
+    }
 ```
-6. 
+6. 得到签名Hash，对除去vchSig字段以外的所有字段Hash。
+```cpp
+    uint256 GetSignatureHash() const
+    {
+        walleve::CWalleveBufStream ss;
+        ss << nVersion << nType << nLockUntil << hashAnchor << vInput << sendTo << nAmount << nTxFee << vchData;
+        return multiverse::crypto::CryptoHash(ss.GetData(),ss.GetSize());
+    }
+```
+7. 得到找零的金额。
+```cpp
+    int64 GetChange(int64 nValueIn) const
+    {
+        return (nValueIn - nAmount - nTxFee);
+    }
+```
+##### CTxOutput类的主要方法
+1. 清空输出
+```cpp
+void SetNull();
+```
+2. 判断输出是否为空。
+```cpp
+bool IsNull() const ;
+```
+3. 判断输出是否被锁住了。
+```cpp
+bool IsLocked(int nBlockHeight) const { return (nBlockHeight < nLockUntil); } 
+```
+如果传入的块高度比冻结高度小，那么就被锁住了。
 
+4. 把输出转换为字符串的形式
+```cpp
+std::string ToString() const ;
+```
+输出的字符串形式为以下形式（输出地址的十六进制字符串，输出的额度，冻结至区块高度）：
+```
+TxOutput : (12a2b124c214ccdef , 0.1  ,  25231 )   
+```
+##### CAssembledTx类的主要方法
+1. 设置交易为空
+```cpp
+ void SetNull();
+```
+2. 计算找零
+```cpp
+    int64 GetChange() const
+    {
+        return (nValueIn - nAmount - nTxFee);
+    }
+```
+3. 通过输出的序号得到相应的输出
+```cpp
+    const CTxOutput GetOutput(int n=0) const
+    {
+        if (n == 0)
+        {
+            return CTxOutput(sendTo,nAmount,nLockUntil);
+        }
+        else if (n == 1)
+        {
+            return CTxOutput(destIn,GetChange(),0);
+        }
+        return CTxOutput();
+    }
+```
+输入参数为0的时候得到的是发送给别的钱包的输出。
+输入参数为1的时候得到的是给自己钱包找零的输出。
+如果输入参数为其他，那么构造的是空的输出。
+
+##### CTxContxt类的主要方法
+1. 获取交易的所有输入金额总和
+```cpp
+     int64 GetValueIn() const
+    {
+        int64 nValueIn = 0;
+        for (int i = 0;i < vInputValue.size();i++)
+        {
+            nValueIn += vInputValue[i].first;
+        }
+        return nValueIn;
+    }
+```
 
 | 整理者   | 日期       |
 | -------- | ---------- |
