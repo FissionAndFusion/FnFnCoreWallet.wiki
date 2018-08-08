@@ -57,10 +57,43 @@ bool IsOrigin() const;
 ```
 起源区块的意思就是分支的最开始的那一块区块，主链的创世区块也是一种起源区块。
 
+4. 判断区块是否是主链区块。
+```cpp
+bool IsPrimary() const;
+```
+5. 判断区块是否是PoW共识算法生成的块。是通过矿机费用的交易类型判断的,如果出块交易的类型是Pow，那么此区块就是Pow块
+``` cpp
+    bool IsProofOfWork() const
+    {
+        return (txMint.nType == CTransaction::TX_WORK);
+    }
+```
+6. 得到块的信标
+```cpp
+uint64 GetBlockBeacon(int idx = 0) const;
+```
+该方法得到的信标值用来参与BlockIndex的计算，BlockIndex是块链以文件的方式存储到节点本地，通过BlockIndex与块关联上，提高在块文件中
+查找block的效率。
 
-CBlock类中提供IsOrigin和IsPrimary的判断区块类型的方法就是通过按位与，位移等运算取到对应的位来判断。
+7. 得到块的Trust值
+```cpp
+uint64 GetBlockTrust() const;
+```
+该方法得到的Trust值用来参与BlockIndex的计算,同上。
 
-最后，没有单独给一个区块的Hash字段，是即时计算出来的，计算除去vtx，vchSig字段外所有字段的Hash，就是一个区块的Hash:
+8. 构建Merkle Tree，并返回Merkle Tree root
+```cpp
+    uint256 BuildMerkleTree(std::vector<uint256>& vMerkleTree) const; // 返回Merkle Tree的root
+    
+    uint256 CalcMerkleTreeRoot() const
+    {
+        std::vector<uint256> vMerkleTree; //临时存放树的节点的vector对象，用于辅助计算Merkle tree root
+        return BuildMerkleTree(vMerkleTree);
+    }
+```
+对Merkle Tree的详细理解，可以参考这篇[文章](https://blog.csdn.net/wo541075754/article/details/54632929)。
+
+9. 得到区块的Hash.
 ```cpp
     uint256 GetHash() const
     {
@@ -69,3 +102,4 @@ CBlock类中提供IsOrigin和IsPrimary的判断区块类型的方法就是通过
         return multiverse::crypto::CryptoHash(ss.GetData(),ss.GetSize());
     }
 ```
+计算除去vtx，vchSig字段外所有字段的Hash，就是一个区块的Hash。
