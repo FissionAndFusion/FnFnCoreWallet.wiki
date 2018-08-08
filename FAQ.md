@@ -8,4 +8,4 @@
   A. 被添加的远程节点需要在其对应的conf配置文件中添加一行listen配置
 
 - Q. 配置完成MySQL后，查看日志，发现multiverse启动不成功的状况，怎么解决？ <br>
-  A. 删除multiverse数据库中的表格，删除本地block文件夹下的dat文件，重启MySQL服务，这样就可以正常启动multiverse了。推荐退出multiverse服务用multiverse stop命令
+  A. 删除multiverse数据库中的表格，删除本地block文件夹下的dat文件，重启MySQL服务，这样就可以正常启动multiverse了。推荐退出multiverse服务用multiverse stop命令，降低一些数据损坏的概率。
