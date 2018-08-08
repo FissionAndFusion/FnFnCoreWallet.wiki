@@ -46,16 +46,40 @@ FnFn链采用与比特币一致的 [UTXO 模型](http://8btc.com/article-4381-1.
 ---
 
 #### 类的关系
-CTxIn 表示交易的一条输入，对应前序交易的一个UTXO输出，其实CTxIn类就以复合方式（没用继承）复用了CTxOutPoint类
-CDestination 表示交易的一个输出地址
-CTxOutPoint 表示一个输出，以(wallet_pubkey,nIndex)这样的二元结构表示一个输出
-CTxOutput 表示一个输出所输出的Detail，比如输出额度(nAmount)，输出地址(CDestination)等。
-CTransaction表示一个交易，一个交易可能有多个输入和多个输出
-CTxUnspent 表示一个UTXO， 继承了CTxOutPoint类，以复合方式复用了CTxOutput类，也就是输出的Detail
-CAssembledTx 表示一个已经被打包进区块的交易，继承了CTransaction。
-CTxIndex  表示一个交易的索引，把一个交易与本地节点存储的文件和偏移关联上，用于快速定位查找块文件中的交易
+- CTxIn 表示交易的一条输入，对应前序交易的一个UTXO输出，其实CTxIn类就以复合方式（没用继承）复用了CTxOutPoint类
+- CDestination 表示交易的一个输出地址
+- CTxOutPoint 表示一个输出，以(wallet_pubkey,nIndex)这样的二元结构表示一个输出
+- CTxOutput 表示一个输出所输出的Detail，比如输出额度(nAmount)，输出地址(CDestination)等。
+- CTransaction表示一个交易，一个交易可能有多个输入和多个输出
+- CTxUnspent 表示一个UTXO， 继承了CTxOutPoint类，以复合方式复用了CTxOutput类，也就是输出的Detail
+- CAssembledTx 表示一个已经被打包进区块的交易，继承了CTransaction。
+- CTxIndex  表示一个交易的索引，把一个交易与本地节点存储的文件和偏移关联上，用于快速定位查找块文件中的交易
 
 #### 交易相关类的方法
+
+##### CTransaction类的主要方法:
+1. 设置交易为空
+```cpp
+void SetNull()
+```
+2. 判断交易是否为空,通过输入是否为空和输出地址是否为空作为判断依据
+```cpp
+bool IsNull() const;
+```
+3. 判断交易类型是否是普通交易
+```cpp
+bool IsMintTx() const;
+```
+4. 得到交易类型的可读的文本表示
+```cpp
+std::string GetTypeString() const
+```
+5. 得到交易的Hash,对交易的所有二进制数据作Hash
+```cpp
+uint256 GetHash() const
+```
+6. 
+
 
 | 整理者   | 日期       |
 | -------- | ---------- |
