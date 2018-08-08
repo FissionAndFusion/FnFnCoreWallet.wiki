@@ -34,7 +34,7 @@ FnFn链采用与比特币一致的 [UTXO 模型](http://8btc.com/article-4381-1.
 2. hashAnchor字段，用于指明当前交易适用于特定一个或多个分支。
 3. vInput,就是UTXO模型中的多个交易的输入，也就是资金来源，就是前序交易的UTXO输出，用(PreTxId,nIndex)二元结构表示一个输入或是前序交易的输出。
 4. sendTo, 输出地址，也就是资金的去向。可以简单理解为钱包地址或者模板ID，但是实际上是一个公钥地址+公钥前缀(0x01)或模板ID+模板前缀(0x02)，因为钱包的地址是通过对钱包公钥作Hash和最后做一道Base58编码转换成的可读的文本表示。
-5. nAmount,输出金额，也就是该交易所有输出的总计（合）。 
+5. nAmount,输出金额，也就是该交易所有输出的总计（合）。
 6. nTxFee,交易费，相当于给矿工的钱，最后需要打包到Block中的txMint字段中
 
 <b>注意</b>： 输入输出中隐含了找零机制，关系是 ： 找零 = vInput - nAmount - nTxFee
@@ -46,6 +46,14 @@ FnFn链采用与比特币一致的 [UTXO 模型](http://8btc.com/article-4381-1.
 ---
 
 #### 类的关系
+CTxIn 表示交易的一条输入，对应前序交易的一个UTXO输出，其实CTxIn类就以复合方式（没用继承）复用了CTxOutPoint类
+CDestination 表示交易的一个输出地址
+CTxOutPoint 表示一个输出，以(wallet_pubkey,nIndex)这样的二元结构表示一个输出
+CTxOutput 表示一个输出所输出的Detail，比如输出额度(nAmount)，输出地址(CDestination)等。
+CTransaction表示一个交易，一个交易可能有多个输入和多个输出
+CTxUnspent 表示一个UTXO， 继承了CTxOutPoint类，以复合方式复用了CTxOutput类，也就是输出的Detail
+CAssembledTx 表示一个已经被打包进区块的交易，继承了CTransaction。
+CTxIndex  表示一个交易的索引，把一个交易与本地节点存储的文件和偏移关联上，用于快速定位查找块文件中的交易
 
 #### 交易相关类的方法
 
