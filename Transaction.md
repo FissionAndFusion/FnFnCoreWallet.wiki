@@ -66,7 +66,7 @@ void SetNull()
 ```cpp
 bool IsNull() const;
 ```
-3. 判断交易类型是否是普通交易
+3. 判断交易类型是否是矿机器交易
 ```cpp
 bool IsMintTx() const;
 ```
