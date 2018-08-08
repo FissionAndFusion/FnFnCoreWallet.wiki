@@ -7,21 +7,47 @@
 
 ### 交易的数据结构
 ---
-FnFn链采用与比特币一致的 UTXO 模型记录交易，弱化了账户的概念。CTransaction类表示一笔交易，类成员有如下字段：
+FnFn链采用与比特币一致的 [UTXO 模型](http://8btc.com/article-4381-1.html)记录交易，弱化了账户的概念。CTransaction类表示一笔交易，类成员有如下字段：
 ```cpp
- uint16 nVersion;
-    uint16 nType;
-    uint32 nLockUntil;
-    uint256 hashAnchor;
-    std::vector<CTxIn> vInput;
-    CDestination sendTo;
-    int64 nAmount;
-    int64 nTxFee;
-    std::vector<uint8> vchData;
-    std::vector<uint8> vchSig;
+    uint16 nVersion;  //版本号,目前交易版本为 0x0001
+    uint16 nType;     // 类型, 区分公钥地址交易、模板地址交易、即时业务交易和跨分支交易
+    uint32 nLockUntil; // 交易冻结至高度为 nLockUntil 区块
+    uint256 hashAnchor; // 交易有效起始区块 HASH
+    std::vector<CTxIn> vInput; // 前序交易输出列表,包含前序交易 ID 和输出点序号
+    CDestination sendTo; // 输出地址
+    int64 nAmount;       // 输出金额
+    int64 nTxFee;        // 网络交易费 
+    std::vector<uint8> vchData; // 输出参数(模板地址参数、跨分支交易共轭交易)
+    std::vector<uint8> vchSig;   // 交易签名
 ```
+1. nType字段表示此交易的类型，以enum class的方式表示：
+```cpp
+    enum 
+    {
+        TX_TOKEN    = 0x0000,  // 待定
+        TX_CERT     = 0xff00,  // 待定
+        TX_GENESIS  = 0x0100,  // 创世区块需要打包的交易
+        TX_STAKE    = 0x0200,  // 代表普通的转账交易？  待定
+        TX_WORK     = 0x0300,  // PoW共识算法生成的块打包的交易
+    };
+```
+2. hashAnchor字段，用于指明当前交易适用于特定一个或多个分支。
+3. vInput,就是UTXO模型中的多个交易的输入，也就是资金来源，就是前序交易的UTXO输出，用(PreTxId,nIndex)二元结构表示一个输入或是前序交易的输出。
+4. sendTo, 输出地址，也就是资金的去向。可以简单理解为钱包地址或者模板ID，但是实际上是一个公钥地址+公钥前缀(0x01)或模板ID+模板前缀(0x02)，因为钱包的地址是通过对钱包公钥作Hash和最后做一道Base58编码转换成的可读的文本表示。
+5. nAmount,输出金额，也就是该交易所有输出的总计（合）。 
+6. nTxFee,交易费，相当于给矿工的钱，最后需要打包到Block中的txMint字段中
 
+<b>注意</b>： 输入输出中隐含了找零机制，关系是 ： 找零 = vInput - nAmount - nTxFee
 
+7. vchData, 输出参数(模板地址参数、跨分支交易共轭交易) 待定，暂时不很清楚详细用途，白皮书看不明白。模板很类似BTC中的[脚本](https://blog.csdn.net/pony_maggie/article/details/73656597)。
+8. vchSig, 交易签名
+
+### 涉及到交易相关的类的关系及方法
+---
+
+#### 类的关系
+
+#### 交易相关类的方法
 
 | 整理者   | 日期       |
 | -------- | ---------- |
