@@ -21,9 +21,11 @@
 |       |ssSend[2]|CWalleveBufStream|发送流|
 #### 主要函数
 ```cpp
-void Activate() 		              //初始化                          
+void Activate()； 		               //初始化                          
 void Read(size_t nLength,CompltFunc fnComplt); //接收消息，并回调（由子类mvpeer调用）
-void Write();//发送ssSend流|
+void Write();                                  //发送ssSend流
 void HandleRead(std::size_t nTransferred,CompltFunc fnComplt);//读消息
-void HandleWriten(std::size_t nTransferred);//写消息
+void HandleWriten(std::size_t nTransferred);   //写消息
+const boost::asio::ip::tcp::endpoint GetRemote();//参考CIOClient
+const boost::asio::ip::tcp::endpoint GetLocal();//参考CIOClient
 ```
