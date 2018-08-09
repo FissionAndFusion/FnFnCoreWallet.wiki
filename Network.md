@@ -15,12 +15,15 @@
 |类	|变量名称	|类型		|描述                               |
 |-------|---------------|---------------|----------------------------------|
 |CPeer 	| nNonce	|uint64 	|创建的时候生成的随机数peernet中唯一标识|
-|	|pClient	|CIOClient*	|基础通讯对象|
+|	|pClient	|CIOClient*	|基础通讯对象,此类多数方法均借由调用此对象方法实现|
 |	|pPeerNet	|CPeerNet *	|p2p网络对象                        |
 |       |ssRecv|CWalleveBufStream|接收流|
 |       |ssSend[2]|CWalleveBufStream|发送流|
 #### 主要函数
-|函数名				                      |描述                           |
-|-----------------------------------------------------|-------------------------------|
-|void CPeer::Activate() 		              |初始化                          |
-|void CPeer::Read(size_t nLength,CompltFunc fnComplt) |读取消息，并回调（子类mvpeer中调用）|
+```cpp
+void Activate() 		              //初始化                          
+void Read(size_t nLength,CompltFunc fnComplt); //接收消息，并回调（由子类mvpeer调用）
+void Write();//发送ssSend流|
+void HandleRead(std::size_t nTransferred,CompltFunc fnComplt);//读消息
+void HandleWriten(std::size_t nTransferred);//写消息
+```
