@@ -28,8 +28,3 @@ const boost::asio::ip::tcp::endpoint GetRemote();//参考CIOClient
 const boost::asio::ip::tcp::endpoint GetLocal();//参考CIOClient
 ```
 ---
-## CMvPeer简述
-￥%……&×（
-|源文件  	     |      类            |       基类|
-| -------------------|------------------- |----------|
-|mvpeer.h,mvpeer.cpp     |	    CMvPeer|CPeer|
