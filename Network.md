@@ -1,15 +1,13 @@
 # P2P network
 
-## CPeer
+## CPeer简述
+  peer为p2p的基本类，通过封装CIOClient类对象实现netio;
 
 |源文件  	     |      类            |
 | -------------------|------------------- |
 |peer.h,peer.cpp     |	    CPeer         |
 
-## 简述
-  peer为p2p的基本类，通过封装CIOClient类对象实现netio;
-
-## 主要变量及函数
+### 主要变量及函数
 #### 主要变量
 
 |类	|变量名称	|类型		|描述                               |
@@ -29,3 +27,9 @@ void HandleWriten(std::size_t nTransferred);   //写消息
 const boost::asio::ip::tcp::endpoint GetRemote();//参考CIOClient
 const boost::asio::ip::tcp::endpoint GetLocal();//参考CIOClient
 ```
+---
+## CMvPeer简述
+￥%……&×（
+|源文件  	     |      类            |       基类|
+| -------------------|------------------- |----------|
+|mvpeer.h,mvpeer.cpp     |	    CMvPeer|CPeer|
