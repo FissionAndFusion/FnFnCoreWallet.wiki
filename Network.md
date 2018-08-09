@@ -1,9 +1,10 @@
 ###P2P network
 
 #--CPeer
-|源文件  		|类|
+|源文件  	     |类                   |
 | ------------------ | ------------------ |
-|peer.h,peer.cpp     |	CPeer|
+|peer.h,peer.cpp     |	CPeer             |
+
 #简述
 peer为p2p的基本类
 
