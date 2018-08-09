@@ -7,7 +7,7 @@
 |peer.h,peer.cpp     |	    CPeer         |
 
 ## 简述
-  peer为p2p的基本类
+  peer为p2p的基本类，通过封装CIOClient类对象实现netio;
 
 ## 主要变量及函数
 #### 主要变量
