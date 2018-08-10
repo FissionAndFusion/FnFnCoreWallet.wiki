@@ -9,3 +9,6 @@
 
 - Q. 配置完成MySQL后，查看日志，发现multiverse启动不成功的状况，怎么解决？ <br>
   A. 删除multiverse数据库中的表格，删除本地block文件夹下的dat文件，重启MySQL服务，这样就可以正常启动multiverse了。推荐退出multiverse服务用multiverse stop命令，降低一些数据损坏的概率。
+
+- Q. multiverse miner一直在运行，但是长时间不出块，是什么原因？ <br>
+  A. 暂时找不到原因，临时解决方案重启miner挖矿程序。不像是内存泄漏导致的原因，内存也没有一直在涨，日志磁盘也没满。
