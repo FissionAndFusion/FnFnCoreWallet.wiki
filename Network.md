@@ -111,7 +111,7 @@ bool HandleEvent(CWalleveEventPeerNetClose& eventClose);
 |类	|变量名称	|类型		|描述|
 |-------|---------------|---------------|----------------------------------|
 |CEndpointManager|mngrNode|CNodeManager|节点管理对象|
-||mapAddressStatus|std::map\<boost::asio::ip::address,CAddressStatus>||
+||mapAddressStatus|std::map\<boost::..address,CAddressStatus>|地址状态|
 |CAddressStatus|nScore|int |评分,评估惩罚-500到+100|
 ||nLastSeen|longlong|上次尝试时间|
 ||nBanTo|longlong|禁止到_时间|
