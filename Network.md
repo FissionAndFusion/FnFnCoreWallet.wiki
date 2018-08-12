@@ -158,3 +158,7 @@ bool InBoundAttempt(int64 ts);//尝试访问
 void Reward(int nPoints,int64 ts);//奖励,增加评分,减少访问间隔
 void Penalize(int nPoints,int64 ts);//惩罚,降低,增加访问间隔+50
 ```
+
+|整理者|日期|
+|---|--|
+|xp|TODO|
