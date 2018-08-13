@@ -143,5 +143,96 @@ ready：
 
 ### 消息：
 
+* added （Core->LWS）与主题业务相关的具体对象的新增操作
+  * name string 主题名称
+  * id string `sub`消息中携带的标识符
+  * object 主题业务相关的具体对象
+* changed（Core->LWS）修改（作为预留的消息类型）
+  * name string 主题名称
+  * id string `sub`消息中携带的标识符
+  * object 主题业务相关的具体对象
+* removed（Core->LWS）删除（作为预留的消息类型）
+  * name string 主题名称
+  * id string `sub`消息中携带的标识符
+  * object 主题业务相关的具体对象
+
 ### 过程解释：
+
+当订阅操作完成，并且链上的相关数据改变时，Core便会将这些改变以数据消息的形式发送到LWS。LWS接收到数据消息的时候先确认消息的操作类型，再确认消息携带的topic类别并（通过本地与订阅操作绑定的回调函数）进行特定的处理。
+
+站在LWS角度，每次接收到数据消息都表示链上数据已发生变化。由于是链上数据，数据本身只可能发生add不太可能发生change以及remove，所以我们主要围绕added消息类型进行设计，changed和removed作为预留的数据消息类型保留。
+
+added：
+
+```json
+{"msg":"added", "name":"all-block", "id":"1123581321", "object":{}}
+```
+
+changed:
+
+```json
+{"msg":"changed", "name":"something-changed", "id":"1123581321", "object":{}}
+```
+
+removed:
+
+```json
+{"msg":"removed", "name":"something-removed", "id":"1123581321", "object":{}}
+```
+
+### 主题与业务对象说明：
+
+暂略
+
+## 远程过程调用
+
+### 消息：
+
+* method（LWS->Core）
+  * method string 调用的方法名称
+  * params 方法的参数
+  * id string 本次调用由LWS生成的标识符
+* result（Core->LWS）
+  * id string method消息中携带的标识符
+  * error uint8 可选整型，用于标识错误类型，0：未找到对应的远程方法
+  * result repeat object 调用返回值，类型为与调用相关的业务对象数组，长度大于等于0
+
+### 过程解释：
+
+远程过程调用作为协议的另一个重要组成部分，主要用于实现REQ-REP模型，同时也是LWS主动发起的与业务相关的请求的唯一方式（“订阅管理”非业务相关）。
+
+LWS的交易数据上链，以及主动实现与链上数据的同步均可使用远程过程调用的方式标准化实现。method消息中的字段可以与http协议中的url相类比，如：
+
+```url
+/sendtransaction?data=0x00000001b&nonce=0x11&id=11010
+```
+
+，其中method对应于path。
+
+调用执行前Core先检查是否存在对应的方法，如果存在则执行该方法并通过`result`消息返回结果到LWS。
+
+如果不存在对应的方法或者方法内部出现异常则通过`result`消息返回错误信息到LWS。
+
+method：
+
+```json
+{"msg":"method", "method":"sendtransaction", "params":{}, "id":"11010"}
+```
+
+result：
+
+```json
+{"msg":"result", "id":"11010", error:0, "result":[]}
+```
+
+### 参数类型与返回值类型说明
+
+暂略
+
+## 修改记录
+
+| 日期       | 版本 | 内容 | 修改人   |
+| ---------- | ---- | ---- | -------- |
+| 2018-08-09 | 0.1  | pre1 | Chun Gao |
+| 2018-08-13 | 0.2  | pre2 | Chun Gao |
 
