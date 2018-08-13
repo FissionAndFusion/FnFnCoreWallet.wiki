@@ -1,2 +1,391 @@
 ### 命令行及其实现细节
 
+#### getblockcount
+
+1. 用法
+```bash
+   multiverse getblockcount [fork=0]
+```
+2. 命令详解
+
+   根据特定分支Hash来查询分支的区块数量
+- 后面跟着的fork参数是Fork Hash的十六进制字符串（Hex String）表示
+- 默认的分支是主链，主链是特殊的分支 fork hash为0
+
+3. 命令基本实现
+
+- 首先通过fork hash的Hex String得到fork hash的uint256的形式。
+```cpp
+ const uint256 GetForkHash(const json_spirit::Array& params,int index)
+{
+    uint256 fork;
+    if (params.size() > index) 
+    { 
+        fork.SetHex(params[index].get_str());
+    }
+    /*
+     如果fork hash为0,那么表示的就是创世区块的Hash，
+     也就是主链的fork hash
+    */
+    if (fork == 0) 
+    {
+        fork = pCoreProtocol->GetGenesisBlockHash();
+    }
+    return fork;
+}
+```
+
+- 通过Service模块的接口GetBlcokCount来根据fork hash查出特定分支的区块数量
+```cpp
+int  GetBlockCount(const uint256& hashFork);
+```
+
+- Service模块的GetBlockCount通过mapForkStatus这个map数据结构来查出特定分支的状态，从而得到区块数量
+```cpp
+int CService::GetBlockCount(const uint256& hashFork)
+{
+    //加读锁，暂时不用care
+    boost::shared_lock<boost::shared_mutex> rlock(rwForkStatus);
+
+    // mapForkStatus 建立 （forkhash => ForkStatus）的映射关系，可以通过Hash查询到特定fork的状态
+
+    //mapForkStatus是Service模块初始调用的时候通过WorldLine模块的GetForkStatus接口得到的
+    map<uint256,CForkStatus>::iterator it = mapForkStatus.find(hashFork);
+    if (it != mapForkStatus.end())
+    {
+        //分支区块数量 = 分支最后一个区块高度 + 1,因为高度是从0开始的
+        return ((*it).second.nLastBlockHeight + 1);
+    }
+    return 0;
+}
+```
+
+#### getforkcount
+
+1. 用法
+```bash
+   multiverse getforkcount
+```
+2. 命令详解
+
+   得到所有分支的数量
+- 无子参数
+- 如果只有一条主链条，那么该命令返回1，也就是说这个命令返回的值至少 >= 1,任何情况下必须有一条主链。
+
+3. 命令基本实现
+
+- 通过调用Service模块的GetForkCount接口来直接查询所有分支数量
+```cpp
+ int  GetForkCount();
+```
+
+- Service模块的GetForkCount直接通过mapForkStatus.size()方法得到分支的数量，也就是std::map中key的数量
+```cpp
+int  CService::GetForkCount()
+{
+    return mapForkStatus.size();
+}
+```
+
+#### listpeer
+
+1. 用法
+```bash
+   multiverse listpeer
+```
+2. 命令详解
+
+   得到P2P网络内互连的节点列表信息
+- 无子参数
+- 结果返回json数组
+
+3. 命令基本实现
+
+- 通过Service模块的GetPeers接口得到节点列表,并把列表转为json数组形式返回
+```cpp
+vector<network::CMvPeerInfo> vPeerInfo;
+    pService->GetPeers(vPeerInfo);
+```
+
+- GetPeers接口首先构造WalleveEventPeerNetGetPeers类型的事件，通过NetWork模块的DispatchEvent方法把事件分发出去，同步返回结果，也就是节点列表。
+```cpp
+void CService::GetPeers(vector<network::CMvPeerInfo>& vPeerInfo)
+{
+    vPeerInfo.clear();
+    CWalleveEventPeerNetGetPeers eventGetPeers(0);
+    if (pNetwork->DispatchEvent(&eventGetPeers))
+    {
+        vPeerInfo.reserve(eventGetPeers.result.size());
+        for (unsigned int i = 0;i < eventGetPeers.result.size();i++)
+        {
+            vPeerInfo.push_back(static_cast<network::CMvPeerInfo&>(eventGetPeers.result[i]));
+        }
+    }
+}
+```
+
+#### getpeercount
+
+1. 用法
+```bash
+   multiverse getpeercount
+```
+2. 命令详解
+
+   得到P2P网络内互连的节点的数量
+- 无子参数
+- 返回值 >= 1
+
+3. 命令基本实现
+
+- 通过Service模块的GetPeerCount接口直接得到节点数量
+```cpp
+ int GetPeerCount();
+```
+
+- GetPeerCount通过构造CWalleveEventPeerNetGetCount事件类型，再通过NetWork模块的DispatchEvent方法分发出去，同步返回结果。
+```cpp
+int CService::GetPeerCount()
+{
+    CWalleveEventPeerNetGetCount eventGetPeerCount(0);
+    if (pNetwork->DispatchEvent(&eventGetPeerCount))
+    {
+        return eventGetPeerCount.result;
+    }
+    return 0;
+}
+```
+
+#### stop
+
+1. 用法
+```bash
+   multiverse stop
+```
+2. 命令详解
+
+   停止关闭节点服务，正常退出。
+- 无子参数
+- 推荐的退出方式，降低数据损坏概率
+
+3. 命令基本实现
+
+- 通过调用Service模块的Shutdown接口实现服务停止
+```cpp
+ pService->Shutdown();
+```
+
+- Shutdown方法通过调用extern声明的外部函数MvShutdown()来实现停止
+```cpp
+void MvShutdown()
+{
+    //mvEntry是CMvEntry类型，为整个程序运行的实例变量
+    mvEntry.Stop();
+}
+```
+
+#### addnode
+
+1. 用法
+```bash
+   multiverse addnode [node_ip or node_domain]
+```
+2. 命令详解
+
+   添加节点
+- 子参数不能省略
+- 子参数可以是节点的IP地址，也可以是节点的域名地址
+
+3. 命令基本实现
+
+- 通过Service模块的AddNode接口添加节点.
+```cpp
+ bool AddNode(const walleve::CNetHost& node);
+```
+
+- 通过NetWork模块DispatchEvent方法分发CWalleveEventPeerNetAddNode类型的事件，添加结果同步返回
+```cpp
+bool CService::AddNode(const CNetHost& node)
+{
+    CWalleveEventPeerNetAddNode eventAddNode(0);
+    eventAddNode.data = node;
+    return pNetwork->DispatchEvent(&eventAddNode);
+}
+```
+
+#### removenode
+
+1. 用法
+```bash
+   multiverse removenode [node_ip or node_domain]
+```
+2. 命令详解
+
+   删除节点
+- 子参数不能省略
+- 子参数可以是节点的IP地址，也可以是节点的域名地址
+
+3. 命令基本实现
+
+- 通过Service模块的RemoveNode接口删除节点。
+```cpp
+bool RemoveNode(const walleve::CNetHost& node);
+```
+
+- 通过NetWork模块DispatchEvent方法分发CWalleveEventPeerNetRemoveNode类型的事件，删除结果同步返回
+```cpp
+bool CService::RemoveNode(const CNetHost& node)
+{
+    CWalleveEventPeerNetRemoveNode eventRemoveNode(0);
+    eventRemoveNode.data = node;
+    return pNetwork->DispatchEvent(&eventRemoveNode);
+}
+```
+
+#### getlocation
+
+1. 用法
+```bash
+   multiverse getlocation [block hash]
+```
+2. 命令详解
+
+   得到特定区块的位置，返回区块所在的分支(uint256型的fork hash)和高度
+- 子参数不能省略
+- 子参数block hash是区块Hash的十六进制字符串(Hex String)
+
+3. 命令基本实现
+
+- 通过Service模块的GetBlockLocation接口直接得到区块位置
+```cpp
+bool GetBlockLocation(const uint256& hashBlock,uint256& hashFork,int& nHeight);
+```
+
+- GetBlockLocation接口通过WorldLine模块的GetBlockLocation接口来得到区块位置
+```cpp
+bool CService::GetBlockLocation(const uint256& hashBlock,uint256& hashFork,int& nHeight)
+{
+    return pWorldLine->GetBlockLocation(hashBlock,hashFork,nHeight);
+}
+```
+
+- WorldLine模块通过调用CBlockBase类的RetrieveIndex方法来通过数据库查询到特定的区块索引，然后根据索引得到区块所在分支的fork hash和高度。
+```cpp
+bool CWorldLine::GetBlockLocation(const uint256& hashBlock,uint256& hashFork,int& nHeight)
+{
+    // 通过区块的hash来查找区块的索引
+    CBlockIndex* pIndex = NULL;
+    if (!cntrBlock.RetrieveIndex(hashBlock,&pIndex))
+    {
+        return false;
+    }
+    //索引可以直接得到区块的fork hash和区块高度
+    hashFork = pIndex->GetOriginHash();
+    nHeight = pIndex->GetBlockHeight();
+    return true;
+}
+```
+
+#### getblockhash
+
+1. 用法
+```bash
+   multiverse getblockhash [index] [fork hash=0]
+```
+2. 命令详解
+
+   根据区块索引和fork hash得到特定分支上的区块hash（Hex String）
+- 子参数index不能省略，子参数 fork hash可以省略，如果省略就默认为0,特定为主链。如果不省略，那么就传入指定的fork hash为Hex String形式
+- 子参数index表示索引，可以理解成区块高度
+
+3. 命令基本实现
+
+- 把传入的index转换为区块高度用int表示，把传入的fork hash的Hex String转换为uint256类型的fork hash。然后通过转换之后的fork hash和区块高度调用Service模块的GetBlockHash接口来查询区块hash。
+```cpp
+    int nHeight = params[0].get_int();
+    uint256 fork = GetForkHash(params,1);
+    uint256 hash = 0;
+    if (!pService->GetBlockHash(fork,nHeight,hash))
+    {
+        throw JSONRPCError(RPC_INVALID_PARAMETER, "Block number out of range.");
+    }
+    return (hash.GetHex());
+```
+
+- 详解在以下注释中
+```cpp
+bool CService::GetBlockHash(const uint256& hashFork,int nHeight,uint256& hashBlock)
+{
+    //如果传入的高度索引为负数，那么就返回指定分支上最后一个区块的hash
+    if (nHeight < 0)
+    {
+        boost::shared_lock<boost::shared_mutex> rlock(rwForkStatus);
+        map<uint256,CForkStatus>::iterator it = mapForkStatus.find(hashFork);
+        if (it == mapForkStatus.end())
+        {
+            return false;
+        }
+        hashBlock = (*it).second.hashLastBlock;
+        return true;
+    }
+    //如果传入的高度索引大于等于0,那么就通过WorldLine模块的GetBlockHash接口得到指定分支上的区块hash
+    return pWorldLine->GetBlockHash(hashFork,nHeight,hashBlock);
+}
+```
+
+- WorldLine模块中的GetBlockHash，详解在注释中。
+```cpp
+bool CWorldLine::GetBlockHash(const uint256& hashFork,int nHeight,uint256& hashBlock)
+{
+    CBlockIndex* pIndex = NULL;
+    //通过BlockBase的RetrieveFork接口查询到指定分支最后一个区块的索引Index，与指定高度对比，一旦高度超出最后一个区块的高度，那么越界
+    if (!cntrBlock.RetrieveFork(hashFork,&pIndex) || pIndex->GetBlockHeight() < nHeight)
+    {
+        return false;
+    }
+    //然后通过Index得到的区块高度与指定高度对比，逐步向前区块查询，找到通过索引的GetBlockHash方法得到区块Hash
+    while (pIndex != NULL && pIndex->GetBlockHeight() > nHeight)
+    {
+        pIndex = pIndex->pPrev;
+    }
+    hashBlock = !pIndex ? 0 : pIndex->GetBlockHash();
+    return (pIndex != NULL);
+}
+```
+
+#### getblock
+
+1. 用法
+```bash
+   multiverse getblock [block hash]
+```
+2. 命令详解
+
+   根据block hash得到特定区块的详情。
+- 子参数不能省略
+- 子参数block hash是区块Hash的十六进制字符串(Hex String)
+- 返回详情以block的json对象返回
+
+3. 命令基本实现
+
+- 通过Service模块的GetBlock接口直接查询
+```cpp
+bool GetBlock(const uint256& hashBlock,CBlock& block,uint256& hashFork,int& nHeight);
+```
+
+- 通过WorldLine模块的GetBlock接口和GetBlockLocation接口分别查出相应的区块的信息 
+```cpp
+bool CService::GetBlock(const uint256& hashBlock,CBlock& block,uint256& hashFork,int& nHeight)
+{
+    return pWorldLine->GetBlock(hashBlock,block) 
+           && pWorldLine->GetBlockLocation(hashBlock,hashFork,nHeight);
+}
+```
+
+| 整理者   | 日期       |
+| -------- | ---------- |
+| Shaohan Chen | to be continued |
+
+
+
+
