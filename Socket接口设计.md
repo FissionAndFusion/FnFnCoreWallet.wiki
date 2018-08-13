@@ -222,7 +222,7 @@ method：
 result：
 
 ```json
-{"msg":"result", "id":"11010", error:0, "result":[]}
+{"msg":"result", "id":"11010", "error":0, "result":[]}
 ```
 
 ### 参数类型与返回值类型说明
