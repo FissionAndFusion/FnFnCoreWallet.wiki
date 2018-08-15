@@ -382,6 +382,218 @@ bool CService::GetBlock(const uint256& hashBlock,CBlock& block,uint256& hashFork
 }
 ```
 
+#### makekeypair
+
+1. 用法
+```bash
+   multiverse makekeypair
+```
+2. 命令详解
+
+   生成一对公钥私钥
+- 使用椭圆曲线Ed25519算法生成密钥对
+- 返回详情以密钥对的json对象返回
+
+3. 命令基本实现
+
+- 调用以下函数生成密钥对
+```cpp
+uint256 CryptoMakeNewKey(CCryptoKey& key)
+{
+    uint256 pk;
+    //libsodium的库函数
+    crypto_sign_ed25519_keypair((uint8*)&pk,(uint8*)&key);
+    return pk;
+}
+```
+
+#### getpubkeyaddress
+
+1. 用法
+```bash
+   multiverse getpubkeyaddress [pubkey]
+```
+2. 命令详解
+
+   通过对公钥进行计算，得到钱包地址
+- 子参数pubkey不能省略
+- 返回钱包地址
+
+3. 命令基本实现
+
+- 把传入的pubkey构造成CDestination类型，表示一个目地地址
+```cpp
+    crypto::CPubKey pubkey;
+    pubkey.SetHex(params[0].get_str());
+    CDestination dest(pubkey);
+```
+```cpp
+ void SetPubKey(const multiverse::crypto::CPubKey& pubkey)
+{
+    //目的地址会加入一个特定的pubkey前缀
+    prefix = PREFIX_PUBKEY;
+    //真正的pubkey被存储到data字段中
+    data = pubkey;
+}
+```
+- 再通过得到的dest目的地址构造一个CMvAddress类型表示地址,CMvAddress类继承自CDestination。调用CMvAddress的toString方法得到字符串形式的地址
+```cpp
+CMvAddress(dest).ToString();
+```
+
+```cpp
+string CMvAddress::ToString() const
+{
+    string strDataBase32;
+    //通过base32算法转换pubkey为base32字符串
+    crypto::Base32Encode(data.begin(),strDataBase32);
+    //通过前缀组合Base32字符串，最终得到钱包地址的字符串形式（BTC的钱包地址是用Base58生成，这里稍微有不一样的地方）
+    return (string(1,'0' + prefix) + strDataBase32);
+}
+```
+
+#### addnewtemplate
+
+1. 用法
+```bash
+   multiverse addnewtemplate [type] [params]
+```
+2. 命令详解
+
+   添加新的模板
+- 子参数type和params不能省略
+- params一般是以json对象的形式传入
+- 返回模板地址
+
+- type参数有weighted，multisig，fork，mint，delegate
+- params参数有以下类型:
+
+weighted(带权重多重签名模板):
+
+{ "required":"\<int type\>", "pubkeys":["\<hex string type\>",...]}
+
+multisig(简单多重签名模板):
+
+{ "required":"\<int type\>", "pubkeys":["\<hex string type\>",...]}
+
+fork(创建子分支模板):
+
+{ "redeem":"\<hex string type\>", "fork":"\<fork hash hex string type\>"}
+
+mint:
+
+{"mint": "\<pubkey hex string type\>", "spent": "\<wallet address\>"}
+
+delegate:
+
+{"delegate": "\<pubkey hex string type\>", "owner": "\<address\>"}
+
+
+3. 命令基本实现
+
+- 通过调用RPCMode中的MakeTemplate根据相应的type和params构造一个新模板,并返回模板指针，失败返回NULL
+```cpp
+CTemplatePtr CRPCMod::MakeTemplate(const string& strType,const Object& obj);
+```
+
+- MakeTemplate方法通过判断不同的模板类型，调用相应模板类的构造函数构造模板实例
+```cpp
+CTemplatePtr CRPCMod::MakeTemplate(const string& strType,const Object& obj)
+{
+    CTemplatePtr ptr;
+    if (strType == "weighted")
+    {
+        const Value& req = find_value(obj,"required");
+        if (req.type() != int_type)
+        {
+            throw JSONRPCError(RPC_INVALID_PARAMETER, "Invalid parameter, missing required");
+        }
+        int nRequired = req.get_int();
+        const Value& pubkeys = find_value(obj,"pubkeys");
+        const Object& o = pubkeys.get_obj();
+        vector<pair<crypto::CPubKey,unsigned char> > vPubKey;
+        BOOST_FOREACH(const Pair& s,o)
+        {
+            crypto::CPubKey pubkey = GetPubKey(s.name_);
+            int nWeight = s.value_.get_int();
+            if (nWeight <= 0 || nWeight >= 256)
+            {
+                throw JSONRPCError(RPC_INVALID_PARAMETER, "Invalid parameter, missing weight");
+            }
+            vPubKey.push_back(make_pair(pubkey,(unsigned char)nWeight));
+        }
+        ptr = CTemplatePtr(new CTemplateWeighted(vPubKey,nRequired));
+    }
+    else if (strType == "multisig")
+    {
+        const Value& req = find_value(obj,"required");
+        if (req.type() != int_type)
+        {
+            throw JSONRPCError(RPC_INVALID_PARAMETER, "Invalid parameter, missing required");
+        }
+        int nRequired = req.get_int();
+        const Value& pubkeys = find_value(obj,"pubkeys");
+        const Array& ks = pubkeys.get_array();
+        vector<crypto::CPubKey> vPubKey;
+        for (int i = 0;i < ks.size();i++)
+        {
+            vPubKey.push_back(GetPubKey(ks[i]));
+        } 
+        ptr = CTemplatePtr(new CTemplateMultiSig(vPubKey,nRequired));
+    }
+    else if (strType == "fork")
+    {
+        const Value& redeem = find_value(obj,"redeem");
+        const Value& fork = find_value(obj,"fork");
+        CMvAddress address(redeem.get_str());
+        if (address.IsNull())
+        {
+            throw JSONRPCError(RPC_INVALID_PARAMETER, "Invalid parameter, missing redeem address");
+        }
+        uint256 hashFork(fork.get_str());
+        ptr = CTemplatePtr(new CTemplateFork(static_cast<CDestination&>(address),hashFork));
+    }
+    else if (strType == "mint")
+    {
+        const Value& mint = find_value(obj,"mint");
+        const Value& spent = find_value(obj,"spent");
+        crypto::CPubKey keyMint = GetPubKey(mint);
+        CMvAddress addrSpent(spent.get_str());
+        if (addrSpent.IsNull())
+        {
+            throw JSONRPCError(RPC_INVALID_PARAMETER, "Invalid parameter, missing spent address");
+        }
+        ptr = CTemplatePtr(new CTemplateMint(keyMint,static_cast<CDestination&>(addrSpent)));
+    }
+    else if (strType == "delegate")
+    {
+        const Value& delegate = find_value(obj,"delegate");
+        const Value& owner = find_value(obj,"owner");
+        crypto::CPubKey keyDelegate = GetPubKey(delegate);
+        CMvAddress addrOwner(owner.get_str());
+        if (addrOwner.IsNull())
+        {
+            throw JSONRPCError(RPC_INVALID_PARAMETER, "Invalid parameter, missing owner address");
+        }
+        ptr = CTemplatePtr(new CTemplateDelegate(keyDelegate,static_cast<CDestination&>(addrOwner)));
+    }
+    return ptr;
+}
+```
+
+- 分别详解不同模板类。
+
+  
+
+
+
+
+
+
+
+
+
+
 | 整理者   | 日期       |
 | -------- | ---------- |
 | Shaohan Chen | to be continued |
