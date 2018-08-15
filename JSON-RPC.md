@@ -66,14 +66,13 @@ Returns serialized tx.
 ```bash
 decoderawtransaction <hex string>
 ```
-解码原始交易
+（待定）
 
 ---
 
 ```bash
 encryptkey <pubkey> <passphrase> [oldpassphrase]
 ```
-加密一个公钥.
 
 Encrypts the key assoiciated with \<passphrase\>.  For encrypted key, changes the passphrase for [oldpassphrase] to \<passphrase\>
 
