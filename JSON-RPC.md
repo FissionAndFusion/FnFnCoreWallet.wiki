@@ -36,6 +36,11 @@ delegate:
 {"delegate": "<pubkey hex string type>", "owner": "<address>"}
 ```
 
+用法例子：
+```bash
+./multiverse addnewtemplate mint '{"mint": "<mint pubkey>", "spent": "<wallet address>"}'
+```
+
 ---
 
 ```bash
