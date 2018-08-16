@@ -18,13 +18,14 @@
 
 - Q. 节点重置数据的步骤是什么？ <br>
   A. (1). 首先通过multiverse stop停止节点服务器 <br>
-     （2）. 登陆multiverse数据库，通过以下命令把table清除：<br>
+     
+     (2). 登陆multiverse数据库，通过以下命令把table清除：<br>
 ```sql
          drop tables block, fork, transaction, txpool, unspent1, walletkey, wallettemplate, wallettx;
 ```
 <br>
-     (3). 删除节点本地区块文件<br>
-      
+        (3). 删除节点本地区块文件  <br>
+    
 ```sql
         rm -rf ~/.multiverse/block
 ```
