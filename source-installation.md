@@ -1,4 +1,4 @@
-# mac
+# macosx
 
 ## main process
 
