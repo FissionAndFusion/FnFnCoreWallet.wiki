@@ -1,13 +1,15 @@
 ## 概述
 
-这是一份协议说明——阐述Core Wallet与Light Wallet Service的信息交互方式，下文中将简称Core Wallet为Core，简称Light Wallet Service为LWS。协议将支持两种操作：
+DBP（Distributed BLOB Protocol）是FnFnCoreWallet用于与外围服务进行二进制消息通信的协议。DBP协议参考MeteorJS项目的DDP协议进行设计，并采用Google推出的ProtoBuf作为数据交换格式。
+
+本文主要阐述FnFnCoreWallet与Light Wallet Service的信息交互方式，下文中将简称FnFnCoreWallet为Core，简称Light Wallet Service为LWS。协议将支持以下两种操作：
 
 * LWS到Core的远程过程调用;
 * LWS订阅Core的一个或多个主题（topic），并且每个主题对应不同的链上数据传输，随着时间的推移Core会将链上数据的状态变化通知到LWS;
 
 ## 一般消息结构
 
-Core与LWS通讯中将使用原始的socket来承载低级别的消息传输。其间传输的消息均为序列化为二进制的对象。每一个消息对象都包含名为`msg`的特殊字段用来指定消息类型，以及包含其他跟具体消息类型有关的字段。
+Core与LWS通讯中将使用原始的socket来承载低级别的消息传输。其间传输的消息均为序列化为二进制的对象。每一个消息对象都包含名为`msg`的特殊字段用来指定消息类型，以及包含其他跟具体消息类型有关的字段。每条消息对应的二进制对象在传输过程中都会在头部附一个4字节（32位）的数据长度描述，用于接收端正确接收完整数据：`[数据长度|msg二进制对象序列]`。
 
 ~~Core和LWS必须默认忽略消息中的任何未知字段，同时~~LWS不得发送除协议中记录的字段之外的其他字段。Core端所有字段必须是可选的/可忽略的，以便与旧版本协议兼容。
 
