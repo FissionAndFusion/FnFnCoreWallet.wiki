@@ -1,11 +1,9 @@
 ## 概述
 
-DBP（Distributed BLOB Protocol）是FnFnCoreWallet用于与外围服务进行二进制消息通信的协议。DBP协议参考MeteorJS项目的DDP协议进行设计，并采用Google推出的ProtoBuf作为数据交换格式。
+DBP（Distributed BLOB Protocol）是FnFnCoreWallet用于与外部服务进行二进制消息通信的协议。DBP协议参考MeteorJS项目的DDP协议进行设计，并采用Google推出的ProtoBuf作为数据交换格式。本文主要通过阐述FnFnCoreWallet与Light Wallet Service的交互来解释该协议的细节，下文中将简称FnFnCoreWallet为Core，简称Light Wallet Service为LWS。协议将支持以下两种操作：
 
-本文主要阐述FnFnCoreWallet与Light Wallet Service的信息交互方式，下文中将简称FnFnCoreWallet为Core，简称Light Wallet Service为LWS。协议将支持以下两种操作：
-
-* LWS到Core的远程过程调用;
 * LWS订阅Core的一个或多个主题（topic），并且每个主题对应不同的链上数据传输，随着时间的推移Core会将链上数据的状态变化通知到LWS;
+* LWS到Core的远程过程调用;
 
 ## 一般消息结构
 
@@ -20,6 +18,7 @@ Core与LWS通讯中将使用原始的socket来承载低级别的消息传输。�
 * connect（LWS->Core）
   * session：string 用于尝试重新连接到已有的会话中
   * version：string 协议版本
+  * client：string 客户端类别
 * connected（Core->LWS）协议连接成功
   * session：string 会话标识字符串
 * failed（Core->LWS） 协议连接失败
@@ -33,24 +32,45 @@ Core与LWS通讯中将使用原始的socket来承载低级别的消息传输。�
 3. 如果Core不支持LWS发来的协议版本，则返回`falied`信息到LWS，同时携带一个Core当前支持的协议版本。
 4. 然后LWS可以使用该协议版本重新尝试连接。
 
-为了**直观的**表示，采用JSON作为消息的例子：
+`dbp.connect.proto`
 
-connect：
+```protobuf
+syntax = "proto3";
 
-```json
-{"msg": "connect", "session":"", "version":"100"}
+package dbp;
+message Connect
+{
+    string msg = 1;
+    string session = 2;
+    int32 version = 3;
+    string client = 4;
+}
 ```
 
-connected：
+`dbp.connected.proto`
 
-```json
-{"msg":"connected", "session":"19NXcV07bR87"}
+```protobuf
+syntax = "proto3";
+
+package dbp;
+message Connected
+{
+    string msg = 1;
+    string session = 2;
+}
 ```
 
-failed：
+`dbp.failed.proto`
 
-```json
-{"msg":"failed", "version": "1"}
+```protobuf
+syntax = "proto3";
+
+package dbp;
+message Failed
+{
+    string msg = 1;
+    int32 version = 2;
+}
 ```
 
 ## Heartbeats
@@ -68,16 +88,30 @@ failed：
 
 采用JSON直观表示：
 
-ping：
+`dbp.ping.proto`
 
-```json
-{"msg":"ping", "id":""}
+```protobuf
+syntax = "proto3";
+
+package dbp;
+message Ping
+{
+    string msg = 1;
+    string id = 2;
+}
 ```
 
-pong：
+`dbp.pong.proto`
 
-```json
-{"msg":"pong", "id":""}
+```protobuf
+syntax = "proto3";
+
+package dbp;
+message Pong
+{
+    string msg = 1;
+    string id = 2;
+}
 ```
 
 ## 订阅管理
@@ -90,7 +124,7 @@ pong：
 
   * name：string 订阅的名称（topic）
 
-  * params：string 可选字符串，用于传递订阅参数，形式如同url的path部分
+  * ~~params：string 可选字符串，用于传递订阅参数，形式如同url的path部分~~
 
     ```url
     ?args1=1&args2=2
@@ -117,28 +151,58 @@ LWS可以通过向Core发送订阅管理相关的消息，实时获取自己感�
 3. 当Core检查不到自己拥有对应的发布主题时则返回`nosub`消息，不作记录，不发送与该topic相关的消息。
 4. LWS向Core发送`unsub`类型的消息，用于解除之前已经订阅成功的topic，解除之后，删除相关的记录，不再发送与该topic相关的消息。
 
-sub：
+`dbp.sub.proto`
 
-```json
-{"msg":"sub", "id":"1123581321", "name":"all-block", "params":"?num-on-one-publish=5"}
+```protobuf
+syntax = "proto3";
+
+package dbp;
+message Sub
+{
+    string msg = 1;
+    string id = 2;
+    string name = 3;
+}
 ```
 
-unsub：
+`dbp.unsub.proto`
 
-```json
-{"msg":"unsub", "id":"1123581321"}
+```protobuf
+syntax = "proto3";
+
+package dbp;
+message Unsub
+{
+    string msg = 1;
+    string id = 2;
+}
 ```
 
-nosub：
+`dbp.nosub.proto`
 
-```json
-{"msg":"nosub", "id":"1123581321", "error":0}
+```protobuf
+syntax = "proto3";
+
+package dbp;
+message Nosub
+{
+    string msg = 1;
+    string id = 2;
+    uint32 error = 3;
+}
 ```
 
-ready：
+`dbp.ready.proto`
 
-```json
-{"msg":"ready", "id":"1123581321"}
+```protobuf
+syntax = "proto3";
+
+package dbp;
+message Ready
+{
+    string msg = 1;
+    string id = 2;
+}
 ```
 
 ## 数据消息
