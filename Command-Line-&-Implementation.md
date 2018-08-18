@@ -583,12 +583,158 @@ CTemplatePtr CRPCMod::MakeTemplate(const string& strType,const Object& obj)
 
 - 分别详解不同模板类。
 
-  
+ 1. CTemplateMint类：
+```cpp
+//CTemplateMint继承CTemplateGeneric类
+CTemplateMint::CTemplateMint(const CPubKey& keyMintIn,const CDestination& destSpendIn)
+: CTemplateGeneric(TEMPLATE_MINT),keyMint(keyMintIn),destSpend(destSpendIn)
+{
+    // 检查目标地址是否是公钥，如果是就构建模板。如果不是，检查目标地址是否是可消费的，如果是，同样继续构造模板
+    if (destSpend.IsPubKey() || IsTxSpendableType(destSpend))
+    {
+        //存在于CTemplateGeneric类中
+        BuildTemplate();
+    }
+}
+```
 
+```cpp
+ void CTemplateGeneric::BuildTemplate()
+{
+    //构建模板数据，把模板数据写入vchData中
+    BuildTemplateData();
+    //再通过vchData和模板类型构造模板ID
+    nTemplateId = CTemplateId(nTemplateType,multiverse::crypto::CryptoHash(&vchData[0],vchData.size()));
+}
+```
 
+```cpp
+void CTemplateMint::BuildTemplateData()
+{
+    //模板数据其实就是按顺序把mint pubkey字段，消费目标地址字段前缀和数据段写入vchData中
+    vchData.clear();
+    CWalleveODataStream os(vchData);
+    os << keyMint << destSpend.prefix << destSpend.data;
+}
+```
 
+2. CTemplateFork类
 
+```cpp
+CTemplateFork::CTemplateFork(const CDestination& destRedeemIn,const uint256& hashForkIn)
+: CTemplateGeneric(TEMPLATE_FORK),destRedeem(destRedeemIn),hashFork(hashForkIn)
+{
+    //参考mint模板类的解释
+    if (destRedeem.IsPubKey() || IsTxSpendableType(destRedeem))
+    {
+        //同上
+        BuildTemplate();
+    }
+}
+```
 
+```cpp
+void CTemplateFork::BuildTemplateData()
+{
+    //同样也是把创建模板所需要的所有输入字段写入vchData中
+    vchData.clear();
+    CWalleveODataStream os(vchData);
+    os << destRedeem.prefix << destRedeem.data << hashFork;
+}
+
+```
+
+3. CTemplateDelegate类
+```cpp
+CTemplateDelegate::CTemplateDelegate(const CPubKey& keyDelegateIn,const CDestination& destOwnerIn)
+: CTemplateGeneric(TEMPLATE_DELEGATE),keyDelegate(keyDelegateIn),destOwner(destOwnerIn)
+{
+    //同上
+    if (destOwner.IsPubKey() || IsTxSpendableType(destOwner))
+    {
+        BuildTemplate();
+    }
+}
+```
+
+```cpp
+void CTemplateDelegate::BuildTemplateData()
+{
+    //同上
+    vchData.clear();
+    CWalleveODataStream os(vchData);
+    os << keyDelegate << destOwner.prefix << destOwner.data;
+}
+```
+
+4. CTemplateWeighted类
+```cpp
+ CTemplateWeighted::CTemplateWeighted(const vector<pair<CPubKey,unsigned char> >& vPubKeyIn,int nRequiredIn)
+: CTemplateGeneric(TEMPLATE_WEIGHTED),nRequired(nRequiredIn)
+{
+    //取出每个pubkey关联的权重进行累计
+    int nWeightTotal = 0;
+    for (int i = 0;i < vPubKeyIn.size();i++)
+    {
+        nWeightTotal += (int)vPubKeyIn[i].second;
+        mapPubKeyWeight.insert(vPubKeyIn[i]);
+    }
+
+    //公钥数量必须<= 16 required必须再(0,256)之间。总权重必须>= required。required相当于总权限的一个最低值
+    if (nRequired > 0 && nRequired < 256 && nWeightTotal >= nRequired && mapPubKeyWeight.size() == vPubKeyIn.size() && vPubKeyIn.size() <= 16)
+    {
+        BuildTemplate();
+    }
+}
+```
+
+```cpp
+void CTemplateWeighted::BuildTemplateData()
+{
+    //几乎把所有的信息写入vchData
+    vchData.clear();
+    CWalleveODataStream os(vchData);
+    os << (unsigned char)nRequired << (unsigned char)mapPubKeyWeight.size();
+    for (map<CPubKey,unsigned char>::iterator it = mapPubKeyWeight.begin();it != mapPubKeyWeight.end();++it)
+    {
+        os << (*it).first << (*it).second;
+    }
+}
+```
+
+5. CTemplateMultiSig类
+```cpp
+CTemplateMultiSig::CTemplateMultiSig(const vector<CPubKey>& vPubKeyIn,int nRequiredIn)
+: CTemplateWeighted(TEMPLATE_MULTISIG,nRequiredIn)
+{
+    //多重签名模板的所有传入公钥的权重都默认为1
+    for (int i = 0;i < vPubKeyIn.size();i++)
+    {
+        mapPubKeyWeight.insert(make_pair(vPubKeyIn[i],1));
+    }
+    //传入的公钥数量就等于总权重
+    int nWeightTotal = vPubKeyIn.size();
+    //传入的公钥数量必须<= 16 Required也相当于公钥数量的最低值，这个最低值必须>0
+    if (nRequired > 0 && vPubKeyIn.size() >= nRequired && mapPubKeyWeight.size() == vPubKeyIn.size() && vPubKeyIn.size() <= 16)
+    {
+        BuildTemplate();
+    }
+}
+```
+
+```cpp
+void CTemplateMultiSig::BuildTemplateData()
+{
+    //几乎把所有的信息写入vchData
+    vchData.clear();
+    CWalleveODataStream os(vchData);
+    os << (unsigned char)nRequired << (unsigned char)mapPubKeyWeight.size();
+    for (map<CPubKey,unsigned char>::iterator it = mapPubKeyWeight.begin();it != mapPubKeyWeight.end();++it)
+    {
+        os << (*it).first;
+    }
+}
+```
 
 
 
