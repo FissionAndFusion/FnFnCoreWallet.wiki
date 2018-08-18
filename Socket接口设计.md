@@ -38,9 +38,10 @@ Core与LWS通讯中将使用原始的socket来承载低级别的消息传输。�
 syntax = "proto3";
 
 package dbp;
+import "dbp.msg.proto";
 message Connect
 {
-    string msg = 1;
+    Msg msg = 1; //Msg::CONNECT
     string session = 2;
     int32 version = 3;
     string client = 4;
@@ -53,9 +54,10 @@ message Connect
 syntax = "proto3";
 
 package dbp;
+import "dbp.msg.proto";
 message Connected
 {
-    string msg = 1;
+    Msg msg = 1;
     string session = 2;
 }
 ```
@@ -66,9 +68,10 @@ message Connected
 syntax = "proto3";
 
 package dbp;
+import "dbp.msg.proto";
 message Failed
 {
-    string msg = 1;
+    Msg msg = 1;
     int32 version = 2;
 }
 ```
@@ -94,9 +97,10 @@ message Failed
 syntax = "proto3";
 
 package dbp;
+import "dbp.msg.proto";
 message Ping
 {
-    string msg = 1;
+    Msg msg = 1;
     string id = 2;
 }
 ```
@@ -107,9 +111,10 @@ message Ping
 syntax = "proto3";
 
 package dbp;
+import "dbp.msg.proto";
 message Pong
 {
-    string msg = 1;
+    Msg msg = 1;
     string id = 2;
 }
 ```
@@ -157,9 +162,10 @@ LWS可以通过向Core发送订阅管理相关的消息，实时获取自己感�
 syntax = "proto3";
 
 package dbp;
+import "dbp.msg.proto";
 message Sub
 {
-    string msg = 1;
+    Msg msg = 1;
     string id = 2;
     string name = 3;
 }
@@ -171,9 +177,10 @@ message Sub
 syntax = "proto3";
 
 package dbp;
+import "dbp.msg.proto";
 message Unsub
 {
-    string msg = 1;
+    Msg msg = 1;
     string id = 2;
 }
 ```
@@ -184,9 +191,10 @@ message Unsub
 syntax = "proto3";
 
 package dbp;
+import "dbp.msg.proto";
 message Nosub
 {
-    string msg = 1;
+    Msg msg = 1;
     string id = 2;
     uint32 error = 3;
 }
@@ -198,9 +206,10 @@ message Nosub
 syntax = "proto3";
 
 package dbp;
+import "dbp.msg.proto";
 message Ready
 {
-    string msg = 1;
+    Msg msg = 1;
     string id = 2;
 }
 ```
@@ -233,11 +242,12 @@ message Ready
 ```protobuf
 syntax = "proto3";
 
-import "google/protobuf/any.proto";
 package dbp;
+import "google/protobuf/any.proto";
+import "dbp.msg.proto";
 message Added
 {
-    string msg = 1;
+    Msg msg = 1;
     string name = 2;
     string id = 3;
     google.protobuf.Any object = 4;
@@ -249,11 +259,12 @@ message Added
 ```protobuf
 syntax = "proto3";
 
-import "google/protobuf/any.proto";
 package dbp;
+import "google/protobuf/any.proto";
+import "dbp.msg.proto";
 message Changed
 {
-    string msg = 1;
+    Msg msg = 1;
     string name = 2;
     string id = 3;
     google.protobuf.Any object = 4;
@@ -265,11 +276,12 @@ message Changed
 ```protobuf
 syntax = "proto3";
 
-import "google/protobuf/any.proto";
 package dbp;
+import "google/protobuf/any.proto";
+import "dbp.msg.proto";
 message Removed 
 {
-    string msg = 1;
+    Msg msg = 1;
     string name = 2;
     string id = 3;
     google.protobuf.Any object = 4;
@@ -278,7 +290,7 @@ message Removed
 
 ### 主题与业务对象说明：
 
-暂略
+
 
 ## 远程过程调用
 
@@ -314,11 +326,12 @@ LWS的交易数据上链，以及主动实现与链上数据的同步均可使�
 ```protobuf
 syntax = "proto3";
 
-import "google/protobuf/any.proto";
 package dbp;
+import "google/protobuf/any.proto";
+import "dbp.msg.proto";
 message Method 
 {
-    string msg = 1;
+    Msg msg = 1;
     string method = 2;
     string id = 3;
     google.protobuf.Any params = 4;
@@ -330,11 +343,12 @@ message Method
 ```protobuf
 syntax = "proto3";
 
-import "google/protobuf/any.proto";
 package dbp;
+import "google/protobuf/any.proto";
+import "dbp.msg.proto";
 message Result
 {
-    string msg = 1;
+    Msg msg = 1;
     string id = 2;
     uint32 error = 3;
     repeated google.protobuf.Any result = 4;
