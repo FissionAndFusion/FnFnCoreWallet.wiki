@@ -228,22 +228,52 @@ message Ready
 
 站在LWS角度，每次接收到数据消息都表示链上数据已发生变化。由于是链上数据，数据本身只可能发生add不太可能发生change以及remove，所以我们主要围绕added消息类型进行设计，changed和removed作为预留的数据消息类型保留。
 
-added：
+`dbp.added.proto`
 
-```json
-{"msg":"added", "name":"all-block", "id":"1123581321", "object":{}}
+```protobuf
+syntax = "proto3";
+
+import "google/protobuf/any.proto";
+package dbp;
+message Added
+{
+    string msg = 1;
+    string name = 2;
+    string id = 3;
+    google.protobuf.Any object = 4;
+}
 ```
 
-changed:
+`dbp.changed.proto`
 
-```json
-{"msg":"changed", "name":"something-changed", "id":"1123581321", "object":{}}
+```protobuf
+syntax = "proto3";
+
+import "google/protobuf/any.proto";
+package dbp;
+message Changed
+{
+    string msg = 1;
+    string name = 2;
+    string id = 3;
+    google.protobuf.Any object = 4;
+}
 ```
 
-removed:
+`dbp.removed.proto`
 
-```json
-{"msg":"removed", "name":"something-removed", "id":"1123581321", "object":{}}
+```protobuf
+syntax = "proto3";
+
+import "google/protobuf/any.proto";
+package dbp;
+message Removed 
+{
+    string msg = 1;
+    string name = 2;
+    string id = 3;
+    google.protobuf.Any object = 4;
+}
 ```
 
 ### 主题与业务对象说明：
@@ -279,16 +309,36 @@ LWS的交易数据上链，以及主动实现与链上数据的同步均可使�
 
 如果不存在对应的方法或者方法内部出现异常则通过`result`消息返回错误信息到LWS。
 
-method：
+`dbp.method.proto`
 
-```json
-{"msg":"method", "method":"sendtransaction", "params":{}, "id":"11010"}
+```protobuf
+syntax = "proto3";
+
+import "google/protobuf/any.proto";
+package dbp;
+message Method 
+{
+    string msg = 1;
+    string method = 2;
+    string id = 3;
+    google.protobuf.Any params = 4;
+}
 ```
 
-result：
+`dbp.result.proto`
 
-```json
-{"msg":"result", "id":"11010", "error":0, "result":[]}
+```protobuf
+syntax = "proto3";
+
+import "google/protobuf/any.proto";
+package dbp;
+message Result
+{
+    string msg = 1;
+    string id = 2;
+    uint32 error = 3;
+    repeated google.protobuf.Any result = 4;
+}
 ```
 
 ### 参数类型与返回值类型说明
