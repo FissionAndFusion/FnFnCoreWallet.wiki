@@ -11,6 +11,56 @@ Core与LWS通讯中将使用原始的socket来承载低级别的消息传输。�
 
 ~~Core和LWS必须默认忽略消息中的任何未知字段，同时~~LWS不得发送除协议中记录的字段之外的其他字段。Core端所有字段必须是可选的/可忽略的，以便与旧版本协议兼容。
 
+### 消息类型
+
+| 消息类型  | 发送方   | 接收方   | 说明                               |
+| --------- | -------- | -------- | ---------------------------------- |
+| CONNECT   | LWS      | Core     | 建立协议连接                       |
+| CONNECTED | Core     | LWS      | 协议连接成功                       |
+| FAILED    | Core     | LWS      | 协议连接失败                       |
+| PING      | LWS/Core | Core/LWS | ping                               |
+| PONG      | LWS/Core | Core/LWS | pong                               |
+| SUB       | LWS      | Core     | 订阅消息通道                       |
+| UNSUB     | LWS      | Core     | 取消订阅消息通道                   |
+| NOSUB     | Core     | LWS      | 订阅失败                           |
+| READY     | Core     | LWS      | 订阅成功                           |
+| ADDED     | Core     | LWS      | 与主题业务相关的具体对象的新增操作 |
+| CHANGED   | Core     | LWS      | 修改对象（作为预留的消息类型）     |
+| REMOVED   | Core     | LWS      | 删除对象（作为预留的消息类型）     |
+| METHOD    | LWS      | Core     | 远程过程调用请求                   |
+| RESULT    | Core     | LWS      | 远程过程调用结果                   |
+
+`dbp.msg.proto`
+
+```protobuf
+syntax = "proto3";
+
+package dbp;
+enum Msg
+{
+	CONNECT = 0;
+	CONNECTED = 1;
+	FAILED = 2;
+
+	PING = 3;
+	PONG = 4;
+
+	SUB = 5;
+	UNSUB = 6;
+	NOSUB = 7;
+	READY = 8;
+
+	ADDED = 9;
+	CHANGED = 10;
+	REMOVED = 11;
+
+	METHOD = 12;
+	RESULT = 13;
+}
+```
+
+
+
 ## 建立协议连接
 
 ### 消息：
