@@ -1,3 +1,5 @@
+[TOC]
+
 ## 概述
 
 DBP（Distributed BLOB Protocol）是FnFnCoreWallet用于与外部服务进行二进制消息通信的协议。DBP协议参考MeteorJS项目的DDP协议进行设计，并采用Google推出的ProtoBuf作为数据交换格式。本文主要通过阐述FnFnCoreWallet与Light Wallet Service的交互来解释该协议的细节，下文中将简称FnFnCoreWallet为Core，简称Light Wallet Service为LWS。协议将支持以下两种操作：
