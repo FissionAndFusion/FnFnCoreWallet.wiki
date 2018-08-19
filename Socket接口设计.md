@@ -78,10 +78,10 @@ package dbp;
 import "dbp.msg.proto";
 message Connect
 {
-    Msg msg = 1; 		//Msg::CONNECT
+    Msg msg = 1; //Msg::CONNECT
     string session = 2; //用于尝试重新连接到已有的会话中
-    int32 version = 3; 	//协议版本
-    string client = 4; 	//客户端类别
+    int32 version = 3; //协议版本
+    string client = 4; //客户端类别
 }
 ```
 
@@ -96,7 +96,7 @@ package dbp;
 import "dbp.msg.proto";
 message Connected
 {
-    Msg msg = 1; 		//Msg::CONNECTED
+    Msg msg = 1; //Msg::CONNECTED
     string session = 2; //会话标识字符串
 }
 ```
@@ -112,8 +112,8 @@ package dbp;
 import "dbp.msg.proto";
 message Failed
 {
-    Msg msg = 1; 		//Msg::FAILED
-    int32 version = 2; 	//Core支持的协议版本
+    Msg msg = 1; //Msg::FAILED
+    int32 version = 2; //Core支持的协议版本
 }
 ```
 
@@ -141,8 +141,8 @@ package dbp;
 import "dbp.msg.proto";
 message Ping
 {
-    Msg msg = 1;	//Msg::PING
-    string id = 2;	//与pong相关的标识符
+    Msg msg = 1; //Msg::PING
+    string id = 2; //与pong相关的标识符
 }
 ```
 
@@ -157,8 +157,8 @@ package dbp;
 import "dbp.msg.proto";
 message Pong
 {
-    Msg msg = 1;	//Msg::PONG
-    string id = 2; 	//与ping携带的标识符相同
+    Msg msg = 1; //Msg::PONG
+    string id = 2; //与ping携带的标识符相同
 }
 ```
 
@@ -181,9 +181,9 @@ package dbp;
 import "dbp.msg.proto";
 message Sub
 {
-    Msg msg = 1;		//Msg::SUB
-    string id = 2;		//此订阅的LWS标识符
-    string name = 3; 	//订阅的名称（topic）
+    Msg msg = 1; //Msg::SUB
+    string id = 2; //此订阅的LWS标识符
+    string name = 3; //订阅的名称（topic）
 }
 ```
 
@@ -198,8 +198,8 @@ package dbp;
 import "dbp.msg.proto";
 message Unsub
 {
-    Msg msg = 1;	//Msg::UNSUB
-    string id = 2; 	//sub时传递的LWS标识符
+    Msg msg = 1; //Msg::UNSUB
+    string id = 2; //sub时传递的LWS标识符
 }
 ```
 
@@ -214,9 +214,9 @@ package dbp;
 import "dbp.msg.proto";
 message Nosub
 {
-    Msg msg = 1; 		//Msg::NOSUB
-    string id = 2; 		//sub时传递的LWS标识符
-    uint32 error = 3;	//用于标识错误类型，0：未找到可用的订阅名
+    Msg msg = 1; //Msg::NOSUB
+    string id = 2; //sub时传递的LWS标识符
+    uint32 error = 3; //用于标识错误类型，0：未找到可用的订阅名
 }
 ```
 
@@ -231,8 +231,8 @@ package dbp;
 import "dbp.msg.proto";
 message Ready
 {
-    Msg msg = 1; 	//Msg::READY
-    string id = 2; 	//sub时传递的LWS标识符
+    Msg msg = 1; //Msg::READY
+    string id = 2; //sub时传递的LWS标识符
 }
 ```
 
@@ -260,9 +260,9 @@ import "google/protobuf/any.proto";
 import "dbp.msg.proto";
 message Added
 {
-    Msg msg = 1; 					//Msg::ADDED
-    string name = 2; 				//主题名称
-    string id = 3; 					//sub消息中携带的标识符
+    Msg msg = 1; //Msg::ADDED
+    string name = 2; //主题名称
+    string id = 3; //sub消息中携带的标识符
     google.protobuf.Any object = 4; //主题业务相关的具体对象
 }
 ```
@@ -279,9 +279,9 @@ import "google/protobuf/any.proto";
 import "dbp.msg.proto";
 message Changed
 {
-    Msg msg = 1; 					//Msg::CHANGED
-    string name = 2; 				//主题名称
-    string id = 3; 					//sub消息中携带的标识符
+    Msg msg = 1; //Msg::CHANGED
+    string name = 2; //主题名称
+    string id = 3; //sub消息中携带的标识符
     google.protobuf.Any object = 4; //主题业务相关的具体对象
 }
 ```
@@ -298,9 +298,9 @@ import "google/protobuf/any.proto";
 import "dbp.msg.proto";
 message Removed 
 {
-    Msg msg = 1; 					//Msg::REMOVED
-    string name = 2; 				//主题名称
-    string id = 3; 					//sub消息中携带的标识符
+    Msg msg = 1; //Msg::REMOVED
+    string name = 2; //主题名称
+    string id = 3; //sub消息中携带的标识符
     google.protobuf.Any object = 4; //主题业务相关的具体对象
 }
 ```
@@ -312,6 +312,58 @@ message Removed
 站在LWS角度，每次接收到数据消息都表示链上数据已发生变化。由于是链上数据，数据本身只可能发生add不太可能发生change以及remove，所以我们主要围绕added消息类型进行设计，changed和removed作为预留的数据消息类型保留。
 
 ### 主题与业务对象说明：
+
+业务对象与上面介绍的**数据消息**相关，可能会被具体编码到ADDED、CHANGED、REMOVED消息体的object字段当中。
+
+订阅主题（topic）与业务对象存在一一对应的关系，当LWS订阅了某一主题之后，就有可能会接收到**数据消息**中的多种消息体（增、删、改）。
+
+| 订阅主题  | 数据消息 | 业务对象    |
+| --------- | -------- | ----------- |
+| all-block | ADDED    | Block       |
+| all-tx    | ADDED    | Transaction |
+|           |          |             |
+
+`dbp.data.transaction`
+
+```protobuf
+syntax = "proto3";
+
+package dbp;
+message Transaction 
+{
+	uint32 nVersion = 1; //版本号,目前交易版本为 0x0001
+    uint32 nType = 2; //类型, 区分公钥地址交易、模板地址交易、即时业务交易和跨分支交易
+    uint32 nLockUntil = 3; //交易冻结至高度为 nLockUntil 区块
+    repeated bytes hashAnchor = 4; //交易有效起始区块 HASH
+    //std::vector<CTxIn> vInput; //前序交易输出列表,包含前序交易 ID 和输出点序号
+    //CDestination sendTo; //输出地址
+    int64 nAmount = 7; //输出金额
+    int64 nTxFee = 8; //网络交易费 
+    repeated bytes vchData = 9; //输出参数(模板地址参数、跨分支交易共轭交易)
+    repeated bytes vchSig = 10; //交易签名
+}
+```
+
+`dbp.data.block`
+
+```protobuf
+syntax = "proto3";
+
+package dbp;
+import "dbp.data.transaction.proto";
+message Block
+{
+	uint32 nVersion = 1; //版本号，目前区块版本为 0x0001
+    uint32 nType = 2; // 类型,区分创世纪块、主链区块、业务区块和业务子区块
+    uint32  nTimeStamp = 3; //时间戳，采用UTC秒单位
+    repeated bytes hashPrev = 4; //前一区块的hash
+    repeated bytes hashMerkle = 5; //Merkle tree的根
+    repeated bytes vchProof = 6;  //用于校验共识合法性数据
+    Transaction txMint = 7; // 出块奖励交易
+    repeated Transaction vtx = 8; //区块打包的所有交易
+    repeated bytes vchSig = 9; //区块签名
+}
+```
 
 
 
@@ -331,9 +383,9 @@ import "google/protobuf/any.proto";
 import "dbp.msg.proto";
 message Method 
 {
-    Msg msg = 1; 					//Msg::METHOD
-    string method = 2; 				//调用的方法名称
-    string id = 3; 					//本次调用由LWS生成的标识符
+    Msg msg = 1; //Msg::METHOD
+    string method = 2; //调用的方法名称
+    string id = 3; //本次调用由LWS生成的标识符
     google.protobuf.Any params = 4; //方法的参数
 }
 ```
@@ -350,10 +402,10 @@ import "google/protobuf/any.proto";
 import "dbp.msg.proto";
 message Result
 {
-    Msg msg = 1; 								//Msg::Ressult
-    string id = 2; 								//method消息中携带的标识符
-    uint32 error = 3; 							//可选整型，用于标识错误类型，0：未找到对应的远程方法
-    repeated google.protobuf.Any result = 4; 	//调用返回值，类型为与调用相关的业务对象数组，长度大于等于0
+    Msg msg = 1; //Msg::Ressult
+    string id = 2; //method消息中携带的标识符
+    uint32 error = 3; //可选整型，用于标识错误类型，0：未找到对应的远程方法
+    repeated google.protobuf.Any result = 4; //调用返回值，类型为与调用相关的业务对象数组，长度大于等于0
 }
 ```
 
@@ -375,12 +427,19 @@ LWS的交易数据上链，以及主动实现与链上数据的同步均可使�
 
 ### 参数类型与返回值类型说明
 
-暂略
+| 远程函数       | 参数对象 | 返回值对象  |
+| -------------- | -------- | ----------- |
+| getblocks      |          | Block       |
+| gettransaction |          | Transaction |
+|                |          |             |
+
+
 
 ## 修改记录
 
-| 日期       | 版本 | 内容 | 修改人   |
-| ---------- | ---- | ---- | -------- |
-| 2018-08-09 | 0.1  | pre1 | Chun Gao |
-| 2018-08-13 | 0.2  | pre2 | Chun Gao |
+| 日期       | 版本 | 内容                              | 修改人   |
+| ---------- | ---- | --------------------------------- | -------- |
+| 2018-08-09 | 0.1  | pre1                              | Chun Gao |
+| 2018-08-13 | 0.2  | pre2                              | Chun Gao |
+| 2018-08-19 | 0.3  | 更改为proto描述，加入业务对象描述 | Chun Gao |
 
