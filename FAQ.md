@@ -30,6 +30,6 @@
         rm -rf ~/.multiverse/block
 ```
 
-- Q. 有关FnFn链有什么推荐的入门资料？<br>
+- Q. 如果我是区块链零基础的学习者，那么对于FnFn链有什么推荐的入门资料？<br>
   A. 推荐[《精通比特币》](http://book.8btc.com/masterbitcoin2cn)，因为FnFn链大部分实现都是基于比特币的思想设计，从RPC命令行
 中都可以看到其命令行的命名和用法甚至原理都与比特币核心钱包客户端bitcoin-cli非常相似。
