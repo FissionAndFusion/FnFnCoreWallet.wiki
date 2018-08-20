@@ -15,22 +15,22 @@ Core与LWS通讯中将使用原始的socket来承载低级别的消息传输。�
 
 ### 消息类型
 
-| 消息类型  | 发送方   | 接收方   | 说明                               |
-| --------- | -------- | -------- | ---------------------------------- |
-| CONNECT   | LWS      | Core     | 建立协议连接                       |
-| CONNECTED | Core     | LWS      | 协议连接成功                       |
-| FAILED    | Core     | LWS      | 协议连接失败                       |
-| PING      | LWS/Core | Core/LWS | ping                               |
-| PONG      | LWS/Core | Core/LWS | pong                               |
-| SUB       | LWS      | Core     | 订阅消息通道                       |
-| UNSUB     | LWS      | Core     | 取消订阅消息通道                   |
-| NOSUB     | Core     | LWS      | 订阅失败                           |
-| READY     | Core     | LWS      | 订阅成功                           |
-| ADDED     | Core     | LWS      | 与主题业务相关的具体对象的新增操作 |
-| CHANGED   | Core     | LWS      | 修改对象（作为预留的消息类型）     |
-| REMOVED   | Core     | LWS      | 删除对象（作为预留的消息类型）     |
-| METHOD    | LWS      | Core     | 远程过程调用请求                   |
-| RESULT    | Core     | LWS      | 远程过程调用结果                   |
+| 消息类型  | 发送方   | 接收方   | 说明                               | 实现优先级 |
+| --------- | -------- | -------- | ---------------------------------- | ---------- |
+| CONNECT   | LWS      | Core     | 建立协议连接                       | 优先       |
+| CONNECTED | Core     | LWS      | 协议连接成功                       | 优先       |
+| FAILED    | Core     | LWS      | 协议连接失败                       | 优先       |
+| PING      | LWS/Core | Core/LWS | ping                               |            |
+| PONG      | LWS/Core | Core/LWS | pong                               |            |
+| SUB       | LWS      | Core     | 订阅消息通道                       | 优先       |
+| UNSUB     | LWS      | Core     | 取消订阅消息通道                   |            |
+| NOSUB     | Core     | LWS      | 订阅失败                           | 优先       |
+| READY     | Core     | LWS      | 订阅成功                           | 优先       |
+| ADDED     | Core     | LWS      | 与主题业务相关的具体对象的新增操作 | 优先       |
+| CHANGED   | Core     | LWS      | 修改对象（作为预留的消息类型）     |            |
+| REMOVED   | Core     | LWS      | 删除对象（作为预留的消息类型）     |            |
+| METHOD    | LWS      | Core     | 远程过程调用请求                   | 优先       |
+| RESULT    | Core     | LWS      | 远程过程调用结果                   | 优先       |
 
 #### Msg
 
@@ -429,11 +429,11 @@ LWS的交易数据上链，以及主动实现与链上数据的同步均可使�
 
 ### 参数类型与返回值类型说明
 
-| 远程函数       | 参数对象 | 返回值对象  |
-| -------------- | -------- | ----------- |
-| getblocks      |          | Block       |
-| gettransaction |          | Transaction |
-|                |          |             |
+| 远程函数        | 参数对象 | 返回值对象  |
+| --------------- | -------- | ----------- |
+| getblocks       |          | Block       |
+| gettransaction  |          | Transaction |
+| sendtransaction |          |             |
 
 
 
