@@ -63,7 +63,20 @@ enum Msg
 }
 ```
 
+`dbp.base.proto`
 
+```protobuf
+syntax = "proto3";
+
+package dbp;
+import "google/protobuf/any.proto";
+import "dbp.msg.proto";
+message Base
+{
+	Msg msg = 1;    
+	google.protobuf.Any object = 2;
+}
+```
 
 ## 建立协议连接
 
@@ -77,13 +90,12 @@ enum Msg
 syntax = "proto3";
 
 package dbp;
-import "dbp.msg.proto";
 message Connect
 {
-    Msg msg = 1; //Msg::CONNECT
-    string session = 2; //用于尝试重新连接到已有的会话中
-    int32 version = 3; //协议版本
-    string client = 4; //客户端类别
+    //Msg::CONNECT
+    string session = 1; //用于尝试重新连接到已有的会话中
+    int32 version = 2; //协议版本
+    string client = 3; //客户端类别
 }
 ```
 
@@ -95,11 +107,10 @@ message Connect
 syntax = "proto3";
 
 package dbp;
-import "dbp.msg.proto";
 message Connected
 {
-    Msg msg = 1; //Msg::CONNECTED
-    string session = 2; //会话标识字符串
+    //Msg::CONNECTED
+    string session = 1; //会话标识字符串
 }
 ```
 
@@ -111,11 +122,10 @@ message Connected
 syntax = "proto3";
 
 package dbp;
-import "dbp.msg.proto";
 message Failed
 {
-    Msg msg = 1; //Msg::FAILED
-    int32 version = 2; //Core支持的协议版本
+    //Msg::FAILED
+    int32 version = 1; //Core支持的协议版本
 }
 ```
 
@@ -140,11 +150,10 @@ message Failed
 syntax = "proto3";
 
 package dbp;
-import "dbp.msg.proto";
 message Ping
 {
-    Msg msg = 1; //Msg::PING
-    string id = 2; //与pong相关的标识符
+    //Msg::PING
+    string id = 1; //与pong相关的标识符
 }
 ```
 
@@ -156,11 +165,10 @@ message Ping
 syntax = "proto3";
 
 package dbp;
-import "dbp.msg.proto";
 message Pong
 {
-    Msg msg = 1; //Msg::PONG
-    string id = 2; //与ping携带的标识符相同
+    //Msg::PONG
+    string id = 1; //与ping携带的标识符相同
 }
 ```
 
@@ -180,12 +188,11 @@ message Pong
 syntax = "proto3";
 
 package dbp;
-import "dbp.msg.proto";
 message Sub
 {
-    Msg msg = 1; //Msg::SUB
-    string id = 2; //此订阅的LWS标识符
-    string name = 3; //订阅的名称（topic）
+    //Msg::SUB
+    string id = 1; //此订阅的LWS标识符
+    string name = 2; //订阅的名称（topic）
 }
 ```
 
@@ -197,11 +204,10 @@ message Sub
 syntax = "proto3";
 
 package dbp;
-import "dbp.msg.proto";
 message Unsub
 {
-    Msg msg = 1; //Msg::UNSUB
-    string id = 2; //sub时传递的LWS标识符
+    //Msg::UNSUB
+    string id = 1; //sub时传递的LWS标识符
 }
 ```
 
@@ -213,12 +219,11 @@ message Unsub
 syntax = "proto3";
 
 package dbp;
-import "dbp.msg.proto";
 message Nosub
 {
-    Msg msg = 1; //Msg::NOSUB
-    string id = 2; //sub时传递的LWS标识符
-    uint32 error = 3; //用于标识错误类型，0：未找到可用的订阅名
+    //Msg::NOSUB
+    string id = 1; //sub时传递的LWS标识符
+    uint32 error = 2; //用于标识错误类型，0：未找到可用的订阅名
 }
 ```
 
@@ -230,11 +235,10 @@ message Nosub
 syntax = "proto3";
 
 package dbp;
-import "dbp.msg.proto";
 message Ready
 {
-    Msg msg = 1; //Msg::READY
-    string id = 2; //sub时传递的LWS标识符
+    //Msg::READY
+    string id = 1; //sub时传递的LWS标识符
 }
 ```
 
@@ -259,13 +263,12 @@ syntax = "proto3";
 
 package dbp;
 import "google/protobuf/any.proto";
-import "dbp.msg.proto";
 message Added
 {
-    Msg msg = 1; //Msg::ADDED
-    string name = 2; //主题名称
-    string id = 3; //sub消息中携带的标识符
-    google.protobuf.Any object = 4; //主题业务相关的具体对象
+    //Msg::ADDED
+    string name = 1; //主题名称
+    string id = 2; //sub消息中携带的标识符
+    google.protobuf.Any object = 3; //主题业务相关的具体对象
 }
 ```
 
@@ -278,13 +281,12 @@ syntax = "proto3";
 
 package dbp;
 import "google/protobuf/any.proto";
-import "dbp.msg.proto";
 message Changed
 {
-    Msg msg = 1; //Msg::CHANGED
-    string name = 2; //主题名称
-    string id = 3; //sub消息中携带的标识符
-    google.protobuf.Any object = 4; //主题业务相关的具体对象
+    //Msg::CHANGED
+    string name = 1; //主题名称
+    string id = 2; //sub消息中携带的标识符
+    google.protobuf.Any object = 3; //主题业务相关的具体对象
 }
 ```
 
@@ -297,13 +299,12 @@ syntax = "proto3";
 
 package dbp;
 import "google/protobuf/any.proto";
-import "dbp.msg.proto";
 message Removed 
 {
-    Msg msg = 1; //Msg::REMOVED
-    string name = 2; //主题名称
-    string id = 3; //sub消息中携带的标识符
-    google.protobuf.Any object = 4; //主题业务相关的具体对象
+    //Msg::REMOVED
+    string name = 1; //主题名称
+    string id = 2; //sub消息中携带的标识符
+    google.protobuf.Any object = 3; //主题业务相关的具体对象
 }
 ```
 
@@ -382,13 +383,12 @@ syntax = "proto3";
 
 package dbp;
 import "google/protobuf/any.proto";
-import "dbp.msg.proto";
 message Method 
 {
-    Msg msg = 1; //Msg::METHOD
-    string method = 2; //调用的方法名称
-    string id = 3; //本次调用由LWS生成的标识符
-    google.protobuf.Any params = 4; //方法的参数
+    //Msg::METHOD
+    string method = 1; //调用的方法名称
+    string id = 2; //本次调用由LWS生成的标识符
+    google.protobuf.Any params = 3; //方法的参数
 }
 ```
 
@@ -401,13 +401,12 @@ syntax = "proto3";
 
 package dbp;
 import "google/protobuf/any.proto";
-import "dbp.msg.proto";
 message Result
 {
-    Msg msg = 1; //Msg::Ressult
-    string id = 2; //method消息中携带的标识符
-    uint32 error = 3; //可选整型，用于标识错误类型，0：未找到对应的远程方法
-    repeated google.protobuf.Any result = 4; //调用返回值，类型为与调用相关的业务对象数组，长度大于等于0
+    //Msg::Ressult
+    string id = 1; //method消息中携带的标识符
+    uint32 error = 2; //可选整型，用于标识错误类型，0：未找到对应的远程方法
+    repeated google.protobuf.Any result = 3; //调用返回值，类型为与调用相关的业务对象数组，长度大于等于0
 }
 ```
 
