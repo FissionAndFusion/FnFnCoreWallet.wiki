@@ -17,21 +17,23 @@ Core与LWS通讯中将使用原始的socket来承载低级别的消息传输。�
 
 | 消息类型  | 发送方   | 接收方   | 说明                               | 实现优先级 |
 | --------- | -------- | -------- | ---------------------------------- | ---------- |
-| CONNECT   | LWS      | Core     | 建立协议连接                       | 优先       |
-| CONNECTED | Core     | LWS      | 协议连接成功                       | 优先       |
-| FAILED    | Core     | LWS      | 协议连接失败                       | 优先       |
-| PING      | LWS/Core | Core/LWS | ping                               |            |
-| PONG      | LWS/Core | Core/LWS | pong                               |            |
-| SUB       | LWS      | Core     | 订阅消息通道                       | 优先       |
-| UNSUB     | LWS      | Core     | 取消订阅消息通道                   |            |
-| NOSUB     | Core     | LWS      | 订阅失败                           | 优先       |
-| READY     | Core     | LWS      | 订阅成功                           | 优先       |
-| ADDED     | Core     | LWS      | 与主题业务相关的具体对象的新增操作 | 优先       |
-| CHANGED   | Core     | LWS      | 修改对象（作为预留的消息类型）     |            |
-| REMOVED   | Core     | LWS      | 删除对象（作为预留的消息类型）     |            |
-| METHOD    | LWS      | Core     | 远程过程调用请求                   | 优先       |
-| RESULT    | Core     | LWS      | 远程过程调用结果                   | 优先       |
-| ERROR     | Core     | LWS      | 顶级错误消息                       |            |
+| CONNECT   | LWS      | Core     | 建立协议连接                       | ***        |
+| CONNECTED | Core     | LWS      | 协议连接成功                       | ***        |
+| FAILED    | Core     | LWS      | 协议连接失败                       | ***        |
+| PING      | LWS/Core | Core/LWS | ping                               | *          |
+| PONG      | LWS/Core | Core/LWS | pong                               | *          |
+| SUB       | LWS      | Core     | 订阅消息通道                       | ***        |
+| UNSUB     | LWS      | Core     | 取消订阅消息通道                   | **         |
+| NOSUB     | Core     | LWS      | 订阅失败                           | ***        |
+| READY     | Core     | LWS      | 订阅成功                           | ***        |
+| ADDED     | Core     | LWS      | 与主题业务相关的具体对象的新增操作 | ***        |
+| CHANGED   | Core     | LWS      | 修改对象（作为预留的消息类型）     | *          |
+| REMOVED   | Core     | LWS      | 删除对象（作为预留的消息类型）     | *          |
+| METHOD    | LWS      | Core     | 远程过程调用请求                   | ***        |
+| RESULT    | Core     | LWS      | 远程过程调用结果                   | ***        |
+| ERROR     | Core     | LWS      | 顶级错误消息                       | *          |
+
+说明：`***`-优先，`**`-其次，`*`-可选
 
 #### Msg
 
@@ -100,7 +102,7 @@ message Connect
 {
     //Msg::CONNECT
     string session = 1; //用于尝试重新连接到已有的会话中
-    int32 version = 2; //协议版本
+    repeated int32 version = 2; //协议版本,可携带多个支持版本
     string client = 3; //客户端类别
 }
 ```
@@ -320,62 +322,6 @@ message Removed
 
 站在LWS角度，每次接收到数据消息都表示链上数据已发生变化。由于是链上数据，数据本身只可能发生add不太可能发生change以及remove，所以我们主要围绕added消息类型进行设计，changed和removed作为预留的数据消息类型保留。
 
-### 主题与业务对象说明：
-
-业务对象与上面介绍的**数据消息**相关，可能会被具体编码到ADDED、CHANGED、REMOVED消息体的object字段当中。
-
-订阅主题（topic）与业务对象存在一一对应的关系，当LWS订阅了某一主题之后，就有可能会接收到**数据消息**中的多种消息体（增、删、改）。
-
-| 订阅主题  | 数据消息 | 业务对象    |
-| --------- | -------- | ----------- |
-| all-block | ADDED    | Block       |
-| all-tx    | ADDED    | Transaction |
-|           |          |             |
-
-`dbp.data.transaction`
-
-```protobuf
-syntax = "proto3";
-
-package dbp;
-message Transaction 
-{
-    uint32 nVersion = 1; //版本号,目前交易版本为 0x0001
-    uint32 nType = 2; //类型, 区分公钥地址交易、模板地址交易、即时业务交易和跨分支交易
-    uint32 nLockUntil = 3; //交易冻结至高度为 nLockUntil 区块
-    repeated bytes hashAnchor = 4; //交易有效起始区块 HASH
-    //std::vector<CTxIn> vInput; //前序交易输出列表,包含前序交易 ID 和输出点序号
-    //CDestination sendTo; //输出地址
-    int64 nAmount = 7; //输出金额
-    int64 nTxFee = 8; //网络交易费 
-    repeated bytes vchData = 9; //输出参数(模板地址参数、跨分支交易共轭交易)
-    repeated bytes vchSig = 10; //交易签名
-}
-```
-
-`dbp.data.block`
-
-```protobuf
-syntax = "proto3";
-
-package dbp;
-import "dbp.data.transaction.proto";
-message Block
-{
-    uint32 nVersion = 1; //版本号，目前区块版本为 0x0001
-    uint32 nType = 2; // 类型,区分创世纪块、主链区块、业务区块和业务子区块
-    uint32  nTimeStamp = 3; //时间戳，采用UTC秒单位
-    repeated bytes hashPrev = 4; //前一区块的hash
-    repeated bytes hashMerkle = 5; //Merkle tree的根
-    repeated bytes vchProof = 6;  //用于校验共识合法性数据
-    Transaction txMint = 7; // 出块奖励交易
-    repeated Transaction vtx = 8; //区块打包的所有交易
-    repeated bytes vchSig = 9; //区块签名
-}
-```
-
-
-
 ## 远程过程调用
 
 ### 消息：
@@ -432,14 +378,6 @@ LWS的交易数据上链，以及主动实现与链上数据的同步均可使�
 
 如果不存在对应的方法或者方法内部出现异常则通过`result`消息返回错误信息到LWS。
 
-### 参数类型与返回值类型说明
-
-| 远程函数        | 参数对象 | 返回值对象  |
-| --------------- | -------- | ----------- |
-| getblocks       |          | Block       |
-| gettransaction  |          | Transaction |
-| sendtransaction |          |             |
-
 ## 顶级错误
 
 ### 消息：
@@ -466,6 +404,70 @@ message Sub
     string explain = 2; //详细说明
 }
 ```
+
+## 附录一
+
+### LWS主题与业务对象说明：
+
+业务对象与上面介绍的**数据消息**相关，可能会被具体编码到ADDED、CHANGED、REMOVED消息体的object字段当中。
+
+订阅主题（topic）与业务对象存在一一对应的关系，当LWS订阅了某一主题之后，就有可能会接收到**数据消息**中的多种消息体（增、删、改）。
+
+| 订阅主题  | 数据消息 | 业务对象    |
+| --------- | -------- | ----------- |
+| all-block | ADDED    | Block       |
+| all-tx    | ADDED    | Transaction |
+|           |          |             |
+
+`dbp.data.transaction`
+
+```protobuf
+syntax = "proto3";
+
+package dbp;
+message Transaction 
+{
+    uint32 nVersion = 1; //版本号,目前交易版本为 0x0001
+    uint32 nType = 2; //类型, 区分公钥地址交易、模板地址交易、即时业务交易和跨分支交易
+    uint32 nLockUntil = 3; //交易冻结至高度为 nLockUntil 区块
+    repeated bytes hashAnchor = 4; //交易有效起始区块 HASH
+    //std::vector<CTxIn> vInput; //前序交易输出列表,包含前序交易 ID 和输出点序号
+    //CDestination sendTo; //输出地址
+    int64 nAmount = 7; //输出金额
+    int64 nTxFee = 8; //网络交易费 
+    repeated bytes vchData = 9; //输出参数(模板地址参数、跨分支交易共轭交易)
+    repeated bytes vchSig = 10; //交易签名
+}
+```
+
+`dbp.data.block`
+
+```protobuf
+syntax = "proto3";
+
+package dbp;
+import "dbp.data.transaction.proto";
+message Block
+{
+    uint32 nVersion = 1; //版本号，目前区块版本为 0x0001
+    uint32 nType = 2; // 类型,区分创世纪块、主链区块、业务区块和业务子区块
+    uint32  nTimeStamp = 3; //时间戳，采用UTC秒单位
+    repeated bytes hashPrev = 4; //前一区块的hash
+    repeated bytes hashMerkle = 5; //Merkle tree的根
+    repeated bytes vchProof = 6;  //用于校验共识合法性数据
+    Transaction txMint = 7; // 出块奖励交易
+    repeated Transaction vtx = 8; //区块打包的所有交易
+    repeated bytes vchSig = 9; //区块签名
+}
+```
+
+### LWS远程过程调用说明
+
+| 远程函数        | 参数对象 | 返回值对象  |
+| --------------- | -------- | ----------- |
+| getblocks       |          | Block       |
+| gettransaction  |          | Transaction |
+| sendtransaction |          |             |
 
 ## 修改记录
 
