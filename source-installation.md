@@ -1,3 +1,12 @@
+# Choose your OS
+- [Ubuntu16.04/18.04](#Ubuntu16.04/18.04)
+- [CentOS 7](#CentOS 7)
+- [MacOSX](#MacOSX)
+- [Windows 10](#Windows 10)
+
+# Ubuntu16.04/18.04
+# CentOS 7
+
 # MacOSX
 
 ## Required libraries
@@ -72,4 +81,5 @@ make
 # test
 ./src/multiverse --help=true
 ```
- 
+
+# Windows 10
