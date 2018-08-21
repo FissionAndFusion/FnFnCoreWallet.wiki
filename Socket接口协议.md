@@ -31,6 +31,7 @@ Core与LWS通讯中将使用原始的socket来承载低级别的消息传输。�
 | REMOVED   | Core     | LWS      | 删除对象（作为预留的消息类型）     |            |
 | METHOD    | LWS      | Core     | 远程过程调用请求                   | 优先       |
 | RESULT    | Core     | LWS      | 远程过程调用结果                   | 优先       |
+| ERROR     | Core     | LWS      | 顶级错误消息                       |            |
 
 #### Msg
 
@@ -60,6 +61,7 @@ enum Msg
 
 	METHOD = 12;
 	RESULT = 13;
+	ERROR = 14;
 }
 ```
 
@@ -227,7 +229,7 @@ message Nosub
 {
     //Msg::NOSUB
     string id = 1; //sub时传递的LWS标识符
-    uint32 error = 2; //用于标识错误类型，0：未找到可用的订阅名
+    string error = 2; //可选，用于标识错误类型
 }
 ```
 
@@ -338,7 +340,7 @@ syntax = "proto3";
 package dbp;
 message Transaction 
 {
-	uint32 nVersion = 1; //版本号,目前交易版本为 0x0001
+    uint32 nVersion = 1; //版本号,目前交易版本为 0x0001
     uint32 nType = 2; //类型, 区分公钥地址交易、模板地址交易、即时业务交易和跨分支交易
     uint32 nLockUntil = 3; //交易冻结至高度为 nLockUntil 区块
     repeated bytes hashAnchor = 4; //交易有效起始区块 HASH
@@ -360,7 +362,7 @@ package dbp;
 import "dbp.data.transaction.proto";
 message Block
 {
-	uint32 nVersion = 1; //版本号，目前区块版本为 0x0001
+    uint32 nVersion = 1; //版本号，目前区块版本为 0x0001
     uint32 nType = 2; // 类型,区分创世纪块、主链区块、业务区块和业务子区块
     uint32  nTimeStamp = 3; //时间戳，采用UTC秒单位
     repeated bytes hashPrev = 4; //前一区块的hash
@@ -409,7 +411,7 @@ message Result
 {
     //Msg::Ressult
     string id = 1; //method消息中携带的标识符
-    uint32 error = 2; //可选整型，用于标识错误类型，0：未找到对应的远程方法
+    string error = 2; //可选，用于标识错误信息
     repeated google.protobuf.Any result = 3; //调用返回值，类型为与调用相关的业务对象数组，长度大于等于0
 }
 ```
@@ -438,7 +440,32 @@ LWS的交易数据上链，以及主动实现与链上数据的同步均可使�
 | gettransaction  |          | Transaction |
 | sendtransaction |          |             |
 
+## 顶级错误
 
+### 消息：
+
+#### ERROR
+
+从LWS发送到Core的消息可能导致LWS收到顶级错误消息，触发的原因如下：
+
+* 发送不是有效ProtoBuf对象的消息
+* 发送未知的Msg类型
+* 发送的消息未包含必填字段
+* 发送除CONNECT之外的任何消息作为首条消息
+
+`dbp.error.proto`
+
+```protobuf
+syntax = "proto3";
+
+package dbp;
+message Sub
+{
+	//Msg::Error
+    string reason = 1; //错误原因
+    string explain = 2; //详细说明
+}
+```
 
 ## 修改记录
 
