@@ -399,7 +399,7 @@ syntax = "proto3";
 package dbp;
 message Sub
 {
-	//Msg::Error
+    //Msg::Error
     string reason = 1; //错误原因
     string explain = 2; //详细说明
 }
@@ -417,9 +417,8 @@ message Sub
 | --------- | -------- | ----------- |
 | all-block | ADDED    | Block       |
 | all-tx    | ADDED    | Transaction |
-|           |          |             |
 
-`dbp.data.transaction`
+`dbp.data.transaction.proto`
 
 ```protobuf
 syntax = "proto3";
@@ -427,20 +426,38 @@ syntax = "proto3";
 package dbp;
 message Transaction 
 {
-    uint32 nVersion = 1; //版本号,目前交易版本为 0x0001
+	uint32 nVersion = 1; //版本号,目前交易版本为 0x0001
     uint32 nType = 2; //类型, 区分公钥地址交易、模板地址交易、即时业务交易和跨分支交易
     uint32 nLockUntil = 3; //交易冻结至高度为 nLockUntil 区块
-    repeated bytes hashAnchor = 4; //交易有效起始区块 HASH
-    //std::vector<CTxIn> vInput; //前序交易输出列表,包含前序交易 ID 和输出点序号
-    //CDestination sendTo; //输出地址
+    bytes hashAnchor = 4; //交易有效起始区块 HASH
+    message CTxIn
+    {
+        bytes hash = 1;
+        uint32 n = 2;
+    }
+    repeated CTxIn vInput = 5; //前序交易输出列表,包含前序交易 ID 和输出点序号
+    message CDestination
+    {
+        enum PREFIX
+        {
+            PREFIX_NULL = 0;
+            PREFIX_PUBKEY = 1;
+            PREFIX_TEMPLATE = 2;
+            PREFIX_MAX = 3;
+        }
+        uint32 prefix = 1;
+        bytes data = 2;
+        uint32 size = 3; //设置为33
+    }
+    CDestination cDestination = 6; //输出地址
     int64 nAmount = 7; //输出金额
     int64 nTxFee = 8; //网络交易费 
-    repeated bytes vchData = 9; //输出参数(模板地址参数、跨分支交易共轭交易)
-    repeated bytes vchSig = 10; //交易签名
+    bytes vchData = 9; //输出参数(模板地址参数、跨分支交易共轭交易)
+    bytes vchSig = 10; //交易签名
 }
 ```
 
-`dbp.data.block`
+`dbp.data.block.proto`
 
 ```protobuf
 syntax = "proto3";
@@ -452,12 +469,12 @@ message Block
     uint32 nVersion = 1; //版本号，目前区块版本为 0x0001
     uint32 nType = 2; // 类型,区分创世纪块、主链区块、业务区块和业务子区块
     uint32  nTimeStamp = 3; //时间戳，采用UTC秒单位
-    repeated bytes hashPrev = 4; //前一区块的hash
-    repeated bytes hashMerkle = 5; //Merkle tree的根
-    repeated bytes vchProof = 6;  //用于校验共识合法性数据
+    bytes hashPrev = 4; //前一区块的hash
+    bytes hashMerkle = 5; //Merkle tree的根
+    bytes vchProof = 6;  //用于校验共识合法性数据
     Transaction txMint = 7; // 出块奖励交易
     repeated Transaction vtx = 8; //区块打包的所有交易
-    repeated bytes vchSig = 9; //区块签名
+    bytes vchSig = 9; //区块签名
 }
 ```
 
