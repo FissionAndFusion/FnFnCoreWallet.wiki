@@ -418,12 +418,12 @@ message Sub
 | all-block | ADDED    | Block       |
 | all-tx    | ADDED    | Transaction |
 
-`dbp.data.transaction.proto`
+`lws.data.transaction.proto`
 
 ```protobuf
 syntax = "proto3";
 
-package dbp;
+package lws;
 message Transaction 
 {
 	uint32 nVersion = 1; //版本号,目前交易版本为 0x0001
@@ -457,13 +457,13 @@ message Transaction
 }
 ```
 
-`dbp.data.block.proto`
+`lws.data.block.proto`
 
 ```protobuf
 syntax = "proto3";
 
-package dbp;
-import "dbp.data.transaction.proto";
+package lws;
+import "lws.data.transaction.proto";
 message Block
 {
     uint32 nVersion = 1; //版本号，目前区块版本为 0x0001
@@ -486,7 +486,7 @@ message Block
 | gettransaction  | GetTxArg     | Transaction |
 | sendtransaction | SendTxArg    | SendTxRet   |
 
-`dbp.arg.getblocks.proto`
+`lws.arg.getblocks.proto`
 
 ```protobuf
 syntax = "proto3";
@@ -499,7 +499,7 @@ message GetBlocksArg
 }
 ```
 
-`dbp.arg.gettransaction.proto`
+`lws.arg.gettransaction.proto`
 
 ```protobuf
 syntax = "proto3";
@@ -511,7 +511,7 @@ message GetTxArg
 }
 ```
 
-`dbp.arg.sendtransaction.prot`
+`lws.arg.sendtransaction.prot`
 
 ```protobuf
 syntax = "proto3";
@@ -523,7 +523,7 @@ message SendTxArg
 }
 ```
 
-`dbp.ret.sendtransaction.proto`
+`lws.ret.sendtransaction.proto`
 
 ```protobuf
 syntax = "proto3";
