@@ -480,11 +480,62 @@ message Block
 
 ### LWS远程过程调用说明
 
-| 远程函数        | 参数对象 | 返回值对象  |
-| --------------- | -------- | ----------- |
-| getblocks       |          | Block       |
-| gettransaction  |          | Transaction |
-| sendtransaction |          |             |
+| 远程函数        | 参数对象     | 返回值对象  |
+| --------------- | ------------ | ----------- |
+| getblocks       | GetBlocksArg | Block       |
+| gettransaction  | GetTxArg     | Transaction |
+| sendtransaction | SendTxArg    | SendTxRet   |
+
+`dbp.arg.getblocks.proto`
+
+```protobuf
+syntax = "proto3";
+
+package dbp;
+message GetBlocksArg 
+{
+    string hash = 1; //起始块hash
+    int32 number = 2; //将要获取的最大块数
+}
+```
+
+`dbp.arg.gettransaction.proto`
+
+```protobuf
+syntax = "proto3";
+
+package dbp;
+message GetTxArg
+{
+    string hash = 1; //txid
+}
+```
+
+`dbp.arg.sendtransaction.prot`
+
+```protobuf
+syntax = "proto3";
+
+package dbp;
+message SendTxArg
+{
+    string hash = 1; //txid
+}
+```
+
+`dbp.ret.sendtransaction.proto`
+
+```protobuf
+syntax = "proto3";
+
+package dbp;
+message SendTxRet
+{
+    string hash = 1; //txid
+}
+```
+
+
 
 ## 修改记录
 
