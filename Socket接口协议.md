@@ -102,7 +102,7 @@ message Connect
 {
     //Msg::CONNECT
     string session = 1; //用于尝试重新连接到已有的会话中
-    repeated int32 version = 2; //协议版本,可携带多个支持版本
+    int32 version = 2; //协议版本
     string client = 3; //客户端类别
 }
 ```
@@ -133,7 +133,7 @@ package dbp;
 message Failed
 {
     //Msg::FAILED
-    int32 version = 1; //Core支持的协议版本
+    repeated int32 version = 1; //Core支持的协议版本，,可携带多个支持版本
 }
 ```
 
@@ -409,7 +409,7 @@ message Sub
 
 ### LWS主题与业务对象说明：
 
-业务对象与上面介绍的**数据消息**相关，可能会被具体编码到ADDED、CHANGED、REMOVED消息体的object字段当中。
+业务对象与**数据消息**相关，可能会被具体编码到ADDED、CHANGED、REMOVED消息体的object字段当中。
 
 订阅主题（topic）与业务对象存在一一对应的关系，当LWS订阅了某一主题之后，就有可能会接收到**数据消息**中的多种消息体（增、删、改）。
 
