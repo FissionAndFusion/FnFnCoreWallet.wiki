@@ -35,7 +35,7 @@
     };
 ```
 
-2. hashMerkle字段，表示Merkle tree root。用于快速验证交易是否合法。它的值是通过对vtx字段里的所有交易的Hash两两结合Hash，递归迭代的Hash计算出的值，Hash算法是SHA256算法。构建Merkle tree的算法在block.h中的函数中：
+2. hashMerkle字段，表示Merkle tree root。用于快速验证交易是否合法。它的值是通过对vtx字段里的所有交易的Hash两两结合Hash，递归迭代的Hash计算出的值，Hash算法是blake2b算法。构建Merkle tree的算法在block.h中的函数中：
 ``` cpp
 uint256 BuildMerkleTree(std::vector<uint256>& vMerkleTree) const // 函数返回Merkle tree root的值
 ``` 
