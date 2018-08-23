@@ -1,17 +1,62 @@
-# Choose your OS
+# 1. clone source to local
+```shell
+git clone https://github.com/FissionAndFusion/FnFnCoreWallet.git
+```
+
+# 2. create build folder
+```shell
+cd FnFnCoreWallet
+
+mkdir build
+
+cd build
+```
+
+# 3. Build
 - [Ubuntu16.04/18.04](#ubuntu16041804)
 - [CentOS 7](#centOS-7)
 - [MacOSX](#macosx)
-- [Windows 10](#windows-10)
+- [Windows 10](#windows-10-mingw-w64)
+
+### build
+```shell
+cmake ..
+
+make
+
+# test
+./src/multiverse --help=true
+```
+
 
 # Ubuntu16.04/18.04
+
+
 # CentOS 7
+
+## Required tools and libraries
+```
+yum install -y git cmake3 openssl-devel 
+```
+
+### boost (version >= 1.58.0). If there is no boost or older version, you must download and compile from source ---> [Download](https://www.boost.org/users/download/)
+```shell
+# compile
+cd boost
+./bootstrap.sh
+./b2 install
+```
+
+### MySQL (version >= 5.7.20). If there is no mysql or older version
+ - Uninstall older version.
+ - rpm -Uvh https://dev.mysql.com/get/mysql80-community-release-el7-1.noarch.rpm
+ - yum install -y mysql-community-server mysql-community-devel
 
 # MacOSX
 
 ## Required libraries
 ```
-brew install cmake pkg-config openssl boost mysql libsodium
+brew install cmake pkg-config openssl boost mysql libsodium readline
 ```
 
 ### cmake (version >= 3.5.1)
@@ -27,13 +72,13 @@ brew install cmake pkg-config openssl boost mysql libsodium
   ```
  - If "no OPENSSL_ROOT_DIR" error occured, set enviroment variable : 
   ```
-  echo "export OPENSSL_ROOT_DIR=`brew --prefix libsodium`" >> ~/.bash_profile && . ~/.bash_profile
+  echo "export OPENSSL_ROOT_DIR=`brew --prefix openssl`" >> ~/.bash_profile && . ~/.bash_profile
   ```
 
 ### boost (version >= 1.58.0)
  - Test boost version : 
   ```
-  grep "#define BOOST_VERSION " ${BOOST_ROOT}/include/boost/version.hpp
+  grep "#define BOOST_VERSION" ${BOOST_ROOT}/include/boost/version.hpp
   ```
  - If "no BOOST_ROOT" error occured, set enviroment variable : 
   ```
@@ -52,34 +97,62 @@ brew install cmake pkg-config openssl boost mysql libsodium
   ```
   pkg-config --exists libsodium && pkg-config --version libsodium
   ```
- - If "no sodium" error occured, set enviroment variable : 
+ - If `no sodium` error occured, set enviroment variable : 
   ```
   echo "export PKG_CONFIG_PATH=`brew --prefix libsodium`/lib/pkgconfig:\${PKG_CONFIG_PATH}" >> ~/.bash_profile && . ~/.bash_profile
   ```
 
+### readline (version >= 6.0)
+ - Test readline version :
+  ```
+  echo ${Readline_ROOT_DIR}
+  grep "#define RL_READLINE_VERSION" ${Readline_ROOT_DIR}/include/readline/readline.h
+  ```
+ - If "no Readline_ROOT_DIR", set enviroment variable :
+  ```
+  echo "export Readline_ROOT_DIR=`brew --prefix readline`" >> ~/.bash_profile && . ~/.bash_profile
+  ```
 
-## Installation
+# Windows 10 (mingw-w64)
 
-### clone source to local
-```shell
-git clone https://github.com/FissionAndFusion/FnFnMvWallet-Pre.git
+## Required tools and libraries
+
+### cmake (version >= 3.5.1)
+ - [Download](https://cmake.org/download/) installer.
+
+### mingw-w64
+ - [Download](http://mingw-w64.yaxm.org/doku.php/download/mingw-builds) the newest version
+ - If mingw-w64 is extracted to `c:\mingw64`
+ - Set `c:\mingw64\bin`, `C:\mingw64\opt`, `C:\mingw64\opt\bin` to system environment **Path**
+
+### openssl (contained in mingw-w64)
+
+### readline (contained in mingw-w64)
+
+### boost (version >= 1.58.0)
+ - [Download](https://www.boost.org/users/download/) source code
+ - For example, boost is extracted to `c:\boost`, compile script:
+ ```
+  cd c:\boost
+  bootstrap gcc
+  b2 -j8 --build-dir=.\tmp --build-type=complete --layout=tagged address-model=64 threading=multi toolset=gcc stage --stagedir=.\
+ ```
+ - Set `c:\boost` to system environment **BOOST_ROOT**
+ - Set `C:\boost\lib` to system environment **Path**
+
+### mysql (version >= 5.7.20)
+ - [Download](https://dev.mysql.com/downloads/installer/) the installer.
+ - Set `C:\Progra~1\MySQL\MySQLS~1.0\lib` to system environment **Path** by default.
+
+### sodium (version >= 1.0.8)
+ - [Download](https://download.libsodium.org/libsodium/releases/) the installer.
+ - If sodium is extracted to `C:\libsodium`
+ - Set `C:\libsodium\bin` to system enviroment **Path**
+
+## Windows Installation
+```bat
+cd FnFnCoreWallet
+INSTALL.bat
+; test
+multiverse -help
 ```
-### create build folder
-```shell
-cd FnFnMvWallet-Pre
-
-mkdir build
-
-cd build
-```
-### build
-```shell
-cmake ..
-
-make
-
-# test
-./src/multiverse --help=true
-```
-
-# Windows 10
