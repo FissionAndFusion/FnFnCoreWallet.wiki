@@ -152,6 +152,7 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
 ## Windows Installation
 ```bat
 cd FnFnCoreWallet
+; Linked against dynamic libs. Use "INSTALL.bat PACK" to link against static libs(except mysql lib).
 INSTALL.bat
 ; test
 multiverse -help
