@@ -30,13 +30,18 @@ make
 
 
 # Ubuntu16.04/18.04
-
+## Required tools and libraries
+```
+sudo apt install -y libboost-dev cmake openssl libssl-dev lib64readline6-dev libsodium-dev mysql-server
+```
 
 # CentOS 7
 
 ## Required tools and libraries
 ```
-yum install -y git cmake3 openssl-devel 
+sudo rpm -Uvh https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
+sudo yum install -y git cmake3 openssl-devel readline libsodium
+sudo ln -s /usr/bin/cmake3 /usr/bin/cmake 
 ```
 
 ### boost (version >= 1.58.0). If there is no boost or older version, you must download and compile from source ---> [Download](https://www.boost.org/users/download/)
@@ -44,7 +49,7 @@ yum install -y git cmake3 openssl-devel
 # compile
 cd boost
 ./bootstrap.sh
-./b2 install
+sudo ./b2 install
 ```
 
 ### MySQL (version >= 5.7.20). If there is no mysql or older version
