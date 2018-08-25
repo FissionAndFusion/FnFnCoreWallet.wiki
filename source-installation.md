@@ -28,11 +28,24 @@ make
 ./src/multiverse --help=true
 ```
 
-
 # Ubuntu16.04/18.04
+
 ## Required tools and libraries
 ```
-sudo apt install -y libboost-dev cmake openssl libssl-dev lib64readline6-dev libsodium-dev mysql-server
+sudo apt install -y libboost-all-dev cmake openssl libreadline-dev libsodium-dev mysql-server libmysqld-dev
+
+# ubuntu16.04
+sudo apt install -y libssl-dev
+# ubuntu18.04
+sudo apt install -y libssl1.0-dev
+```
+
+## Ubuntu Install
+```shell
+cd FnFnCoreWallet
+./INSTALL.sh
+; test
+multiverse -help
 ```
 
 # CentOS 7
@@ -40,7 +53,7 @@ sudo apt install -y libboost-dev cmake openssl libssl-dev lib64readline6-dev lib
 ## Required tools and libraries
 ```
 sudo rpm -Uvh https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
-sudo yum install -y git cmake3 openssl-devel readline libsodium
+sudo yum install -y git cmake3 openssl-devel readline-devel libsodium-devel
 sudo ln -s /usr/bin/cmake3 /usr/bin/cmake 
 ```
 
@@ -56,6 +69,14 @@ sudo ./b2 install
  - Uninstall older version.
  - rpm -Uvh https://dev.mysql.com/get/mysql80-community-release-el7-1.noarch.rpm
  - yum install -y mysql-community-server mysql-community-devel
+
+## CentOS Install
+```shell
+cd FnFnCoreWallet
+./INSTALL.sh
+; test
+multiverse -help
+```
 
 # MacOSX
 
@@ -157,7 +178,6 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
 ## Windows Installation
 ```bat
 cd FnFnCoreWallet
-; Linked against dynamic libs. Use "INSTALL.bat PACK" to link against static libs(except mysql lib).
 INSTALL.bat
 ; test
 multiverse -help
