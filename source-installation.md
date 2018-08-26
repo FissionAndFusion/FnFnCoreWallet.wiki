@@ -184,15 +184,17 @@ INSTALL.bat
 ; test
 multiverse -help
 ```
-### Visual Studio 2017
+### Visual Studio 2017 (cmake tools installed)
  - Set `C:\boost`, `C:\Progra~1\MySQL\MySQLS~1.0`, `C:\libsodium` to system environment **Path**
  - Add `c:\mingw64` to new system environment **MINGW64_ROOT**
  - In vs2017, `File`->`Open`->`Folder`, choose `FnFnCoreWallet`
- - `CMake`->`Setting`, select `Mingw64-Release`/`Mingw64-Debug`, change `CMakeSettings.json`:
+ - `CMake`->`Change CMake Setting`, select `Mingw64-Release`/`Mingw64-Debug`, change `CMakeSettings.json`:
 ```
+"MINGW64_ROOT": "C:\\mingw64",
 "generator": "MinGW Makefiles",
 "buildRoot": "${workspaceRoot}\\build",
 "installRoot": "${workspaceRoot}",
+"buildCommandArgs": "",
 ; test
 multiverse -help
 ```
