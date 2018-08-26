@@ -149,7 +149,7 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
 ### mingw-w64
  - [Download](http://mingw-w64.yaxm.org/doku.php/download/mingw-builds) the newest version
  - If mingw-w64 is extracted to `c:\mingw64`
- - Set `c:\mingw64\bin`, `C:\mingw64\opt`, `C:\mingw64\opt\bin` to system environment **Path**
+ - Set `c:\mingw64\bin`, `C:\mingw64\opt\bin` to system environment **Path**
 
 ### openssl (contained in mingw-w64)
 
@@ -164,7 +164,6 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
   b2 -j8 --build-dir=.\tmp --build-type=complete --layout=tagged address-model=64 threading=multi toolset=gcc stage --stagedir=.\
  ```
  - Set `C:\boost` to system environment **BOOST_ROOT**
- - Set `C:\boost\lib` to system environment **Path**
 
 ### mysql (version >= 5.7.20)
  - [Download](https://dev.mysql.com/downloads/installer/) the installer.
