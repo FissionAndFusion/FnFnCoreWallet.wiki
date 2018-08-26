@@ -182,7 +182,7 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
 cd FnFnCoreWallet
 INSTALL.bat
 ; test
-multiverse -help
+multiverse.exe -help
 ```
 ### Visual Studio 2017 (cmake tools installed)
  - Set `C:\boost`, `C:\Progra~1\MySQL\MySQLS~1.0`, `C:\libsodium` to system environment **Path**
@@ -196,5 +196,5 @@ multiverse -help
 "installRoot": "${workspaceRoot}",
 "buildCommandArgs": "",
 ; test
-multiverse -help
+build\src\multiverse.exe -help
 ```
