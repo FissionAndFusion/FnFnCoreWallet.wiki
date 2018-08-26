@@ -16,7 +16,8 @@ cd build
 - [Ubuntu16.04/18.04](#ubuntu16041804)
 - [CentOS 7](#centOS-7)
 - [MacOSX](#macosx)
-- [Windows 10](#windows-10-mingw-w64)
+- [Windows 10 (mingw-w64)](#windows-10-mingw-w64)
+- [Windows 10 (vs2017)](#windows-10-vs2017)
 
 ### build
 ```shell
@@ -163,7 +164,7 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
   bootstrap gcc
   b2 -j8 --build-dir=.\tmp --build-type=complete --layout=tagged address-model=64 threading=multi toolset=gcc stage --stagedir=.\
  ```
- - Set `c:\boost` to system environment **BOOST_ROOT**
+ - Set `C:\boost` to system environment **BOOST_ROOT**
  - Set `C:\boost\lib` to system environment **Path**
 
 ### mysql (version >= 5.7.20)
@@ -171,14 +172,27 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
  - Set `C:\Progra~1\MySQL\MySQLS~1.0\lib` to system environment **Path** by default.
 
 ### sodium (version >= 1.0.8)
- - [Download](https://download.libsodium.org/libsodium/releases/) the installer.
+ - [Download](https://download.libsodium.org/libsodium/releases/libsodium-1.0.16-mingw.tar.gz) the installer.
  - If sodium is extracted to `C:\libsodium`
- - Set `C:\libsodium\bin` to system enviroment **Path**
+ - Set `C:\libsodium\bin` to system environment **Path**
 
 ## Windows Installation
+### command-line
 ```bat
 cd FnFnCoreWallet
 INSTALL.bat
+; test
+multiverse -help
+```
+### Visual Studio 2017
+ - Set `C:\boost`, `C:\Progra~1\MySQL\MySQLS~1.0`, `C:\libsodium` to system environment **Path**
+ - Add `c:\mingw64` to new system environment **MINGW64_ROOT**
+ - In vs2017, `File`->`Open`->`Folder`, choose `FnFnCoreWallet`
+ - `CMake`->`Setting`, select `Mingw64-Release`/`Mingw64-Debug`, change `CMakeSettings.json`:
+```
+"generator": "MinGW Makefiles",
+"buildRoot": "${workspaceRoot}\\build",
+"installRoot": "${workspaceRoot}",
 ; test
 multiverse -help
 ```
