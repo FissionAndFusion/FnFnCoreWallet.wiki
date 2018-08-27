@@ -18,16 +18,6 @@ cd build
 - [MacOSX](#macosx)
 - [Windows 10 (mingw-w64)](#windows-10-mingw-w64)
 
-### build
-```shell
-cmake ..
-
-make
-
-# test
-./src/multiverse --help=true
-```
-
 # Ubuntu16.04/18.04
 
 ## Required tools and libraries
@@ -40,7 +30,7 @@ sudo apt install -y libssl-dev
 sudo apt install -y libssl1.0-dev
 ```
 
-## Ubuntu Install
+## Ubuntu Build
 ```shell
 cd FnFnCoreWallet
 ./INSTALL.sh
@@ -70,7 +60,7 @@ sudo ./b2 install
  - rpm -Uvh https://dev.mysql.com/get/mysql80-community-release-el7-1.noarch.rpm
  - yum install -y mysql-community-server mysql-community-devel
 
-## CentOS Install
+## CentOS Build
 ```shell
 cd FnFnCoreWallet
 ./INSTALL.sh
@@ -139,6 +129,14 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
   echo "export Readline_ROOT_DIR=`brew --prefix readline`" >> ~/.bash_profile && . ~/.bash_profile
   ```
 
+## MacOSX Build
+```shell
+cd FnFnCoreWallet
+./INSTALL.sh
+; test
+multiverse -help
+```
+
 # Windows 10 (mingw-w64)
 
 ## Required tools and libraries
@@ -174,7 +172,7 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
  - If sodium is extracted to `C:\libsodium`
  - Set `C:\libsodium\bin` to system environment **Path**
 
-## Windows Installation
+## Windows Build
 ### command-line
 ```bat
 cd FnFnCoreWallet
