@@ -104,6 +104,7 @@ message Connect
     string session = 1; //用于尝试重新连接到已有的会话中
     int32 version = 2; //协议版本
     string client = 3; //客户端类别
+    map<string, google.protobuf.Any> udata = 4; //用户自定义数据
 }
 ```
 
@@ -133,7 +134,9 @@ package dbp;
 message Failed
 {
     //Msg::FAILED
-    repeated int32 version = 1; //Core支持的协议版本，,可携带多个支持版本
+    string reason = 1; //失败原因
+    string session = 2; //会话标识字符串
+    repeated int32 version = 3; //Core支持的协议版本，,可携带多个支持版本
 }
 ```
 
@@ -141,10 +144,25 @@ message Failed
 
  这里约定socket底层TCP连接已经建立。
 
-1. LWS发送`connect`消息;
-2. Core判断是否支持LWS发来的协议版本，并检测LWS是否携带session信息，携带则判断session是否存在。如果这些验证通过就返回`connected`信息到LWS。
-3. 如果Core不支持LWS发来的协议版本，则返回`falied`信息到LWS，同时携带一个Core当前支持的协议版本。
-4. 然后LWS可以使用该协议版本重新尝试连接。
+1. LWS发送session值为空的`connect`消息表示正在**新建**协议连接，在此情况下，需要尽可能的设置消息体的其他字段。当LWS发送session值不为空的`connect`消息时，表示正在**复用**该session对应的协议连接，此种情况可以不设置消息体的其他字段;
+
+2. Core接收到`connect`消息，通过session判断属于哪种协议连接模式，如果是**新建**则通过其他消息字段设置会话信息;如果是**复用**则通过对应session值查找已有会话信息。
+
+3. 在**新建**模式下，Core将对若干条件进行检查，检查结果通过则返回`connected`消息到LWS，检查结果未通过则返回`falied`消息到LWS。
+
+4. 在**复用**模式下，Core如果未能找到对应的已有会话信息，则返回`falied`消息到LWS;若找到则根据会话信息还原业务过程。
+
+5. LWS接收到`connected`消息，可提取出session，用于在出现异常时恢复会话;
+
+6. LWS接收到`failed`消息，可提取出reason并由此判断协议连接失败的原因，修正后再次**新建**协议连接。
+
+   | reason | 解释                     | 解决                                     |
+   | ------ | ------------------------ | ---------------------------------------- |
+   | 001    | 不支持的协议版本         | 提取Core支持的版本，并**新建**协议连接   |
+   | 002    | session失效              | LWS标记session为失效，并**新建**协议连接 |
+   | 003    | 超过Core的最大连接数限制 | 稍后**新建**协议连接                     |
+   | ...... | ......                   | ......                                   |
+
 
 ## Heartbeats
 
@@ -183,6 +201,8 @@ message Pong
 ### 过程解释：
 
 在建立协议连接之后，Core和LWS任何一方都可以发送`ping`，发送方可以选择在消息中包含id字段。当另一方收到ping时，它必须立即响应pong消息。如果收到的ping消息包含id字段，则pong消息必须包含相同的id字段。
+
+Core通过发送`ping`并接收对应`pong`来维护内部会话，当收到`pong`消息时Core随即更新会话的时间戳，当前系统时间戳与会话时间戳的差值可作为判断会话是否失效的标准。
 
 ## 订阅管理
 
