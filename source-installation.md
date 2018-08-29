@@ -1,6 +1,6 @@
 # Get source code
  - [Download](https://github.com/FissionAndFusion/FnFnCoreWallet/releases) release version
- - Or git clone development version
+ - Or git clone [repo](https://github.com/FissionAndFusion/FnFnCoreWallet.git)
 
 # Build
 - [Ubuntu16.04/18.04](#ubuntu16041804)
