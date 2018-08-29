@@ -1,26 +1,21 @@
-# 1. clone source to local
-```shell
-git clone https://github.com/FissionAndFusion/FnFnCoreWallet.git
-```
+# Get source code
+ - [Download](https://github.com/FissionAndFusion/FnFnCoreWallet/releases) release version
+ - Or git clone development version
+  ```shell
+   git clone https://github.com/FissionAndFusion/FnFnCoreWallet.git
+  ```
 
-# 2. create build folder
-```shell
-cd FnFnCoreWallet
-
-mkdir build
-
-cd build
-```
-
-# 3. Build
+# Build
 - [Ubuntu16.04/18.04](#ubuntu16041804)
 - [CentOS 7](#centOS-7)
 - [MacOSX](#macosx)
 - [Windows 10 (mingw-w64)](#windows-10-mingw-w64)
 
-# Ubuntu16.04/18.04
+==========================================================
 
-## Required tools and libraries
+## Ubuntu16.04/18.04
+
+### Required tools and libraries
 ```
 sudo apt install -y libboost-all-dev cmake openssl libreadline-dev libsodium-dev mysql-server libmysqld-dev
 
@@ -30,7 +25,7 @@ sudo apt install -y libssl-dev
 sudo apt install -y libssl1.0-dev
 ```
 
-## Ubuntu Build
+### Ubuntu Build
 ```shell
 cd FnFnCoreWallet
 ./INSTALL.sh
@@ -38,16 +33,16 @@ cd FnFnCoreWallet
 multiverse -help
 ```
 
-# CentOS 7
+## CentOS 7
 
-## Required tools and libraries
+### Required tools and libraries
 ```
 sudo rpm -Uvh https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
 sudo yum install -y git cmake3 openssl-devel readline-devel libsodium-devel
 sudo ln -s /usr/bin/cmake3 /usr/bin/cmake 
 ```
 
-### boost (version >= 1.58.0). If there is no boost or older version, you must download and compile from source ---> [Download](https://www.boost.org/users/download/)
+#### boost (version >= 1.58.0). If there is no boost or older version, you must download and compile from source ---> [Download](https://www.boost.org/users/download/)
 ```shell
 # compile
 cd boost
@@ -55,12 +50,12 @@ cd boost
 sudo ./b2 install
 ```
 
-### MySQL (version >= 5.7.20). If there is no mysql or older version
+#### MySQL (version >= 5.7.20). If there is no mysql or older version
  - Uninstall older version.
  - rpm -Uvh https://dev.mysql.com/get/mysql80-community-release-el7-1.noarch.rpm
  - yum install -y mysql-community-server mysql-community-devel
 
-## CentOS Build
+### CentOS Build
 ```shell
 cd FnFnCoreWallet
 ./INSTALL.sh
@@ -68,20 +63,20 @@ cd FnFnCoreWallet
 multiverse -help
 ```
 
-# MacOSX
+## MacOSX
 
-## Required libraries
+### Required libraries
 ```
 brew install cmake pkg-config openssl boost mysql libsodium readline
 ```
 
-### cmake (version >= 3.5.1)
+#### cmake (version >= 3.5.1)
  - Test cmake version :
   ```
   cmake --version
   ```
 
-### openssl (version >= 1.0)
+#### openssl (version >= 1.0)
  - Test openssl version : 
   ```
   `brew --prefix openssl`/bin/openssl version
@@ -91,7 +86,7 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
   echo "export OPENSSL_ROOT_DIR=`brew --prefix openssl`" >> ~/.bash_profile && . ~/.bash_profile
   ```
 
-### boost (version >= 1.58.0)
+#### boost (version >= 1.58.0)
  - Test boost version : 
   ```
   grep "#define BOOST_VERSION" ${BOOST_ROOT}/include/boost/version.hpp
@@ -102,13 +97,13 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
   ```
 
 
-### MySQL (version >= 5.7.20)
+#### MySQL (version >= 5.7.20)
  - Test mysql version : 
   ```
   mysql --version
   ```
 
-### sodium (version >= 1.0.8)
+#### sodium (version >= 1.0.8)
  - Test sodium version : 
   ```
   pkg-config --exists libsodium && pkg-config --version libsodium
@@ -118,7 +113,7 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
   echo "export PKG_CONFIG_PATH=`brew --prefix libsodium`/lib/pkgconfig:\${PKG_CONFIG_PATH}" >> ~/.bash_profile && . ~/.bash_profile
   ```
 
-### readline (version >= 6.0)
+#### readline (version >= 6.0)
  - Test readline version :
   ```
   echo ${Readline_ROOT_DIR}
@@ -129,7 +124,7 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
   echo "export Readline_ROOT_DIR=`brew --prefix readline`" >> ~/.bash_profile && . ~/.bash_profile
   ```
 
-## MacOSX Build
+### MacOSX Build
 ```shell
 cd FnFnCoreWallet
 ./INSTALL.sh
@@ -137,23 +132,23 @@ cd FnFnCoreWallet
 multiverse -help
 ```
 
-# Windows 10 (mingw-w64)
+## Windows 10 (mingw-w64)
 
-## Required tools and libraries
+### Required tools and libraries
 
-### cmake (version >= 3.5.1)
+#### cmake (version >= 3.5.1)
  - [Download](https://cmake.org/download/) installer.
 
-### mingw-w64
+#### mingw-w64
  - [Download](http://mingw-w64.yaxm.org/doku.php/download/mingw-builds) the newest version
  - If mingw-w64 is extracted to `c:\mingw64`
  - Set `c:\mingw64\bin`, `C:\mingw64\opt\bin` to system environment **Path**
 
-### openssl (contained in mingw-w64)
+#### openssl (contained in mingw-w64)
 
-### readline (contained in mingw-w64)
+#### readline (contained in mingw-w64)
 
-### boost (version >= 1.58.0)
+#### boost (version >= 1.58.0)
  - [Download](https://www.boost.org/users/download/) source code
  - For example, boost is extracted to `c:\boost`, compile script:
  ```
@@ -163,24 +158,24 @@ multiverse -help
  ```
  - Set `C:\boost` to system environment **BOOST_ROOT**
 
-### mysql (version >= 5.7.20)
+#### mysql (version >= 5.7.20)
  - [Download](https://dev.mysql.com/downloads/installer/) the installer.
  - Set `C:\Progra~1\MySQL\MySQLS~1.0\lib` to system environment **Path** by default.
 
-### sodium (version >= 1.0.8)
+#### sodium (version >= 1.0.8)
  - [Download](https://download.libsodium.org/libsodium/releases/libsodium-1.0.16-mingw.tar.gz) the installer.
  - If sodium is extracted to `C:\libsodium`
  - Set `C:\libsodium\bin` to system environment **Path**
 
-## Windows Build
-### command-line
+### Windows Build
+#### command-line
 ```bat
 cd FnFnCoreWallet
 INSTALL.bat
 ; test
 multiverse.exe -help
 ```
-### Visual Studio 2017 (cmake tools installed)
+#### Visual Studio 2017 (cmake tools installed)
  - Set `C:\boost`, `C:\Progra~1\MySQL\MySQLS~1.0`, `C:\libsodium` to system environment **Path**
  - Add `c:\mingw64` to new system environment **MINGW64_ROOT**
  - In vs2017, `File`->`Open`->`Folder`, choose `FnFnCoreWallet`
