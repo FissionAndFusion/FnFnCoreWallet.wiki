@@ -54,7 +54,7 @@
    + [getwork](#getwork)
    + [submitwork](#submitwork)
 
-### help [Top](#commands)
+### help
 
 ### stop
 
