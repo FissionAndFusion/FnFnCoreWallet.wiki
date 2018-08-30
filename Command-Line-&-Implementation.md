@@ -1,4 +1,291 @@
-### 命令行及其实现细节
+## 命令行及其实现细节
+ - [help](#help)
+ - [stop](#stop)
+ - [peer(#peer)
+  + [getpeercount](#getpeercount)
+  + [listpeer](#listpeer)
+ - [fork(#fork)
+  + [getforkcount](#getforkcount)
+  + [getgenealogy](#getgenealogy)
+ - [node](#node)
+  + [addnode](#addnode)
+  + [removenode](#removenode)
+ - [block](#block)
+  + [getlocation](#getlocation)
+  + [getblockcount](#getblockcount)
+  + [getblockhash](#getblockhash)
+  + [getblock](#getblock)
+ - [transaction](#transaction)
+  + [gettxpool](#gettxpool)
+  + [removependingtx](#removependingtx)
+  + [gettransaction](#gettransaction)
+  + [sendtransaction](#sendtransaction)
+  + [listtransaction](#listtransaction)
+  + [createtransaction](#createtransaction)
+  + [signtransaction](#signtransaction)
+  + [decodetransaction](#decodetransaction)
+  + [sendfrom](#sendfrom)
+  + [signmessage](#signmessage)
+  + [verifymessage](#verifymessage)
+ - [key](#key)
+  + [listkey](#listkey)
+  + [getnewkey](#getnewkey)
+  + [encryptkey](#encryptkey)
+  + [lockkey](#lockkey)
+  + [unlockkey](#unlockkey)
+  + [importprivkey](#importprivkey)
+  + [importkey](#importkey)
+  + [exportkey](#exportkey)
+  + [makekeypair](#makekeypair)
+  + [getpubkeyaddress](#getpubkeyaddress)
+  + [validateaddress](#validateaddress)
+ - [template](#template)
+  + [addnewtemplate](#addnewtemplate)
+  + [importtemplate](#importtemplate)
+  + [exporttemplate](#exporttemplate)
+  + [maketemplate](#maketemplate)
+  + [gettemplateaddress](#gettemplateaddress)
+ - [wallet](#wallet)
+  + [resyncwallet](#resyncwallet)
+  + [getbalance](#getbalance)
+ - [POW](#POW)
+  + [getwork](#getwork)
+  + [submitwork](#submitwork)
+
+### help
+
+### stop
+
+1. 用法
+```bash
+   multiverse stop
+```
+2. 命令详解
+
+   停止关闭节点服务，正常退出。
+- 无子参数
+- 推荐的退出方式，降低数据损坏概率
+
+3. 命令基本实现
+
+- 通过调用Service模块的Shutdown接口实现服务停止
+```cpp
+ pService->Shutdown();
+```
+
+- Shutdown方法通过调用extern声明的外部函数MvShutdown()来实现停止
+```cpp
+void MvShutdown()
+{
+    //mvEntry是CMvEntry类型，为整个程序运行的实例变量
+    mvEntry.Stop();
+}
+```
+
+### peer
+#### getpeercount
+
+1. 用法
+```bash
+   multiverse getpeercount
+```
+2. 命令详解
+
+   得到P2P网络内互连的节点的数量
+- 无子参数
+- 返回值 >= 1
+
+3. 命令基本实现
+
+- 通过Service模块的GetPeerCount接口直接得到节点数量
+```cpp
+ int GetPeerCount();
+```
+
+- GetPeerCount通过构造CWalleveEventPeerNetGetCount事件类型，再通过NetWork模块的DispatchEvent方法分发出去，同步返回结果。
+```cpp
+int CService::GetPeerCount()
+{
+    CWalleveEventPeerNetGetCount eventGetPeerCount(0);
+    if (pNetwork->DispatchEvent(&eventGetPeerCount))
+    {
+        return eventGetPeerCount.result;
+    }
+    return 0;
+}
+```
+
+#### listpeer
+
+1. 用法
+```bash
+   multiverse listpeer
+```
+2. 命令详解
+
+   得到P2P网络内互连的节点列表信息
+- 无子参数
+- 结果返回json数组
+
+3. 命令基本实现
+
+- 通过Service模块的GetPeers接口得到节点列表,并把列表转为json数组形式返回
+```cpp
+vector<network::CMvPeerInfo> vPeerInfo;
+    pService->GetPeers(vPeerInfo);
+```
+
+- GetPeers接口首先构造WalleveEventPeerNetGetPeers类型的事件，通过NetWork模块的DispatchEvent方法把事件分发出去，同步返回结果，也就是节点列表。
+```cpp
+void CService::GetPeers(vector<network::CMvPeerInfo>& vPeerInfo)
+{
+    vPeerInfo.clear();
+    CWalleveEventPeerNetGetPeers eventGetPeers(0);
+    if (pNetwork->DispatchEvent(&eventGetPeers))
+    {
+        vPeerInfo.reserve(eventGetPeers.result.size());
+        for (unsigned int i = 0;i < eventGetPeers.result.size();i++)
+        {
+            vPeerInfo.push_back(static_cast<network::CMvPeerInfo&>(eventGetPeers.result[i]));
+        }
+    }
+}
+```
+
+
+### fork
+#### getforkcount
+
+1. 用法
+```bash
+   multiverse getforkcount
+```
+2. 命令详解
+
+   得到所有分支的数量
+- 无子参数
+- 如果只有一条主链条，那么该命令返回1，也就是说这个命令返回的值至少 >= 1,任何情况下必须有一条主链。
+
+3. 命令基本实现
+
+- 通过调用Service模块的GetForkCount接口来直接查询所有分支数量
+```cpp
+ int  GetForkCount();
+```
+
+- Service模块的GetForkCount直接通过mapForkStatus.size()方法得到分支的数量，也就是std::map中key的数量
+```cpp
+int  CService::GetForkCount()
+{
+    return mapForkStatus.size();
+}
+```
+#### getgenealogy
+
+### node
+#### addnode
+
+1. 用法
+```bash
+   multiverse addnode [node_ip or node_domain]
+```
+2. 命令详解
+
+   添加节点
+- 子参数不能省略
+- 子参数可以是节点的IP地址，也可以是节点的域名地址
+
+3. 命令基本实现
+
+- 通过Service模块的AddNode接口添加节点.
+```cpp
+ bool AddNode(const walleve::CNetHost& node);
+```
+
+- 通过NetWork模块DispatchEvent方法分发CWalleveEventPeerNetAddNode类型的事件，添加结果同步返回
+```cpp
+bool CService::AddNode(const CNetHost& node)
+{
+    CWalleveEventPeerNetAddNode eventAddNode(0);
+    eventAddNode.data = node;
+    return pNetwork->DispatchEvent(&eventAddNode);
+}
+```
+
+#### removenode
+
+1. 用法
+```bash
+   multiverse removenode [node_ip or node_domain]
+```
+2. 命令详解
+
+   删除节点
+- 子参数不能省略
+- 子参数可以是节点的IP地址，也可以是节点的域名地址
+
+3. 命令基本实现
+
+- 通过Service模块的RemoveNode接口删除节点。
+```cpp
+bool RemoveNode(const walleve::CNetHost& node);
+```
+
+- 通过NetWork模块DispatchEvent方法分发CWalleveEventPeerNetRemoveNode类型的事件，删除结果同步返回
+```cpp
+bool CService::RemoveNode(const CNetHost& node)
+{
+    CWalleveEventPeerNetRemoveNode eventRemoveNode(0);
+    eventRemoveNode.data = node;
+    return pNetwork->DispatchEvent(&eventRemoveNode);
+}
+```
+
+### block
+
+#### getlocation
+
+1. 用法
+```bash
+   multiverse getlocation [block hash]
+```
+2. 命令详解
+
+   得到特定区块的位置，返回区块所在的分支(uint256型的fork hash)和高度
+- 子参数不能省略
+- 子参数block hash是区块Hash的十六进制字符串(Hex String)
+
+3. 命令基本实现
+
+- 通过Service模块的GetBlockLocation接口直接得到区块位置
+```cpp
+bool GetBlockLocation(const uint256& hashBlock,uint256& hashFork,int& nHeight);
+```
+
+- GetBlockLocation接口通过WorldLine模块的GetBlockLocation接口来得到区块位置
+```cpp
+bool CService::GetBlockLocation(const uint256& hashBlock,uint256& hashFork,int& nHeight)
+{
+    return pWorldLine->GetBlockLocation(hashBlock,hashFork,nHeight);
+}
+```
+
+- WorldLine模块通过调用CBlockBase类的RetrieveIndex方法来通过数据库查询到特定的区块索引，然后根据索引得到区块所在分支的fork hash和高度。
+```cpp
+bool CWorldLine::GetBlockLocation(const uint256& hashBlock,uint256& hashFork,int& nHeight)
+{
+    // 通过区块的hash来查找区块的索引
+    CBlockIndex* pIndex = NULL;
+    if (!cntrBlock.RetrieveIndex(hashBlock,&pIndex))
+    {
+        return false;
+    }
+    //索引可以直接得到区块的fork hash和区块高度
+    hashFork = pIndex->GetOriginHash();
+    nHeight = pIndex->GetBlockHeight();
+    return true;
+}
+```
 
 #### getblockcount
 
@@ -59,233 +346,6 @@ int CService::GetBlockCount(const uint256& hashFork)
     return 0;
 }
 ```
-
-#### getforkcount
-
-1. 用法
-```bash
-   multiverse getforkcount
-```
-2. 命令详解
-
-   得到所有分支的数量
-- 无子参数
-- 如果只有一条主链条，那么该命令返回1，也就是说这个命令返回的值至少 >= 1,任何情况下必须有一条主链。
-
-3. 命令基本实现
-
-- 通过调用Service模块的GetForkCount接口来直接查询所有分支数量
-```cpp
- int  GetForkCount();
-```
-
-- Service模块的GetForkCount直接通过mapForkStatus.size()方法得到分支的数量，也就是std::map中key的数量
-```cpp
-int  CService::GetForkCount()
-{
-    return mapForkStatus.size();
-}
-```
-
-#### listpeer
-
-1. 用法
-```bash
-   multiverse listpeer
-```
-2. 命令详解
-
-   得到P2P网络内互连的节点列表信息
-- 无子参数
-- 结果返回json数组
-
-3. 命令基本实现
-
-- 通过Service模块的GetPeers接口得到节点列表,并把列表转为json数组形式返回
-```cpp
-vector<network::CMvPeerInfo> vPeerInfo;
-    pService->GetPeers(vPeerInfo);
-```
-
-- GetPeers接口首先构造WalleveEventPeerNetGetPeers类型的事件，通过NetWork模块的DispatchEvent方法把事件分发出去，同步返回结果，也就是节点列表。
-```cpp
-void CService::GetPeers(vector<network::CMvPeerInfo>& vPeerInfo)
-{
-    vPeerInfo.clear();
-    CWalleveEventPeerNetGetPeers eventGetPeers(0);
-    if (pNetwork->DispatchEvent(&eventGetPeers))
-    {
-        vPeerInfo.reserve(eventGetPeers.result.size());
-        for (unsigned int i = 0;i < eventGetPeers.result.size();i++)
-        {
-            vPeerInfo.push_back(static_cast<network::CMvPeerInfo&>(eventGetPeers.result[i]));
-        }
-    }
-}
-```
-
-#### getpeercount
-
-1. 用法
-```bash
-   multiverse getpeercount
-```
-2. 命令详解
-
-   得到P2P网络内互连的节点的数量
-- 无子参数
-- 返回值 >= 1
-
-3. 命令基本实现
-
-- 通过Service模块的GetPeerCount接口直接得到节点数量
-```cpp
- int GetPeerCount();
-```
-
-- GetPeerCount通过构造CWalleveEventPeerNetGetCount事件类型，再通过NetWork模块的DispatchEvent方法分发出去，同步返回结果。
-```cpp
-int CService::GetPeerCount()
-{
-    CWalleveEventPeerNetGetCount eventGetPeerCount(0);
-    if (pNetwork->DispatchEvent(&eventGetPeerCount))
-    {
-        return eventGetPeerCount.result;
-    }
-    return 0;
-}
-```
-
-#### stop
-
-1. 用法
-```bash
-   multiverse stop
-```
-2. 命令详解
-
-   停止关闭节点服务，正常退出。
-- 无子参数
-- 推荐的退出方式，降低数据损坏概率
-
-3. 命令基本实现
-
-- 通过调用Service模块的Shutdown接口实现服务停止
-```cpp
- pService->Shutdown();
-```
-
-- Shutdown方法通过调用extern声明的外部函数MvShutdown()来实现停止
-```cpp
-void MvShutdown()
-{
-    //mvEntry是CMvEntry类型，为整个程序运行的实例变量
-    mvEntry.Stop();
-}
-```
-
-#### addnode
-
-1. 用法
-```bash
-   multiverse addnode [node_ip or node_domain]
-```
-2. 命令详解
-
-   添加节点
-- 子参数不能省略
-- 子参数可以是节点的IP地址，也可以是节点的域名地址
-
-3. 命令基本实现
-
-- 通过Service模块的AddNode接口添加节点.
-```cpp
- bool AddNode(const walleve::CNetHost& node);
-```
-
-- 通过NetWork模块DispatchEvent方法分发CWalleveEventPeerNetAddNode类型的事件，添加结果同步返回
-```cpp
-bool CService::AddNode(const CNetHost& node)
-{
-    CWalleveEventPeerNetAddNode eventAddNode(0);
-    eventAddNode.data = node;
-    return pNetwork->DispatchEvent(&eventAddNode);
-}
-```
-
-#### removenode
-
-1. 用法
-```bash
-   multiverse removenode [node_ip or node_domain]
-```
-2. 命令详解
-
-   删除节点
-- 子参数不能省略
-- 子参数可以是节点的IP地址，也可以是节点的域名地址
-
-3. 命令基本实现
-
-- 通过Service模块的RemoveNode接口删除节点。
-```cpp
-bool RemoveNode(const walleve::CNetHost& node);
-```
-
-- 通过NetWork模块DispatchEvent方法分发CWalleveEventPeerNetRemoveNode类型的事件，删除结果同步返回
-```cpp
-bool CService::RemoveNode(const CNetHost& node)
-{
-    CWalleveEventPeerNetRemoveNode eventRemoveNode(0);
-    eventRemoveNode.data = node;
-    return pNetwork->DispatchEvent(&eventRemoveNode);
-}
-```
-
-#### getlocation
-
-1. 用法
-```bash
-   multiverse getlocation [block hash]
-```
-2. 命令详解
-
-   得到特定区块的位置，返回区块所在的分支(uint256型的fork hash)和高度
-- 子参数不能省略
-- 子参数block hash是区块Hash的十六进制字符串(Hex String)
-
-3. 命令基本实现
-
-- 通过Service模块的GetBlockLocation接口直接得到区块位置
-```cpp
-bool GetBlockLocation(const uint256& hashBlock,uint256& hashFork,int& nHeight);
-```
-
-- GetBlockLocation接口通过WorldLine模块的GetBlockLocation接口来得到区块位置
-```cpp
-bool CService::GetBlockLocation(const uint256& hashBlock,uint256& hashFork,int& nHeight)
-{
-    return pWorldLine->GetBlockLocation(hashBlock,hashFork,nHeight);
-}
-```
-
-- WorldLine模块通过调用CBlockBase类的RetrieveIndex方法来通过数据库查询到特定的区块索引，然后根据索引得到区块所在分支的fork hash和高度。
-```cpp
-bool CWorldLine::GetBlockLocation(const uint256& hashBlock,uint256& hashFork,int& nHeight)
-{
-    // 通过区块的hash来查找区块的索引
-    CBlockIndex* pIndex = NULL;
-    if (!cntrBlock.RetrieveIndex(hashBlock,&pIndex))
-    {
-        return false;
-    }
-    //索引可以直接得到区块的fork hash和区块高度
-    hashFork = pIndex->GetOriginHash();
-    nHeight = pIndex->GetBlockHeight();
-    return true;
-}
-```
-
 #### getblockhash
 
 1. 用法
@@ -382,6 +442,28 @@ bool CService::GetBlock(const uint256& hashBlock,CBlock& block,uint256& hashFork
 }
 ```
 
+### transaction
+#### gettxpool
+#### removependingtx
+#### gettransaction
+#### sendtransaction
+#### listtransaction
+#### createtransaction
+#### signtransaction
+#### decodetransaction
+#### sendfrom
+#### signmessage
+#### verifymessage
+
+### key
+#### listkey
+#### getnewkey
+#### encryptkey
+#### lockkey
+#### unlockkey
+#### importprivkey
+#### importkey
+#### exportkey
 #### makekeypair
 
 1. 用法
@@ -452,6 +534,9 @@ string CMvAddress::ToString() const
 }
 ```
 
+#### validateaddress
+
+### template
 #### addnewtemplate
 
 1. 用法
@@ -736,6 +821,18 @@ void CTemplateMultiSig::BuildTemplateData()
 }
 ```
 
+#### importtemplate
+#### exporttemplate
+#### maketemplate
+#### gettemplateaddress 
+
+### wallet
+#### resyncwallet
+#### getbalance
+
+### POW
+#### getwork
+#### submitwork
 
 
 
