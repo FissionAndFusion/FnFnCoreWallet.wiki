@@ -1,5 +1,22 @@
 # 命令行及其实现细节
 
+## 命令格式约定：
+ - 可选标志：<必选参数>, (可选参数), (可选参数=默认值)
+ - 类型标志：numberic，*bool*, "str", {object},  [array]
+ - 每一个参数由可选标志+类型+名称表示
+ - 以`multiverse cmd <required1> <*required2*> <{required3}> ("optional1") (["optional2"]) ([{optional3}])`为例
+   + `multiverse cmd`是调用cmd命令
+   + `<required1>` required1是numberic类型的必选参数
+   + `<*required2*>` required2是bool类型的必选参数
+   + `<{required3}>` required3是object类型的必选参数
+   + `("optional1")` optional1是字符串类型的可选参数
+   + `(["optional2"])` optional2是字符串数组类型的可选参数
+   + `([{optional3}])` optional3是object数组类型的可选参数
+ - 以`multiverse cmd -r=<required1> -o=("optional1")`为例
+   + `multiverse cmd`是调用cmd命令
+   + `-r=<required1>` required1由-r指定
+   + `-o=("optional1")` optional1由-o指定
+
 ## commands
  - [help](#help)
  - [stop](#stop)
@@ -55,6 +72,9 @@
    + [submitwork](#submitwork)
 
 ### help
+```bash
+multiverse (COMMAND) help
+```
 
 ### stop
 
