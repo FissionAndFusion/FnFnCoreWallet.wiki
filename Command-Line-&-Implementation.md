@@ -639,7 +639,7 @@ string CMvAddress::ToString() const
    2. params
       {
          "required"    (int, required)
-         "pubKeys":
+         "pubkeys":
          {
              "pubKey":"weight"
          }
