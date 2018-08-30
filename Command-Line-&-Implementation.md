@@ -73,7 +73,7 @@
 
 ### help
 ```bash
-multiverse (COMMAND) help
+   multiverse (COMMAND) help
 ```
 
 ### stop
@@ -203,6 +203,9 @@ int  CService::GetForkCount()
 }
 ```
 #### getgenealogy
+```bash
+   multiverse getgenealogy ("forkHash=\"\"")
+```
 
 ### node
 #### addnode
@@ -210,6 +213,8 @@ int  CService::GetForkCount()
 1. 用法
 ```bash
    multiverse addnode [node_ip or node_domain]
+   multiverse addnode <"host">
+   1. host    ip, ip:port, domain, domain:port
 ```
 2. 命令详解
 
@@ -239,6 +244,8 @@ bool CService::AddNode(const CNetHost& node)
 1. 用法
 ```bash
    multiverse removenode [node_ip or node_domain]
+   multiverse removenode <"host">
+   1. host    ip, ip:port, domain, domain:port
 ```
 2. 命令详解
 
@@ -270,6 +277,7 @@ bool CService::RemoveNode(const CNetHost& node)
 1. 用法
 ```bash
    multiverse getlocation [block hash]
+   multiverse getlocation <"block_hash">
 ```
 2. 命令详解
 
@@ -314,6 +322,7 @@ bool CWorldLine::GetBlockLocation(const uint256& hashBlock,uint256& hashFork,int
 1. 用法
 ```bash
    multiverse getblockcount [fork=0]
+   multiverse getblockcount ("forkHash=\"\"")
 ```
 2. 命令详解
 
@@ -373,6 +382,7 @@ int CService::GetBlockCount(const uint256& hashFork)
 1. 用法
 ```bash
    multiverse getblockhash [index] [fork hash=0]
+   multiverse getblockhash <index> ("forkHash=\"\"")
 ```
 2. 命令详解
 
@@ -440,6 +450,7 @@ bool CWorldLine::GetBlockHash(const uint256& hashFork,int nHeight,uint256& hashB
 1. 用法
 ```bash
    multiverse getblock [block hash]
+   multiverse getblock <"block_hash">
 ```
 2. 命令详解
 
@@ -466,28 +477,84 @@ bool CService::GetBlock(const uint256& hashBlock,CBlock& block,uint256& hashFork
 
 ### transaction
 #### gettxpool
+```bash
+   multiverse gettxpool ("forkHash=\"\"") (*detail=false*)
+```
 #### removependingtx
+```bash
+   multiverse removependingtx <"txid">
+```
 #### gettransaction
+```bash
+   multiverse gettransaction <"txid">
+```
 #### sendtransaction
+```bash
+   multiverse sendtransaction <"txdata">
+```
 #### listtransaction
+```bash
+   multiverse listtransaction (count=10) (offset=0)
+```
 #### createtransaction
+```bash
+   multiverse createtransaction <"from"> <"to"> <amount> (txfee) ("forkHash") ("vchdata")
+```
 #### signtransaction
+```bash
+   multiverse signtransaction <"txdata">
+```
 #### decodetransaction
+```bash
+   multiverse decodetransaction <"txdata">
+```
 #### sendfrom
+```bash
+   multiverse sendfrom <"from"> <"to"> <amount> (txfee) ("forkHash")
+```
 #### signmessage
+```bash
+   multiverse signmessage <"pubKey"> <"message">
+```
 #### verifymessage
+```bash
+   multiverse verifymessage <"pubKey"> <"message"> <"sign">
+```
 
 ### key
 #### listkey
+```bash
+   multiverse listkey
+```
 #### getnewkey
+```bash
+   multiverse getnewkey ("passphrase")
+```
 #### encryptkey
+```bash
+   multiverse encryptkey <"pubKey"> <"passphrase"> ("old_passphrase")
+```
 #### lockkey
+```bash
+   multiverse lockkey <"pubKey">
+```
 #### unlockkey
+```bash
+   multiverse unlockkey <"pubKey"> <"passphrase"> (timeout)
+```
 #### importprivkey
+```bash
+   multiverse importprivkey <"privKey"> ("passphrase")
+```
 #### importkey
+```bash
+   multiverse importkey <"vchKey">
+```
 #### exportkey
+```bash
+   multiverse exportkey <"pubKey">
+```
 #### makekeypair
-
 1. 用法
 ```bash
    multiverse makekeypair
@@ -516,6 +583,7 @@ uint256 CryptoMakeNewKey(CCryptoKey& key)
 1. 用法
 ```bash
    multiverse getpubkeyaddress [pubkey]
+   multiverse getpubkeyaddress <"pubKey">
 ```
 2. 命令详解
 
@@ -557,6 +625,9 @@ string CMvAddress::ToString() const
 ```
 
 #### validateaddress
+```bash
+   multiverse validateaddress <"address">
+```
 
 ### template
 #### addnewtemplate
@@ -564,6 +635,15 @@ string CMvAddress::ToString() const
 1. 用法
 ```bash
    multiverse addnewtemplate [type] [params]
+   multiverse addnewtemplate <"type"> <{params}>
+   2. params
+      {
+         "required"    (int, required)
+         "pubKeys":
+         {
+             "pubKey":"weight"
+         }
+      }
 ```
 2. 命令详解
 
@@ -844,17 +924,49 @@ void CTemplateMultiSig::BuildTemplateData()
 ```
 
 #### importtemplate
+```bash
+   multiverse importtemplate <"vchTemplate">
+```
 #### exporttemplate
+```bash
+   multiverse importtemplate <"address">
+```
 #### maketemplate
+```bash
+   multiverse maketemplate <"type"> <{params}>
+   2. params
+      {
+         "required"    (int, required)
+         "pubKeys":
+         {
+             "pubkey":"weight"
+         }
+      }
+```
 #### gettemplateaddress 
+```bash
+   multiverse gettemplateaddress <"templateID">
+```
 
 ### wallet
 #### resyncwallet
+```bash
+   multiverse resyncwallet
+```
 #### getbalance
+```bash
+   multiverse getbalance ("forkHash") ("address")
+```
 
 ### POW
 #### getwork
+```bash
+   multiverse getwork
+```
 #### submitwork
+```bash
+   multiverse submitwork <"workData"> <"address"> <"privKey">
+```
 
 
 
