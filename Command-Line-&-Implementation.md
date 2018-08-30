@@ -1,4 +1,6 @@
-## 命令行及其实现细节
+# 命令行及其实现细节
+
+## commands
  - [help](#help)
  - [stop](#stop)
  - [peer](#peer)
@@ -52,7 +54,7 @@
    + [getwork](#getwork)
    + [submitwork](#submitwork)
 
-### help
+### help [Top](#commands)
 
 ### stop
 
