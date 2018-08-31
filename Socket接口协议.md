@@ -417,7 +417,7 @@ LWS的交易数据上链，以及主动实现与链上数据的同步均可使�
 syntax = "proto3";
 
 package dbp;
-message Sub
+message Error
 {
     //Msg::Error
     string reason = 1; //错误原因
