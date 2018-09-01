@@ -14,7 +14,7 @@
 
 ### Required tools and libraries
 ```
-sudo apt install -y libboost-all-dev cmake openssl libreadline-dev libsodium-dev mysql-server libmysqld-dev
+sudo apt install -y g++ libboost-all-dev cmake openssl libreadline-dev pkg-config libsodium-dev mysql-server libmysqld-dev
 
 # ubuntu16.04
 sudo apt install -y libssl-dev
