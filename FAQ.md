@@ -21,7 +21,7 @@
      
      (2). 登陆multiverse数据库，通过以下命令把table清除：<br>
 ```sql
-         drop tables block, fork, transaction, txpool, unspent1, walletkey, wallettemplate, wallettx;
+         drop tables block, fork, transaction, txpool, unspent1, walletkey, wallettemplate, wallettx, delegate, enroll;
 ```
 <br>
         (3). 删除节点本地区块文件  <br>
