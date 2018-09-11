@@ -517,7 +517,7 @@ syntax = "proto3";
 package dbp;
 message GetBlocksArg 
 {
-    string hash = 1; //起始块hash
+    bytes hash = 1; //起始块hash
     int32 number = 2; //将要获取的最大块数
 }
 ```
@@ -530,7 +530,7 @@ syntax = "proto3";
 package dbp;
 message GetTxArg
 {
-    string hash = 1; //txid
+    bytes hash = 1; //txid
 }
 ```
 
@@ -542,7 +542,7 @@ syntax = "proto3";
 package dbp;
 message SendTxArg
 {
-    string hash = 1; //txid
+    bytes data = 1; //上链的tx数据
 }
 ```
 
@@ -554,7 +554,9 @@ syntax = "proto3";
 package dbp;
 message SendTxRet
 {
-    string hash = 1; //txid
+    bytes hash = 1; //上链数据的hash
+    string result = 2; //处理结果 succeed/failed/processing
+    string reason = 3; //错误原因
 }
 ```
 
