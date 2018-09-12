@@ -10,3 +10,7 @@ sudo su
 useradd dnseed     || useradd -g sudo -d /home/dnseed -s /bin/bash -m dnseed
 passwd dnseed
 ```
+### run
+```
+./multiverse dnseed
+```
