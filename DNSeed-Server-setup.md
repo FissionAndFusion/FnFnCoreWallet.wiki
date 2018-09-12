@@ -14,4 +14,3 @@ passwd dnseed
 ```
 ./multiverse dnseed
 ```
-> ./multiverse dnseed
