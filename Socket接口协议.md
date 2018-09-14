@@ -566,14 +566,17 @@ message SendTxArg
 | 2    | nType      | uint16  | 2 byte     |      |
 | 3    | nLockUntil | uint32  | 4 byte     |      |
 | 4    | hashAnchor | uint256 | 4 byte     |      |
-|      | hash       | uint256 | 32 byte    |      |
-|      | n          | uint8   | 1 byte     |      |
-| 5    | prefix     | uint8   | 1 byte     |      |
-| 6    | data       | uint256 | 32 byte    |      |
-| 7    | nAmount    | int64   | 8 byte     |      |
-| 8    | nTxFee     | int64   | 8 byte     |      |
-| 9    | vchData    | bytes   | n * 1 byte |      |
-| 10   | vchSig     | bytes   | n * 1 byte |      |
+| 5    | [size]     | uint64  | 8 byte     |      |
+| 6    | ----hash   | uint256 | 32 byte    |      |
+|      | ----n      | uint8   | 1 byte     |      |
+| 7    | prefix     | uint8   | 1 byte     |      |
+| 8    | data       | uint256 | 32 byte    |      |
+| 9    | nAmount    | int64   | 8 byte     |      |
+| 10   | nTxFee     | int64   | 8 byte     |      |
+| 11   | [size]     | uint64  | 8 byte     |      |
+| 12   | vchData    | bytes   | n * 1 byte |      |
+| 13   | [size]     | uint64  | 8 byte     |      |
+| 14   | vchSig     | bytes   | n * 1 byte |      |
 
 #### SendTxRet
 
