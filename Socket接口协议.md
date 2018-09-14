@@ -566,18 +566,23 @@ message SendTxArg
 | 2    | nType      | uint16        | 2 byte           | 类型                                       |
 | 3    | nLockUntil | uint32        | 4 byte           | 冻结高度                                   |
 | 4    | hashAnchor | uint256       | 8 byte           | 有效交易起始hash                           |
-| 5    | size0      | uint64        | 8 byte           | 序列长度，第6项数据为序列                  |
+| 5**  | size0      | uint8         | 1 byte           | 序列长度，第6项数据为序列                  |
+| ...  |            | uint8         | 0~8 byte         |                                            |
 | 6    | hash + n   | uint256 uint8 | size0 * (32 + 1) | 序列中单项的分布，包括前序输入的hash和索引 |
 | 7    | prefix     | uint8         | 1 byte           | 目标地址的前缀，标识地址类型               |
 | 8    | data       | uint256       | 32 byte          | 地址                                       |
 | 9    | nAmount    | int64         | 8 byte           | 交易金额                                   |
 | 10   | nTxFee     | int64         | 8 byte           | 交易费                                     |
-| 11   | size1      | uint64        | 8 byte           | 序列长度，第12项数据为序列                 |
+| 11** | size1      | uint8         | 1 byte           | 序列长度，第12项数据为序列                 |
+| ...  |            | uint8         | 0~8 byte         |                                            |
 | 12   | vchData    | bytes         | size1 * 1 byte   | 交易携带的数据                             |
-| 13   | size2      | uint64        | 8 byte           | 序列长度，第14项数据为序列                 |
+| 13** | size2      | uint8         | 1 byte           | 序列长度，第14项数据为序列                 |
+| ...  |            | uint8         | 0~8 byte         |                                            |
 | 14   | vchSig     | bytes         | size2 * 1 byte   | 签名                                       |
 
-字节序列示意：`2 byte "nVersion"|2 byte "nType"|4 byte "nLockUntil"|8 byte "hashAnchor"|8 byte "size0"|32 byte "hash"|1 byte "n"|......|1 byte "prefix"|32 byte "data"|8 byte "nAmount"|8 byte "nTxFee"|8 byte "size1"|1 byte|......|8 byte "size2"|1 byte|......`
+`**`：size标识后续数据序列中的数据项的数目（不是存储字节数）。先读取1 byte，若小于253时 ，则该序列长度即为该值; 若等于253则继续读取后2 byte，将后2 byte的数值与253相加则为该序列的长度;若等于254则继续读取后4 byte，将后4 byte的数值与254相加则为该序列的长度;若等于255则继续读取后8 byte，将后8 byte的数值与255相加则为该序列的长度。
+
+字节序列示意：`2 byte "nVersion"|2 byte "nType"|4 byte "nLockUntil"|8 byte "hashAnchor"|1～9 byte "size0"|32 byte "hash"|1 byte "n"|......|1 byte "prefix"|32 byte "data"|8 byte "nAmount"|8 byte "nTxFee"|1～9 byte "size1"|1 byte|......|1～9 byte "size2"|1 byte|......`
 
 #### SendTxRet
 
