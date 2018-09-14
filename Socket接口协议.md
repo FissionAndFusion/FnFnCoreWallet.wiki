@@ -438,6 +438,8 @@ message Error
 | all-block | ADDED    | Block       |
 | all-tx    | ADDED    | Transaction |
 
+#### Transaction
+
 `lws.data.transaction.proto`
 
 ```protobuf
@@ -478,6 +480,8 @@ message Transaction
 }
 ```
 
+#### Block
+
 `lws.data.block.proto`
 
 ```protobuf
@@ -509,6 +513,8 @@ message Block
 | gettransaction  | GetTxArg     | Transaction |
 | sendtransaction | SendTxArg    | SendTxRet   |
 
+#### GetBlocksArg
+
 `lws.arg.getblocks.proto`
 
 ```protobuf
@@ -522,6 +528,8 @@ message GetBlocksArg
 }
 ```
 
+#### GetTxArg
+
 `lws.arg.gettransaction.proto`
 
 ```protobuf
@@ -534,6 +542,8 @@ message GetTxArg
 }
 ```
 
+#### SendTxArg
+
 `lws.arg.sendtransaction.prot`
 
 ```protobuf
@@ -545,6 +555,27 @@ message SendTxArg
     bytes data = 1; //上链的tx数据
 }
 ```
+
+##### 上链数据解析
+
+上链数据项目与**Transaction**对象字段相一致。
+
+| 序号 | 数据项     | 类型    | 传输大小   | 说明 |
+| ---- | ---------- | ------- | ---------- | ---- |
+| 1    | nVersion   | uint16  | 2 byte     |      |
+| 2    | nType      | uint16  | 2 byte     |      |
+| 3    | nLockUntil | uint32  | 4 byte     |      |
+| 4    | hashAnchor | uint256 | 4 byte     |      |
+|      | hash       | uint256 | 32 byte    |      |
+|      | n          | uint8   | 1 byte     |      |
+| 5    | prefix     | uint8   | 1 byte     |      |
+| 6    | data       | uint256 | 32 byte    |      |
+| 7    | nAmount    | int64   | 8 byte     |      |
+| 8    | nTxFee     | int64   | 8 byte     |      |
+| 9    | vchData    | bytes   | n * 1 byte |      |
+| 10   | vchSig     | bytes   | n * 1 byte |      |
+
+#### SendTxRet
 
 `lws.ret.sendtransaction.proto`
 
