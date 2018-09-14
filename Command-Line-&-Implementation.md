@@ -2,11 +2,12 @@
 
 ## 命令格式约定：
  - 可选标志：<必选参数>, (可选参数), (可选参数=默认值)
- - 类型标志：numberic，\*bool\*, "str", {object},  [array]
+ - 类型标志：numeric，$double$, \*bool\*, "str", {object}, [array]
  - 每一个参数由可选标志+类型+名称表示
  - 以`multiverse cmd <required1> <*required2*> <{required3}> ("optional1") (["optional2"]) ([{optional3}])`为例
    + `multiverse cmd`是调用cmd命令
-   + `<required1>` required1是numberic类型的必选参数
+   + `<required0>` required1是int64类型的必选参数
+   + `<$required1$>` required2是double类型的必选参数
    + `<*required2*>` required2是bool类型的必选参数
    + `<{required3}>` required3是object类型的必选参数
    + `("optional1")` optional1是字符串类型的可选参数
