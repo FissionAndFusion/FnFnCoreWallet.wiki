@@ -1,9 +1,5 @@
 # setup
-### mysql 
-```
-create database dnseed;
-grant all privileges on dnseed.* to multiverse@localhost identified by 'multiverse';
-```
+
 ### Create another user to run the dnseed service.(if you want the dnseed service to co-exist with regular nodes on the same device,Otherwise, ignore it)
 ```
 sudo su
