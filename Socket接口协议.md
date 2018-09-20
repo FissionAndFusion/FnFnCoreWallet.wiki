@@ -588,7 +588,7 @@ message SendTxArg
 | 1    | nVersion   | uint16        | 2 byte           | 版本号                                     |
 | 2    | nType      | uint16        | 2 byte           | 类型                                       |
 | 3    | nLockUntil | uint32        | 4 byte           | 冻结高度                                   |
-| 4    | hashAnchor | uint256       | 8 byte           | 有效交易起始hash                           |
+| 4    | hashAnchor | uint256       | 32 byte          | 有效交易起始hash                           |
 | 5**  | size0      | uint8         | 1 byte           | 序列长度，第6项数据为序列                  |
 | ...  |            | uint8         | 0~8 byte         |                                            |
 | 6    | hash + n   | uint256 uint8 | size0 * (32 + 1) | 序列中单项的分布，包括前序输入的hash和索引 |
@@ -605,7 +605,9 @@ message SendTxArg
 
 `**`：size标识后续数据序列中的数据项的数目（不是存储字节数）。先读取1 byte，若小于253时 ，则该序列长度即为该值; 若等于253则继续读取后2 byte，将后2 byte的数值与253相加则为该序列的长度;若等于254则继续读取后4 byte，将后4 byte的数值与254相加则为该序列的长度;若等于255则继续读取后8 byte，将后8 byte的数值与255相加则为该序列的长度。
 
-字节序列示意：`2 byte "nVersion"|2 byte "nType"|4 byte "nLockUntil"|8 byte "hashAnchor"|1～9 byte "size0"|32 byte "hash"|1 byte "n"|......|1 byte "prefix"|32 byte "data"|8 byte "nAmount"|8 byte "nTxFee"|1～9 byte "size1"|1 byte|......|1～9 byte "size2"|1 byte|......`
+字节序列示意：`2 byte "nVersion"|2 byte "nType"|4 byte "nLockUntil"|32 byte "hashAnchor"|1～9 byte "size0"|32 byte "hash"|1 byte "n"|......|1 byte "prefix"|32 byte "data"|8 byte "nAmount"|8 byte "nTxFee"|1～9 byte "size1"|1 byte|......|1～9 byte "size2"|1 byte|......`
+
+实例，从模板地址`20g0cmxw8jx1yjerwxdcr96awkk5g4rb82secma96dh565xrfrbh35yg5` 发送1个token到钱包地址`1v4zhq1f93kpmgtxsdg2dzk4c7zs33w2j50wfyw5vtpp8mvwbdg4gcq9c`的已签名hex：`01000000000000004cee0137f785fb006e58ff1b9295dc00df21c10686dc25f39076641dacb1158a01fa03c95ed1ff4b3361e1363f86086c4705a29c14b366a6d2b434792bb15020f50101d93f1b85e91ced486bb96c04dfcc8c3ff231f0522838ff70bbd5ac8a6f8b6c0940420f0000000000640000000000000000810eedd2ff9edde5c8317a66817e4c52191cad131f9bd611dd998ea95779d061ac01d93f1b85e91ced486bb96c04dfcc8c3ff231f0522838ff70bbd5ac8a6f8b6c090cacf1b3dc268eb041da1a73d5de5f5c97902cd79723cf8365fd2e7cfdaf6b370fd8ef8ccccf81c2a6124379ca224fbdc56acddd211fcb90b507ed6a6a731c09`
 
 #### SendTxRet
 
