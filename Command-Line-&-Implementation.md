@@ -53,6 +53,7 @@
    + [encryptkey](#encryptkey)
    + [lockkey](#lockkey)
    + [unlockkey](#unlockkey)
+   + [listaddress](#listaddress)
    + [importprivkey](#importprivkey)
    + [importkey](#importkey)
    + [exportkey](#exportkey)
