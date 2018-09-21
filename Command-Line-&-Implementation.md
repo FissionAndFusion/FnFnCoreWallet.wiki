@@ -537,11 +537,15 @@ bool CService::GetBlock(const uint256& hashBlock,CBlock& block,uint256& hashFork
 ```
 #### lockkey
 ```bash
-   multiverse lockkey <"pubKey">
+   multiverse lockkey <"pubKey" or "address">
 ```
 #### unlockkey
 ```bash
-   multiverse unlockkey <"pubKey"> <"passphrase"> (timeout)
+   multiverse unlockkey <"pubKey" or "address"> <"passphrase"> (timeout)
+```
+#### listaddress
+```bash
+   multiverse listaddress
 ```
 #### importprivkey
 ```bash
