@@ -537,17 +537,34 @@ bool CService::GetBlock(const uint256& hashBlock,CBlock& block,uint256& hashFork
    multiverse encryptkey <"pubKey"> <"passphrase"> ("old_passphrase")
 ```
 #### lockkey
+1. 用法
 ```bash
    multiverse lockkey <"pubKey" or "address">
 ```
+2. 命令详解
+
+锁定指定的key，参数可以是key，也可以是pubkey类型的地址，如果是template类型的有效地址，命令将通知用户本命令只针对pubkey有效。
+
 #### unlockkey
+1. 用法
 ```bash
    multiverse unlockkey <"pubKey" or "address"> <"passphrase"> (timeout)
 ```
+2. 命令详解
+
+解锁指定的key，参数可以是key，也可以是pubkey类型的地址，密文是必须输入的参数，超时值是optional的，若不输入则永久解锁。如果是template类型的有效地址，命令将通知用户本命令只针对pubkey有效。
+
 #### listaddress
+1. 用法
 ```bash
    multiverse listaddress
 ```
+2. 命令详解
+
+列出钱包中以下两类的所有地址：
+* 公钥地址
+* 模板地址
+
 #### importprivkey
 ```bash
    multiverse importprivkey <"privKey"> ("passphrase")
