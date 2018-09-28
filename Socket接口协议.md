@@ -142,7 +142,9 @@ message Failed
 
 ### 过程解释：
 
- 这里约定socket底层TCP连接已经建立。
+这里约定socket底层TCP连接已经建立。
+
+在`connect`消息体中，可通过udata数据项来扩展用户数据，数据统一以映射表的形式传入，key代表数据项的名称，value可根据需要自行设置其类型。DBP面向不同的业务，相应的用户扩展数据也不尽相同，可在**附录**部分查看扩展数据列表。
 
 1. LWS发送session值为空的`connect`消息表示正在**新建**协议连接，在此情况下，需要尽可能的设置消息体的其他字段。当LWS发送session值不为空的`connect`消息时，表示正在**复用**该session对应的协议连接，此种情况可以不设置消息体的其他字段;
 
@@ -453,6 +455,26 @@ message Error
 
 
 ## 附录一
+
+### LWS协议连接扩展数据（udata）：
+
+| 名称   | 类型   | 说明                              |
+| ------ | ------ | --------------------------------- |
+| forkid | ForkID | 以字符串列表的形式存储0-n个分支id |
+
+#### ForkID
+
+`lws.udata.forkid.proto`
+
+```protobuf
+syntax = "proto3";
+
+package lws;
+message ForkID 
+{
+    repeated string ids = 1;
+}
+```
 
 ### LWS主题与业务对象说明：
 
