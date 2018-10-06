@@ -1,360 +1,2337 @@
-### RPC文档
+# JSON-RPC Document
+## Introduction
+This is the detailed FnFn JSON-RPC commands document, includes format, params, examples, errors and so on.
 
-<> 标注的参数为必须传递的参数 <br>
-[] 标注的参数为可省略的参数 optional
+## Command line
+### command line format:
+```
+Usage:
+        multiverse-cli (OPTIONS) COMMAND (param)
 
+Run multiverse RPC client
+
+Options:
+  -help                         Get more information
+  -daemon                       Run server in background
+  -debug                        Run in debug mode
+  -datadir                      Root directory of resources
+  -conf                         Configuration file name
+  -testnet                      Use the test network
+  -rpcport=port                 Listen for JSON-RPC connections on <port> (default:6802)
+  -rpcuser=<user>               <user> name for JSON-RPC connections
+  -rpcpassword=<password>       <password> for JSON-RPC connections
+  -rpcssl                       Use OpenSSL (https) for JSON-RPC connections or not (default false)
+  -norpcsslverify               Verify SSL or not (default yes)
+  -rpccafile=<file.cert>        SSL CA file name (default ca.crt)
+  -rpccertfile=<file.cert>      Server certificate file (default: server.cert)
+  -rpcpkfile=<file.pem>         Server private key (default: server.pem)
+  -rpcciphers=<ciphers>         Acceptable ciphers (default: TLSv1+HIGH:!SSLv2:!aNULL:!eNULL:!AH:!3DES:@STRENGTH)
+  -rpchost=<ip>                 Send commands to node running on <ip> (default: 127.0.0.1)
+  -rpctimeout=<time>            Connection timeout <time> seconds (default: 120)
+  -rpcwallet=<wallet>           Set <wallet> name for connect
+```
+
+### command param format rule
+ - optional tag：
+   + \<required\>
+   + (optional)
+ - data type tag：
+   + integer
+   + $double$
+   + \*bool\*
+   + "str"
+   + {object}
+   + [array]
+ - option（optional）：
+   + -opt|-noopt，bool option，*-no* means *false*，or means *true*
+   + -opt=xxx，other type option
+ - every param is composed of `optional tag` + `option` + `data type tag` + `name`
+ - example：`multiverse-cli cmd <p1> <$p2$> <*p3*> <{p4}> ("p5") ([p6]) (-s|-nos*p7*) (-t="p8")`
+   + `multiverse-cli cmd` is command
+   + `<p1>` is `int64` required param.
+   + `<$p2$>` is `double` required param.
+   + `<*p3*>` is `bool` required param.
+   + `<{p4}>` is `object` required param.
+   + `("p5")` is `string` optional param.
+   + `([p6])` is `string array` optional param.
+   + `(-s|-nos*p7*)` is `bool` optional param with option `-s|-nos`.
+   + `(-t="p8")` is `string` optional param with option `-t`.
+
+## commands
+### System
+ - [help](#help): List commands, or get help for a command.
+ - [stop](#stop): Stop multiverse server.
+### Network
+ - [getpeercount](#getpeercount): Returns the number of connections to other nodes.
+ - [listpeer](#listpeer): Returns data about each connected network node.
+ - [addnode](#addnode): Attempts add a node into the addnode list.
+ - [removenode](#removenode): Attempts remove a node from the addnode list.
+### Worldline & TxPool
+ - [getforkcount](#getforkcount): Returns the number of forks.
+ - [getgenealogy](#getgenealogy): Returns the list of ancestry and subline.
+ - [getblocklocation](#getblocklocation): Returns the location with given block.
+ - [getblockcount](#getblockcount): Returns the number of blocks in the given fork.
+ - [getblockhash](#getblockhash): Returns hash of block in fork at <index>.
+ - [getblock](#getblock): Returns details of a block with given block-hash.
+ - [gettxpool](#gettxpool): Get transaction pool info
+ - [removependingtx](#removependingtx): Removes tx whose id is <txid> from txpool.
+ - [gettransaction](#gettransaction): Get transaction info
+ - [sendtransaction](#sendtransaction): Submits raw transaction (serialized, hex-encoded) to local node and network.
+### Wallet
+ - [listkey](#listkey): Returns Object that has pubkey as keys, associated status as values.
+ - [getnewkey](#getnewkey): Returns a new pubkey for receiving payments.
+ - [encryptkey](#encryptkey): Encrypts the key.
+ - [lockkey](#lockkey): Removes the encryption key from memory, locking the key.
+ - [unlockkey](#unlockkey): Unlock the key.
+ - [importprivkey](#importprivkey): Adds a private key (as returned by dumpprivkey) to your wallet.
+ - [importkey](#importkey): Reveals the serialized key corresponding to <pubkey>.
+ - [exportkey](#exportkey): Reveals the serialized key corresponding to <pubkey>.
+ - [addnewtemplate](#addnewtemplate): Returns encoded address for the given template id.
+ - [importtemplate](#importtemplate): Returns encoded address for the given template.
+ - [exporttemplate](#exporttemplate): Returns encoded address for the given template.
+ - [validateaddress](#validateaddress): Return information about <address>.
+ - [resyncwallet](#resyncwallet): Resync wallet's transactions.
+ - [getbalance](#getbalance): Get balance of address.
+ - [listtransaction](#listtransaction): Returns transactions list.
+ - [sendfrom](#sendfrom): Send a transaction.
+ - [createtransaction](#createtransaction): Create a transaction.
+ - [signtransaction](#signtransaction): Sign a transaction.
+ - [signmessage](#signmessage): Sign a message with the private key of an pubkey
+ - [listaddress](#listaddress): List all of addresses from pub keys and template ids
+ - [exportwallet](#exportwallet): Export all of keys and templates from wallet to a specified file in json format.
+ - [importwallet](#importwallet): Import keys and templates from archived file in json format to wallet.
+### Util
+ - [verifymessage](#verifymessage): Verify a signed message
+ - [makekeypair](#makekeypair): Make a public/private key pair.
+ - [getpubkeyaddress](#getpubkeyaddress): Returns encoded address for the given pubkey.
+ - [gettemplateaddress](#gettemplateaddress): Returns encoded address for the given template id.
+ - [maketemplate](#maketemplate): Returns encoded address for the given template id.
+ - [decodetransaction](#decodetransaction): Return a JSON object representing the serialized, hex-encoded transaction.
+ - [makeorigin](#makeorigin): Return hex-encoded block.
+### Mint
+ - [getwork](#getwork): Get mint work
+ - [submitwork](#submitwork): Submit mint work
 ---
-
-```bash
-addnewtemplate <type> <params>
+### help
+List commands, or get help for a command.  
+**Usage:**
 ```
-根据类型添加一个创建并添加一个新模板。
-
-- type，模板类型。支持weighted，multisig，fork，mint，delegate
-- params，详细参数，以一个json对象描述
-
-params参数例子：
-```json
-weighted(带权重多重签名模板):
-
-{ "required":"<int type>", "pubkeys":["<hex string type>",...]}
-
-multisig(简单多重签名模板):
-
-{ "required":"<int type>", "pubkeys":["<hex string type>",...]}
-
-fork(创建子分支模板):
-
-{ "redeem":"<hex string type>", "fork":"<fork hash hex string type>"}
-
-mint:
-
-{"mint": "<pubkey hex string type>", "spent": "<wallet address>"}
-
-delegate:
-
-{"delegate": "<pubkey hex string type>", "owner": "<address>"}
+        help ("command")
 ```
-
-用法例子：
-```bash
-./multiverse addnewtemplate mint '{"mint": "<mint pubkey>", "spent": "<wallet address>"}'
+**Arguments:**
 ```
-
+ "command"                      (string, optional) command name
+```
+**Request:**
+```
+ "param" :
+ {
+   "command": ""                (string, optional) command name
+ }
+```
+**Response:**
+```
+ "result": "help"               (string, required) help info
+```
+**Examples:**
+```
+	none
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
 ---
-
-```bash
-addnode <node>
+### stop
+Stop multiverse server.  
+**Usage:**
 ```
-添加一个远程节点。
+        stop
+```
+**Arguments:**
+```
+	none
+```
+**Request:**
+```
+ "param" : {}
+```
+**Response:**
+```
+ "result": "result"             (string, required) stop result
+```
+**Examples:**
+```
+>> multiverse-cli stop
+<< multiverse server stopping
 
-- node，节点地址。可以用IP或域名表示
-
+>> curl -d '{"id":1,"method":"stop","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":1,"jsonrpc":"2.0","result":"multiverse server stopping"}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
 ---
-
-```bash
-createtransaction <fromaddress> <toaddress>
- <amount> [txfee=0.0001] [fork=0] [data]
+### getpeercount
+Returns the number of connections to other nodes.  
+**Usage:**
 ```
-创建一个交易。
+        getpeercount
+```
+**Arguments:**
+```
+	none
+```
+**Request:**
+```
+ "param" : {}
+```
+**Response:**
+```
+ "result": count                (int, required) peer count
+```
+**Examples:**
+```
+>> multiverse-cli getpeercount
+<< 0
 
-\<amount\> and \<txfee\> are real and rounded to the nearest 0.000001.
-Returns serialized tx.
-
+>> curl -d '{"id":3,"method":"getpeercount","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":3,"jsonrpc":"2.0","result":0}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
 ---
-
-```bash
-decoderawtransaction <hex string>
+### listpeer
+Returns data about each connected network node.  
+**Usage:**
 ```
-（待定）
+        listpeer
+```
+**Arguments:**
+```
+	none
+```
+**Request:**
+```
+ "param" : {}
+```
+**Response:**
+```
+ "result" :
+   [
+     "peer":                    (object, required) 
+     {
+       "address": "",           (string, required) peer address
+       "services": "",          (string, required) service
+       "lastsend": 0,           (int, required) last send time
+       "lastrecv": 0,           (int, required) last receive time
+       "conntime": 0,           (int, required) active time
+       "version": "",           (string, required) version
+       "subver": "",            (string, required) sub version
+       "inbound": true|false,   (bool, required) accept multiple connection or not
+       "height": 0,             (int, required) starting height
+       "banscore": true|false   (bool, required) ban score
+     }
+   ]
+```
+**Examples:**
+```
+>> multiverse-cli listpeer
+<< [{"address":"113.105.146.22","services":"0000000000000001","lastsend":1538113861,"lastrecv":1538113861,"conntime":1538113661,"version":"0.1.0","subver":"/Multiverse:0.1.0/Protocol:0.1.0/","inbound":false,"height":31028,"banscore":true}]
 
+>> curl -d '{"id":40,"method":"listpeer","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":40,"jsonrpc":"2.0","result":[{"address":"113.105.146.22","services":"0000000000000001","lastsend":1538113861,"lastrecv":1538113861,"conntime":1538113661,"version":"0.1.0","subver":"/Multiverse:0.1.0/Protocol:0.1.0/","inbound":false,"height":31028,"banscore":true}]}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
 ---
-
-```bash
-encryptkey <pubkey> <passphrase> [oldpassphrase]
+### addnode
+Attempts add a node into the addnode list.  
+**Usage:**
 ```
+        addnode <"node">
+```
+**Arguments:**
+```
+ "node"                         (string, required) node host:port
+```
+**Request:**
+```
+ "param" :
+ {
+   "node": ""                   (string, required) node host:port
+ }
+```
+**Response:**
+```
+ "result": "result"             (string, required) add node result
+```
+**Examples:**
+```
+>> multiverse-cli addnode 113.105.146.22
+<< Add node successfully: 113.105.146.22
 
-Encrypts the key assoiciated with \<passphrase\>.  For encrypted key, changes the passphrase for [oldpassphrase] to \<passphrase\>
-
+>> curl -d '{"id":3,"method":"addnode","jsonrpc":"2.0","params":{"node":"113.105.146.22:6811"}}' http://127.0.0.1:6812
+<< {"id":3,"jsonrpc":"2.0","result":"Add node successfully: 113.105.146.22:6811"}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
 ---
-
-```bash
-exportkey <pubkey>
+### removenode
+Attempts remove a node from the addnode list.  
+**Usage:**
 ```
+        removenode <"node">
+```
+**Arguments:**
+```
+ "node"                         (string, required) node host:port
+```
+**Request:**
+```
+ "param" :
+ {
+   "node": ""                   (string, required) node host:port
+ }
+```
+**Response:**
+```
+ "result": "result"             (string, required) remove node result
+```
+**Examples:**
+```
+>> multiverse-cli removenode 113.105.146.22
+<< Remove node successfully: 113.105.146.22
 
-Reveals the serialized key corresponding to \<pubkey\>.
-
+>> curl -d '{"id":67,"method":"removenode","jsonrpc":"2.0","params":{"node":"113.105.146.22:6811"}}' http://127.0.0.1:6812
+<< {"id":67,"jsonrpc":"2.0","result":"Remove node successfully: 113.105.146.22:6811"}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
 ---
-
-```bash
-exporttemplate <templateaddress>
+### getforkcount
+Returns the number of forks.  
+**Usage:**
 ```
+        getforkcount
+```
+**Arguments:**
+```
+	none
+```
+**Request:**
+```
+ "param" : {}
+```
+**Response:**
+```
+ "result": count                (int, required) fork count
+```
+**Examples:**
+```
+>> multiverse-cli getforkcount
+<< 1
 
-Returns encoded address for the given template.
-
+>> curl -d '{"id":69,"method":"getforkcount","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":69,"jsonrpc":"2.0","result":1}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
 ---
-
-```bash
-getbalance [fork=0] [address]
+### getgenealogy
+Returns the list of ancestry and subline.  
+**Usage:**
 ```
-获得余额
+        getgenealogy (-f="fork")
+```
+**Arguments:**
+```
+ -f="fork"                      (string, optional) fork hash
+```
+**Request:**
+```
+ "param" :
+ {
+   "fork": ""                   (string, optional) fork hash
+ }
+```
+**Response:**
+```
+ "result" :
+ {
+   [
+     "ancestry":                (object, required) ancestry
+     {
+       "parent": "",            (string, required) parent fork hash
+       "height": 0              (int, required) parent origin height
+     }
+   ]
+   [
+     "subline":                 (object, required) subline
+     {
+       "sub": "",               (string, required) sub fork hash
+       "height": 0              (int, required) sub origin height
+     }
+   ]
+ }
+```
+**Examples:**
+```
+>> multiverse-cli getgenealogy
+<< {"ancestry":[],"subline":[]}
 
-If [address] is not specified, returns the balance for wallet's each address.
-If [address] is specified, returns the balance in the address.
+>> curl -d '{"id":75,"method":"getgenealogy","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":75,"jsonrpc":"2.0","result":{"ancestry":[],"subline":[]}}
 
+>> multiverse-cli getgenealogy 1
+<< {"code":-6,"message":"Unknown fork"}
+
+>> curl -d '{"id":1,"method":"getgenealogy","jsonrpc":"2.0","params":{"fork":"1"}}' http://127.0.0.1:6812
+<< {"id":1,"jsonrpc":"2.0","error":{"code":-6,"message":"Unknown fork"}}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
 ---
-
-```bash
-getblock <hash>
+### getblocklocation
+Returns the location with given block.  
+**Usage:**
 ```
-Returns details of a block with given block-hash.
+        getblocklocation <"block">
+```
+**Arguments:**
+```
+ "block"                        (string, required) block hash
+```
+**Request:**
+```
+ "param" :
+ {
+   "block": ""                  (string, required) block hash
+ }
+```
+**Response:**
+```
+ "result" :
+ {
+   "fork": "",                  (string, required) fork hash
+   "height": 0                  (int, required) block height
+ }
+```
+**Examples:**
+```
+>> multiverse-cli getblocklocation 609a797ca28042d562b11355038c516d65ba30b91c7033d83c61b81aa8c538e3
+<< {"fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","height":1}
 
+>> curl -d '{"id":6,"method":"getblocklocation","jsonrpc":"2.0","params":{"block":"609a797ca28042d562b11355038c516d65ba30b91c7033d83c61b81aa8c538e3"}}' http://127.0.0.1:6812
+<< {"id":6,"jsonrpc":"2.0","result":{"fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","height":1}}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
 ---
-
-```bash
-getblockcount [fork=0]
+### getblockcount
+Returns the number of blocks in the given fork.  
+**Usage:**
 ```
-得到指定分支上块的数量，默认为主链
-
-```bash
-getblockhash <index> [fork=0]
+        getblockcount (-f="fork")
 ```
+**Arguments:**
+```
+ -f="fork"                      (string, optional) fork hash
+```
+**Request:**
+```
+ "param" :
+ {
+   "fork": ""                   (string, optional) fork hash
+ }
+```
+**Response:**
+```
+ "result": count                (int, required) block count
+```
+**Examples:**
+```
+>> multiverse-cli getblockcount
+<< 32081
 
-Returns hash of block in fork at \<index\>.
+>> curl -d '{"id":4,"method":"getblockcount","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":4,"jsonrpc":"2.0","result":32081}
 
+>> multiverse-cli getblockcount 0
+<< 32081
+
+>> curl -d '{"id":5,"method":"getblockcount","jsonrpc":"2.0","params":{"fork":"0"}}' http://127.0.0.1:6812
+<< {"id":5,"jsonrpc":"2.0","result":32081}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
 ---
-
-```bash
-getforkcount
+### getblockhash
+Returns hash of block in fork at <index>.  
+**Usage:**
 ```
-得到分支数量
-
----
-
-```bash
-getgenealogy [fork=0]
+        getblockhash <height> (-f="fork")
 ```
-Returns the list of ancestry and subline on given fork.
-
----
-
-```bash
-getlocation <blockhash>
+**Arguments:**
 ```
-根据区块Hash得到块的位置
-
----
-
-```bash
-getnewkey [passphrase]
+ height                         (int, required) block height
+ -f="fork"                      (string, optional) fork hash
 ```
-Returns a new pubkey for receiving payments.  If [passphrase] is specified (recommended), the key will be encrypted with [passphrase].
-
----
-
-```bash
-getpeercount
+**Request:**
 ```
-Returns the number of connections to other nodes.
-
----
-
-```bash
-getpubkeyaddress <pubkey>
+ "param" :
+ {
+   "height": 0,                 (int, required) block height
+   "fork": ""                   (string, optional) fork hash
+ }
 ```
-Returns encoded address for the given pubkey.
-
----
-
-````bash
-gettemplateaddress <tid>
-````
-Returns encoded address for the given template id.
-
----
-
-```bash
-gettransaction <txid> [serialized=0]
+**Response:**
 ```
-
-If serialized=0, returns an Object with information about \<txid\>.
-If serialized is non-zero, returns a string that is
-serialized, hex-encoded data for \<txid\>.
-
----
-
-```bash
-gettxpool [fork=0] [detail=0]
+ "result": "hash"               (string, required) block hash
 ```
+**Examples:**
+```
+>> multiverse-cli getblockhash 1
+<< 609a797ca28042d562b11355038c516d65ba30b91c7033d83c61b81aa8c538e3
 
+>> curl -d '{"id":2,"method":"getblockhash","jsonrpc":"2.0","params":{"height":1}}' http://127.0.0.1:6812
+<< {"id":2,"jsonrpc":"2.0","result":"609a797ca28042d562b11355038c516d65ba30b91c7033d83c61b81aa8c538e3"}
+
+>> multiverse-cli getblockhash 1 0
+<< 609a797ca28042d562b11355038c516d65ba30b91c7033d83c61b81aa8c538e3
+
+>> curl -d '{"id":3,"method":"getblockhash","jsonrpc":"2.0","params":{"height":1,"fork":"0"}}' http://127.0.0.1:6812
+<< {"id":3,"jsonrpc":"2.0","result":"609a797ca28042d562b11355038c516d65ba30b91c7033d83c61b81aa8c538e3"}
+
+>> multiverse-cli getblockhash 1 -f=0
+<< 609a797ca28042d562b11355038c516d65ba30b91c7033d83c61b81aa8c538e3
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
+---
+### getblock
+Returns details of a block with given block-hash.  
+**Usage:**
+```
+        getblock <"block">
+```
+**Arguments:**
+```
+ "block"                        (string, required) block hash
+```
+**Request:**
+```
+ "param" :
+ {
+   "block": ""                  (string, required) block hash
+ }
+```
+**Response:**
+```
+ "result" :
+ {
+   "hash": "",                  (string, required) block hash
+   "version": 0,                (uint, required) version
+   "type": "",                  (string, required) block type
+   "time": 0,                   (uint, required) block time
+   "fork": "",                  (string, required) fork hash
+   "height": 0,                 (uint, required) block height
+   "txmint": "",                (string, required) transaction mint hash
+   [
+     "tx": ""                   (string, required) transaction hash
+   ]
+   "prev": ""                   (string, optional) previous block hash
+ }
+```
+**Examples:**
+```
+>> multiverse-cli getblock ca49b8d07ac2849c455a813dd967bb0b306b48406d787259f4ddb8f6a0e0cf4c
+<< {"hash":"ca49b8d07ac2849c455a813dd967bb0b306b48406d787259f4ddb8f6a0e0cf4c","version":1,"type":"primary-pow","time":1538138566,"prev":"47b86e794e7ce0546def4fe3603d58d9cc9fc87eeee676bd15ae90e45ab51f8a","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","height":31296,"txmint":"3d4ed629c594b924d72480e29a332ca91915be685c85940a8c501f8248269e29","tx":[]}
+
+>> curl -d '{"id":10,"method":"getblock","jsonrpc":"2.0","params":{"block":"ca49b8d07ac2849c455a813dd967bb0b306b48406d787259f4ddb8f6a0e0cf4c"}}' http://127.0.0.1:6812
+<< {"id":10,"jsonrpc":"2.0","result":{"hash":"ca49b8d07ac2849c455a813dd967bb0b306b48406d787259f4ddb8f6a0e0cf4c","version":1,"type":"primary-pow","time":1538138566,"prev":"47b86e794e7ce0546def4fe3603d58d9cc9fc87eeee676bd15ae90e45ab51f8a","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","height":31296,"txmint":"3d4ed629c594b924d72480e29a332ca91915be685c85940a8c501f8248269e29","tx":[]}}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
+---
+### gettxpool
+Get transaction pool info  
+**Usage:**
+```
+        gettxpool (-f="fork") (-d|-nod*detail*)
+```
 If detail==0, returns the count and total size of txs for given fork.
 Otherwise,returns all transaction ids and sizes in memory pool for given fork.
-
----
-
-```bash
-getwork [prev hash]
+**Arguments:**
 ```
-If [prev hash] is matched with the current primary chain,returns true
-If next block is not generated by proof-of-work,return false
-Otherwise, returns formatted proof-of-work parameters to work on:<br>
-  
-  "prevblockhash" : prevblock hash <br>
-  "prevblocktime" : prevblock timestamp <br>
-  "algo" : proof-of-work algorithm: blake2b=1,... <br>
-  "bits" : proof-of-work difficulty nbits <br>
-  "data" : work data
-
----
-
-
-
-```bash
-importkey <serialized key>
+ -f="fork"                      (string, optional) fork hash
+ -d|-nod*detail*                (bool, optional, default=false) get detail or not
 ```
-Adds a key (as returned by importkey) to your wallet.
-
----
-
-```bash
-importprivkey <privkey> [passphrase]
+**Request:**
 ```
-Adds a private key (as returned by dumpprivkey) to your wallet.If [passphrase] is specified (recommended), the key will beencrypted with [passphrase].
-
----
-
-```bash
-importtemplate <templatedata>
+ "param" :
+ {
+   "fork": "",                  (string, optional) fork hash
+   "detail": true|false         (bool, optional, default=false) get detail or not
+ }
 ```
-Returns encoded address for the given template.
-
----
-
-```bash
-listkey
+**Response:**
 ```
-Returns Object that has pubkey as keys, associated status as values.
-
----
-
-```bash
-listpeer
+ "result" :
+ {
+   (if "detail" is false)
+   "count": 0,                  (uint, optional) transaction pool count
+   (if "detail" is false)
+   "size": 0,                   (uint, optional) transaction total size
+   (if "detail" is true)
+   [
+     "pool":                    (object, required) pool struct
+     {
+       "hex": "",               (string, required) tx pool hex
+       "size": 0                (uint, required) tx pool size
+     }
+   ]
+ }
 ```
-Returns data about each connected network node.
-
----
-
-```bash
-listtransaction [count=10] [from=0]
+**Examples:**
 ```
-If [from] < 0,returns last [count] transactions, <br>
-If [from] >= 0,returns up to [count] most recent transactions skipping the first [from] transactions.
+>> multiverse-cli gettxpool
+<< {"count":0,"size":0}
 
+>> curl -d '{"id":11,"method":"gettxpool","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":11,"jsonrpc":"2.0","result":{"count":0,"size":0}}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
 ---
+### removependingtx
+Removes tx whose id is <txid> from txpool.  
+**Usage:**
+```
+        removependingtx <"txid">
+```
+**Arguments:**
+```
+ "txid"                         (string, required) transaction hash
+```
+**Request:**
+```
+ "param" :
+ {
+   "txid": ""                   (string, required) transaction hash
+ }
+```
+**Response:**
+```
+ "result": "result"             (string, required) remove tx result
+```
+**Examples:**
+```
+>> multiverse-cli removependingtx 01a9f3bb967f24396293903c856e99896a514756a220266afa347a8b8c7f0038
+<< Remove tx successfully: 01a9f3bb967f24396293903c856e99896a514756a220266afa347a8b8c7f0038
 
-```bash
-lockkey <pubkey>
+>> curl -d '{"id":21,"method":"removependingtx","jsonrpc":"2.0","params":{"txid":"01a9f3bb967f24396293903c856e99896a514756a220266afa347a8b8c7f0038"}}' http://127.0.0.1:6812
+<< {"id":21,"jsonrpc":"2.0","result":"Remove tx successfully: 01a9f3bb967f24396293903c856e99896a514756a220266afa347a8b8c7f0038"}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
+---
+### gettransaction
+Get transaction info  
+**Usage:**
+```
+        gettransaction <"txid"> (-s|-nos*serialized*)
+```
+**Arguments:**
+```
+ "txid"                         (string, required) transaction hash
+ -s|-nos*serialized*            (bool, optional, default=false) If serialized=0,
+                                 returns an Object with information about <txid>.
+If 
+                                serialized is non-zero, returns a string that is
+serialized,
+                                 hex-encoded data for <txid>.
+```
+**Request:**
+```
+ "param" :
+ {
+   "txid": "",                  (string, required) transaction hash
+   "serialized": true|false     (bool, optional, default=false) If serialized=0,
+                                 returns an Object with information about <txid>.
+If 
+                                serialized is non-zero, returns a string that is
+serialized,
+                                 hex-encoded data for <txid>.
+ }
+```
+**Response:**
+```
+ "result" :
+ {
+   (if "serialized" is true)
+   "serialization": "",         (string, optional) transaction hex data
+   (if "serialized" is false)
+   "transaction":               (object, optional) transaction data
+   {
+     "txid": "",                (string, required) transaction hash
+     "version": 0,              (uint, required) version
+     "type": "",                (string, required) transaction type
+     "lockuntil": 0,            (uint, required) unlock time
+     "anchor": "",              (string, required) anchor hash
+     [
+       "vin":                   (object, required) vin struct
+       {
+         "txid": "",            (string, required) pre-vout transaction hash
+         "vout": 0              (uint, required) pre-vout number
+       }
+     ]
+     "sendto": "",              (string, required) send to address
+     "amount": 0.0,             (double, required) amount
+     "txfee": 0.0,              (double, required) transaction fee
+     "data": "",                (string, required) data
+     "sig": "",                 (string, required) sign
+     "fork": "",                (string, required) fork hash
+     "confirmations": 0         (int, optional) confirmations
+   }
+ }
+```
+**Examples:**
+```
+>> multiverse-cli gettransaction 3d4ed629c594b924d72480e29a332ca91915be685c85940a8c501f8248269e29
+<< {"transaction":{"txid":"3d4ed629c594b924d72480e29a332ca91915be685c85940a8c501f8248269e29","version":1,"type":"work","lockuntil":0,"anchor":"47b86e794e7ce0546def4fe3603d58d9cc9fc87eeee676bd15ae90e45ab51f8a","vin":[],"sendto":"20g00k7pe4krdbbxpn5swgbxc0w4a54w054stt1z107d9n3sk6q7js9gw","amount":15.00000000,"txfee":0.00000000,"data":"","sig":"","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","confirmations":785}}
+
+>> curl -d '{"id":13,"method":"gettransaction","jsonrpc":"2.0","params":{"txid":"3d4ed629c594b924d72480e29a332ca91915be685c85940a8c501f8248269e29","serialized":false}}' http://127.0.0.1:6812
+<< {"id":13,"jsonrpc":"2.0","result":{"transaction":{"txid":"3d4ed629c594b924d72480e29a332ca91915be685c85940a8c501f8248269e29","version":1,"type":"work","lockuntil":0,"anchor":"47b86e794e7ce0546def4fe3603d58d9cc9fc87eeee676bd15ae90e45ab51f8a","vin":[],"sendto":"20g00k7pe4krdbbxpn5swgbxc0w4a54w054stt1z107d9n3sk6q7js9gw","amount":15.00000000,"txfee":0.00000000,"data":"","sig":"","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","confirmations":785}}}
+
+>> multiverse-cli gettransaction -s 3d4ed629c594b924d72480e29a332ca91915be685c85940a8c501f8248269e29
+<< {"serialization":"01000003000000008a1fb55ae490ae15bd76e6ee7ec89fccd9583d60e34fef6d54e07c4e796eb84700020400099ece24f0d5afb6a973c82fac0708a293802933ad07e101da9a8f3335cfc0e1e4000000000000000000000000000000"}
+
+>> curl -d '{"id":13,"method":"gettransaction","jsonrpc":"2.0","params":{"txid":"3d4ed629c594b924d72480e29a332ca91915be685c85940a8c501f8248269e29","serialized":false}}' http://127.0.0.1:6812
+<< {"id":14,"method":"gettransaction","jsonrpc":"2.0","params":{"txid":"3d4ed629c594b924d72480e29a332ca91915be685c85940a8c501f8248269e29","serialized":true}}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
+---
+### sendtransaction
+Submits raw transaction (serialized, hex-encoded) to local node and network.  
+**Usage:**
+```
+        sendtransaction <"txdata">
+```
+**Arguments:**
+```
+ "txdata"                       (string, required) transaction binary data
+```
+**Request:**
+```
+ "param" :
+ {
+   "txdata": ""                 (string, required) transaction binary data
+ }
+```
+**Response:**
+```
+ "result": "data"               (string, required) transaction raw data
+```
+**Examples:**
+```
+>> multiverse-cli sendtransaction 01000000000000002b747e24738befccff4a05c21dba749632cb8eb410233fa110e3f58a779b4325010ef45be50157453a57519929052d0818c269dee60be98958d5ab65bc7e0919810001b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f440420f0000000000a0860100000000000212348182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e0182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052ed494d90cd96c252446b4a10459fea8c06186154b2bee2ce2182556e9ba40e7e69ddae2501862e4251bba2abf11c90d6f1fd0dec48a1419e81bb8c7d922cf3e03
+<< 0a1b944071970589aa524a6f4e40e0b50bab9a64feefc292867692bbf35442a6
+
+>> curl -d '{"id":9,"method":"sendtransaction","jsonrpc":"2.0","params":{"txdata":"01000000000000002b747e24738befccff4a05c21dba749632cb8eb410233fa110e3f58a779b4325010ef45be50157453a57519929052d0818c269dee60be98958d5ab65bc7e0919810001b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f440420f0000000000a0860100000000000212348182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e0182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052ed494d90cd96c252446b4a10459fea8c06186154b2bee2ce2182556e9ba40e7e69ddae2501862e4251bba2abf11c90d6f1fd0dec48a1419e81bb8c7d922cf3e03"}}' http://127.0.0.1:6812
+<< {"id":9,"jsonrpc":"2.0","result":"0a1b944071970589aa524a6f4e40e0b50bab9a64feefc292867692bbf35442a6"}
+```
+**Errors:**
+```
+* {"code":-8,"message":"TX decode failed"}
+* {"code":-10,"message":"Tx rejected : xxx"}
+```
+[Back to top](#commands)
+---
+### listkey
+Returns Object that has pubkey as keys, associated status as values.  
+**Usage:**
+```
+        listkey
+```
+**Arguments:**
+```
+	none
+```
+**Request:**
+```
+ "param" : {}
+```
+**Response:**
+```
+ "result" :
+   [
+     "pubkey":                  (object, required) public key info
+     {
+       "key": "",               (string, required) public key with hex system
+       "info": ""               (string, required) key other info
+     }
+   ]
+```
+**Examples:**
+```
+>> multiverse-cli listkey
+<< [{"key":"3d266a564ec85f3385babf615b1d7eeb01b3e4456d35174732bb9ec0fa8c8f4f","info":"ver=0;locked"},{"key":"58e148d9e8610a6504c26ed346d15920c4d832cf0f03ecb8a016e0d0ec838b1b","info":"ver=0;locked"}]
+
+>> curl -d '{"id":43,"method":"listkey","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":43,"jsonrpc":"2.0","result":[{"key":"3d266a564ec85f3385babf615b1d7eeb01b3e4456d35174732bb9ec0fa8c8f4f","info":"ver=0;locked"},{"key":"58e148d9e8610a6504c26ed346d15920c4d832cf0f03ecb8a016e0d0ec838b1b","info":"ver=1;unlocked;timeout=5"}]}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
+---
+### getnewkey
+Returns a new pubkey for receiving payments.  
+**Usage:**
+```
+        getnewkey ("passphrase")
+```
+Returns a new pubkey for receiving payments.  
+If (passphrase) is specified, the key will be encrypted with (passphrase).
+**Arguments:**
+```
+ "passphrase"                   (string, optional) passphrase
+```
+**Request:**
+```
+ "param" :
+ {
+   "passphrase": ""             (string, optional) passphrase
+ }
+```
+**Response:**
+```
+ "result": "pubkey"             (string, required) public key
+```
+**Examples:**
+```
+>> multiverse-cli getnewkey 123
+<< f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9
+
+>> curl -d '{"id":7,"method":"getnewkey","jsonrpc":"2.0","params":{"passphrase":"123"}}' http://127.0.0.1:6812
+<< {"id":7,"jsonrpc":"2.0","result":"f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9"}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
+---
+### encryptkey
+Encrypts the key.  
+**Usage:**
+```
+        encryptkey <"pubkey"> <"passphrase"> ("oldpassphrase")
+```
+Encrypts the key assoiciated with <passphrase>.  
+For encrypted key, changes the passphrase for (oldpassphrase) to <passphrase>
+**Arguments:**
+```
+ "pubkey"                       (string, required) public key
+ "passphrase"                   (string, required) passphrase of key
+ "oldpassphrase"                (string, optional) old passphrase of key
+```
+**Request:**
+```
+ "param" :
+ {
+   "pubkey": "",                (string, required) public key
+   "passphrase": "",            (string, required) passphrase of key
+   "oldpassphrase": ""          (string, optional) old passphrase of key
+ }
+```
+**Response:**
+```
+ "result": "result"             (string, required) encrypt key result
+```
+**Examples:**
+```
+>> multiverse-cli encryptkey 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882 123
+<< Encrypt key successfully: 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882
+
+>> curl -d '{"id":64,"method":"encryptkey","jsonrpc":"2.0","params":{"pubkey":"2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882","passphrase":"123"}}' http://127.0.0.1:6812
+<< {"id":64,"jsonrpc":"2.0","result":"Encrypt key successfully: 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882"}
+```
+**Errors:**
+```
+* {"code":-4,"message":"Unknown key"}
+* {"code":-406,"message":"The passphrase entered was incorrect."}
+```
+[Back to top](#commands)
+---
+### lockkey
+Removes the encryption key from memory, locking the key.  
+**Usage:**
+```
+        lockkey <"pubkey">
 ```
 Removes the encryption key from memory, locking the key.
-After calling this method, you will need to call unlockkey again.before being able to call any methods which require the key to be unlocked.
-
----
-
-```bash
-makekeypair
+After calling this method, you will need to call unlockkey again.
+before being able to call any methods which require the key to be unlocked.
+**Arguments:**
 ```
-生成一对密钥对
-
----
-
-```bash
-maketemplate <type> <params>
+ "pubkey"                       (string, required) pubkey or pubkey address
 ```
-参考addnewtemplate
-
----
-
-```bash
-removependingtx <txid>
+**Request:**
 ```
-Removes tx whose id is <txid> from txpool.
-
----
-
-```bash
-removenode <node>
+ "param" :
+ {
+   "pubkey": ""                 (string, required) pubkey or pubkey address
+ }
 ```
-移除远程节点
-
----
-
-```bash
-resyncwallet [address]
+**Response:**
 ```
-If [address] is not specified, resync wallet's tx for each address.
-If [address] is specified, resync wallet's tx for the address.
-
----
-
-```bash
-sendfrom <fromaddress> <toaddress> <amount> [
-txfee=0.0001] [fork=0]
+ "result": "result"             (string, required) lock key result
 ```
-\<amount\> and \<txfee\> are real and rounded to the nearest 0.000001
+**Examples:**
+```
+>> multiverse-cli lockkey 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882
+<< Lock key successfully: 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882
+
+>> curl -d '{"id":1,"method":"lockkey","jsonrpc":"2.0","params":{"pubkey":"2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882"}}' http://127.0.0.1:6812
+<< {"id":1,"jsonrpc":"2.0","result":"Lock key successfully: 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882"}
+```
+**Errors:**
+```
+* {"code":-4,"message":"Unknown key"}
+* {"code":-401,"message":"Failed to lock key"}
+```
+[Back to top](#commands)
+---
+### unlockkey
+Unlock the key.  
+**Usage:**
+```
+        unlockkey <"pubkey"> <"passphrase"> (-t=timeout)
+```
+If (timeout) > 0,stores the wallet decryption key in memory for (timeout) seconds.
+before 
+being able to call any methods which require the key to be locked.
+**Arguments:**
+```
+ "pubkey"                       (string, required) pubkey or pubkey address
+ "passphrase"                   (string, required) passphrase
+ -t=timeout                     (int, optional) auto unlock timeout
+```
+**Request:**
+```
+ "param" :
+ {
+   "pubkey": "",                (string, required) pubkey or pubkey address
+   "passphrase": "",            (string, required) passphrase
+   "timeout": 0                 (int, optional) auto unlock timeout
+ }
+```
+**Response:**
+```
+ "result": "result"             (string, required) unlock key result
+```
+**Examples:**
+```
+>> multiverse-cli unlockkey d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07 1234
+<< Unlock key successfully: d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07
+
+>> curl -d '{"id":13,"method":"unlockkey","jsonrpc":"2.0","params":{"pubkey":"d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07","passphrase":"1234"}}' http://127.0.0.1:6812
+<< {"id":13,"jsonrpc":"2.0","result":"Unlock key successfully: d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07"}
+
+>> multiverse-cli unlockkey f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9 123 10
+<< Unlock key successfully: f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9
+
+>> curl -d '{"id":15,"method":"unlockkey","jsonrpc":"2.0","params":{"pubkey":"f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9","passphrase":"123","timeout":10}}' http://127.0.0.1:6812
+<< {"id":15,"jsonrpc":"2.0","result":"Unlock key successfully: f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9"}
+```
+**Errors:**
+```
+* {"code":-4,"message":"Unknown key"}
+* {"code":-409,"message":"Key is already unlocked"}
+* {"code":-406,"message":"The passphrase entered was incorrect."}
+```
+[Back to top](#commands)
+---
+### importprivkey
+Adds a private key (as returned by dumpprivkey) to your wallet.  
+**Usage:**
+```
+        importprivkey <"privkey"> (-p="passphrase")
+```
+Adds a private key (as returned by dumpprivkey) to your wallet.
+If (passphrase) is specified, the key will be encrypted with (passphrase).
+**Arguments:**
+```
+ "privkey"                      (string, required) private key
+ -p="passphrase"                (string, optional) passphrase
+```
+**Request:**
+```
+ "param" :
+ {
+   "privkey": "",               (string, required) private key
+   "passphrase": ""             (string, optional) passphrase
+ }
+```
+**Response:**
+```
+ "result": "pubkey"             (string, required) public key with hex number system
+```
+**Examples:**
+```
+>> multiverse-cli importprivkey feb51e048380c0ade1cdb60b25e9f3e05cd4507553a97faadc8a94771fcb1a5b
+<< d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07
+
+>> curl -d '{"id":9,"method":"importprivkey","jsonrpc":"2.0","params":{"privkey":"feb51e048380c0ade1cdb60b25e9f3e05cd4507553a97faadc8a94771fcb1a5b"}}' http://127.0.0.1:6812
+<< {"id":9,"jsonrpc":"2.0","result":"d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07"}
+```
+**Errors:**
+```
+* {"code":-4,"message":"Invalid private key"}
+* {"code":-401,"message":"Already have key"}
+* {"code":-401,"message":"Failed to add key"}
+* {"code":-401,"message":"Failed to sync wallet tx"}
+```
+[Back to top](#commands)
+---
+### importkey
+Reveals the serialized key corresponding to <pubkey>.  
+**Usage:**
+```
+        importkey <"pubkey">
+```
+**Arguments:**
+```
+ "pubkey"                       (string, required) public key data
+```
+**Request:**
+```
+ "param" :
+ {
+   "pubkey": ""                 (string, required) public key data
+ }
+```
+**Response:**
+```
+ "result": "pubkey"             (string, required) public key with hex number system
+```
+**Examples:**
+```
+>> multiverse-cli importkey 071c39eccba20183ae693ada9724525b327e70a75147d5579a648ee52ce716d700000000346783653e9035de91d5ac79545e17911e5825b50d60a2e04ac8451aa83c4ae4f0ea063a5917b68256a3bd391966b30f5660e7d5d1777ae996a49f4f
+<< d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07
+
+>> curl -d '{"id":14,"method":"importkey","jsonrpc":"2.0","params":{"pubkey":"071c39eccba20183ae693ada9724525b327e70a75147d5579a648ee52ce716d700000000346783653e9035de91d5ac79545e17911e5825b50d60a2e04ac8451aa83c4ae4f0ea063a5917b68256a3bd391966b30f5660e7d5d1777ae996a49f4f"}}' http://127.0.0.1:6812
+<< {"id":14,"jsonrpc":"2.0","result":"d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07"}
+```
+**Errors:**
+```
+* {"code":-32602,"message":"Failed to verify serialized key"}
+* {"code":-401,"message":"Already have key"}
+* {"code":-401,"message":"Failed to add key"}
+* {"code":-401,"message":"Failed to sync wallet tx"}
+```
+[Back to top](#commands)
+---
+### exportkey
+Reveals the serialized key corresponding to <pubkey>.  
+**Usage:**
+```
+        exportkey <"pubkey">
+```
+**Arguments:**
+```
+ "pubkey"                       (string, required) public key
+```
+**Request:**
+```
+ "param" :
+ {
+   "pubkey": ""                 (string, required) public key
+ }
+```
+**Response:**
+```
+ "result": "pubkey"             (string, required) public key with binary system
+```
+**Examples:**
+```
+>> multiverse-cli exportkey d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07
+<< 071c39eccba20183ae693ada9724525b327e70a75147d5579a648ee52ce716d700000000346783653e9035de91d5ac79545e17911e5825b50d60a2e04ac8451aa83c4ae4f0ea063a5917b68256a3bd391966b30f5660e7d5d1777ae996a49f4f
+
+>> curl -d '{"id":10,"method":"exportkey","jsonrpc":"2.0","params":{"pubkey":"d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07"}}' http://127.0.0.1:6812
+<< {"id":10,"jsonrpc":"2.0","result":"071c39eccba20183ae693ada9724525b327e70a75147d5579a648ee52ce716d700000000346783653e9035de91d5ac79545e17911e5825b50d60a2e04ac8451aa83c4ae4f0ea063a5917b68256a3bd391966b30f5660e7d5d1777ae996a49f4f"}
+```
+**Errors:**
+```
+* {"code":-4,"message":"Unknown key"}
+* {"code":-401,"message":"Failed to export key"}
+```
+[Back to top](#commands)
+---
+### addnewtemplate
+Returns encoded address for the given template id.  
+**Usage:**
+```
+        addnewtemplate <"type"> <{delegate}>|<{fork}>|<{mint}>|<{multisig}>|<{weighted}>
+```
+**Arguments:**
+```
+ "type"                         (string, required) template type
+  (if type is "delegate")
+ {delegate}                     (object, required) a delegate template
+  (if type is "fork")
+ {fork}                         (object, required) a new fork template
+  (if type is "mint")
+ {mint}                         (object, required) a mint template
+  (if type is "multisig")
+ {multisig}                     (object, required) a multiple sign template
+  (if type is "weighted")
+ {weighted}                     (object, required) a weighted multiple sign template
+```
+**Request:**
+```
+ "param" :
+ {
+   "type": "",                  (string, required) template type
+   (if "type" is "delegate")
+   "delegate":                  (object, required) a delegate template
+   {
+     "delegate": "",            (string, required) delegate public key
+     "owner": ""                (string, required) owner address
+   }
+   (if "type" is "fork")
+   "fork":                      (object, required) a new fork template
+   {
+     "redeem": "",              (string, required) redeem address
+     "fork": ""                 (string, required) fork hash
+   }
+   (if "type" is "mint")
+   "mint":                      (object, required) a mint template
+   {
+     "mint": "",                (string, required) mint public key
+     "spent": ""                (string, required) spent address
+   }
+   (if "type" is "multisig")
+   "multisig":                  (object, required) a multiple sign template
+   {
+     "required": 0,             (int, required) required weight > 0
+     [
+       "key": ""                (string, required) public key
+     ]
+   }
+   (if "type" is "weighted")
+   "weighted":                  (object, required) a weighted multiple sign template
+   {
+     "required": 0,             (int, required) required weight
+     [
+       "pubkey":                (object, required) public key
+       {
+         "key": "",             (string, required) public key
+         "weight": 0            (int, required) weight
+       }
+     ]
+   }
+ }
+```
+**Response:**
+```
+ "result": "address"            (string, required) address of template
+```
+**Examples:**
+```
+>> multiverse-cli addnewtemplate mint '{"mint": "e8e3770e774d5ad84a8ea65ed08cc7c5c30b42e045623604d5c5c6be95afb4f9", "spent": "1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1"}'
+<< 20g0b87qxcd52ceh9zmpzx0hy46pjfzdnqbkh8f4tqs4y0r6sxyzyny25
+
+>> curl -d '{"id":1,"method":"addnewtemplate","jsonrpc":"2.0","params":{"type":"mint","mint":{"mint":"e8e3770e774d5ad84a8ea65ed08cc7c5c30b42e045623604d5c5c6be95afb4f9","spent":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1"}}}' http://127.0.0.1:6812
+<< {"id":1,"jsonrpc":"2.0","result":"20g0b87qxcd52ceh9zmpzx0hy46pjfzdnqbkh8f4tqs4y0r6sxyzyny25"}
+```
+**Errors:**
+```
+* {"code":-6,"message":"Invalid parameters,failed to make template"}
+* {"code":-401,"message":"Failed to add template"}
+* {"code":-6,"message":"Invalid parameter, missing weight"}
+* {"code":-6,"message":"Invalid parameter, missing redeem address"}
+* {"code":-6,"message":"Invalid parameter, missing spent address"}
+* {"code":-6,"message":"Invalid parameter, missing owner address"}
+* {"code":-6,"message":"template type error. type: xxx"}
+```
+[Back to top](#commands)
+---
+### importtemplate
+Returns encoded address for the given template.  
+**Usage:**
+```
+        importtemplate <"data">
+```
+**Arguments:**
+```
+ "data"                         (string, required) template data
+```
+**Request:**
+```
+ "param" :
+ {
+   "data": ""                   (string, required) template data
+ }
+```
+**Response:**
+```
+ "result": "address"            (string, required) address of template
+```
+**Examples:**
+```
+>> multiverse-cli importtemplate 0100010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e01b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f402
+<< 21w2040000000000000000000000000000000000000000000000epcek
+
+>> curl -d '{"id":52,"method":"importtemplate","jsonrpc":"2.0","params":{"data":"0100010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e01b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f402"}}' http://127.0.0.1:6812
+<< {"id":52,"jsonrpc":"2.0","result":"21w2040000000000000000000000000000000000000000000000epcek"}
+```
+**Errors:**
+```
+* {"code":-6,"message":"Invalid parameters,failed to make template"}
+* {"code":-401,"message":"Failed to add template"}
+* {"code":-401,"message":"Failed to sync wallet tx"}
+```
+[Back to top](#commands)
+---
+### exporttemplate
+Returns encoded address for the given template.  
+**Usage:**
+```
+        exporttemplate <"address">
+```
+**Arguments:**
+```
+ "address"                      (string, required) template address
+```
+**Request:**
+```
+ "param" :
+ {
+   "address": ""                (string, required) template address
+ }
+```
+**Response:**
+```
+ "result": "data"               (string, required) data of template
+```
+**Examples:**
+```
+>> multiverse-cli exporttemplate 2040fpytdr4k5h8tk0nferr7zb51tkccrkgqf341s6tg05q9xe6hth1m
+<< 0100010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e01b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f402
+
+>> curl -d '{"id":25,"method":"exporttemplate","jsonrpc":"2.0","params":{"address":"2040fpytdr4k5h8tk0nferr7zb51tkccrkgqf341s6tg05q9xe6hth1m4"}}' http://127.0.0.1:6812
+<< {"id":25,"jsonrpc":"2.0","result":"0100010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e01b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f402"}
+```
+**Errors:**
+```
+* {"code":-6,"message":"Invalid address, should be template address"}
+* {"code":-401,"message":"Unkown template"}
+```
+[Back to top](#commands)
+---
+### validateaddress
+Return information about address.  
+**Usage:**
+```
+        validateaddress <"address">
+```
+**Arguments:**
+```
+ "address"                      (string, required) wallet address
+```
+**Request:**
+```
+ "param" :
+ {
+   "address": ""                (string, required) wallet address
+ }
+```
+**Response:**
+```
+ "result" :
+ {
+   "isvalid": true|false,       (bool, required) is valid
+   (if "isvalid" is true)
+   "addressdata":               (object, required) address data
+   {
+     "address": "",             (string, required) wallet address
+     "ismine": true|false,      (bool, required) is mine
+     "type": "",                (string, required) type, pubkey or template
+     (if "type" is "pubkey")
+     "pubkey": "",              (string, required) public key
+     (if "type" is "template")
+     "template": "",            (string, required) template type name
+     (if "ismine" is true)
+     "templatedata":            (object, optional) template data
+     {
+       "type": "",              (string, required) template type
+       "hex": "",               (string, required) temtplate data
+       (if "type" is "delegate")
+       "delegate":              (object, required) a delegate template
+       {
+         "delegate": "",        (string, required) delegate public key
+         "owner": ""            (string, required) owner address
+       }
+       (if "type" is "fork")
+       "fork":                  (object, required) a new fork template
+       {
+         "redeem": "",          (string, required) redeem address
+         "fork": ""             (string, required) fork hash
+       }
+       (if "type" is "mint")
+       "mint":                  (object, required) a mint template
+       {
+         "mint": "",            (string, required) mint public key
+         "spent": ""            (string, required) spent address
+       }
+       (if "type" is "multisig")
+       "multisig":              (object, required) a multiple sign template
+       {
+         "sigsrequired": 0,     (int, required) required weight
+         [
+           "key": ""            (string, required) public key
+         ]
+       }
+       (if "type" is "weighted")
+       "weighted":              (object, required) a weighted multiple sign template
+       {
+         "sigsrequired": 0,     (int, required) required weight
+         [
+           "pubkey":            (object, required) public key
+           {
+             "key": "",         (string, required) public key
+             "weight": 0        (int, required) weight
+           }
+         ]
+       }
+     }
+   }
+ }
+```
+**Examples:**
+```
+>> multiverse-cli validateaddress 20g0753dp5b817d7v0hbag6a4neetzfdgbcyt2pkx93hrzn97epzbyn26
+<< {"isvalid":true,"addressdata":{"address":"20g0753dp5b817d7v0hbag6a4neetzfdgbcyt2pkx93hrzn97epzbyn26","ismine":true,"type":"template","template":"mint"}}
+
+>> curl -d '{"id":2,"method":"validateaddress","jsonrpc":"2.0","params":{"address":"20g0753dp5b817d7v0hbag6a4neetzfdgbcyt2pkx93hrzn97epzbyn26"}}' http://127.0.0.1:6812
+<< {"id":2,"jsonrpc":"2.0","result":{"isvalid":true,"addressdata":{"address":"20g0753dp5b817d7v0hbag6a4neetzfdgbcyt2pkx93hrzn97epzbyn26","ismine":true,"type":"template","template":"mint"}}}
+
+>> multiverse-cli validateaddress 123
+<< {"isvalid":false}
+
+>> curl -d '{"id":3,"method":"validateaddress","jsonrpc":"2.0","params":{"address":"123"}}' http://127.0.0.1:6812
+<< {"id":3,"jsonrpc":"2.0","result":{"isvalid":false}}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
+---
+### resyncwallet
+Resync wallet's transactions.  
+**Usage:**
+```
+        resyncwallet ("address")
+```
+If (address) is not specified, resync wallet's tx for each address.
+If (address) is specified, resync wallet's tx for the address.
+**Arguments:**
+```
+ "address"                      (string, optional) tx address
+```
+**Request:**
+```
+ "param" :
+ {
+   "address": ""                (string, optional) tx address
+ }
+```
+**Response:**
+```
+ "result": "result"             (string, required) resync wallet result
+```
+**Examples:**
+```
+>> multiverse-cli resyncwallet
+<< Resync wallet successfully.
+
+>> curl -d '{"id":38,"method":"resyncwallet","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":38,"jsonrpc":"2.0","result":"Resync wallet successfully."}
+
+>> multiverse-cli resyncwallet 1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq
+```
+**Errors:**
+```
+* {"code":-6,"message":"Invalid address"}
+* {"code":-401,"message":"Failed to resync wallet tx"}
+```
+[Back to top](#commands)
+---
+### getbalance
+Get balance of address.  
+**Usage:**
+```
+        getbalance (-f="fork") (-a="address")
+```
+Get balance of address.
+If (address) is not specified, returns the balance for wallet's each address.
+If (address) is specified, returns the balance in the address.
+**Arguments:**
+```
+ -f="fork"                      (string, optional) fork hash
+ -a="address"                   (string, optional) wallet address
+```
+**Request:**
+```
+ "param" :
+ {
+   "fork": "",                  (string, optional) fork hash
+   "address": ""                (string, optional) wallet address
+ }
+```
+**Response:**
+```
+ "result" :
+   [
+     "balance":                 (object, required) balance info
+     {
+       "address": "",           (string, required) wallet address
+       "avail": 0.0,            (double, required) balance available amount
+       "locked": 0.0,           (double, required) locked amount
+       "unconfirmed": 0.0       (double, required) unconfirmed amount
+     }
+   ]
+```
+**Examples:**
+```
+>> multiverse-cli getbalance
+<< [{"address":"20g098nza351f53wppg0kfnsbxqf80h3x8fwp9vdmc98fbrgbv6mtjagy","avail":30.00000000,"locked":0.00000000,"unconfirmed":0.00000000}]
+
+>> curl -d '{"id":1,"method":"getbalance","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":1,"jsonrpc":"2.0","result":[{"address":"20g098nza351f53wppg0kfnsbxqf80h3x8fwp9vdmc98fbrgbv6mtjagy","avail":30.00000000,"locked":0.00000000,"unconfirmed":0.00000000}]}
+
+>> multiverse-cli getbalance -a=20g0944xkyk8ybcmzhpv86vb5777jn1sfrdf3svzqn9phxftqth8116bm
+<< [{"address":"20g0944xkyk8ybcmzhpv86vb5777jn1sfrdf3svzqn9phxftqth8116bm","avail":58.99990000,"locked":0.00000000,"unconfirmed":13.99990000}]
+
+>> curl -d '{"id":20,"method":"getbalance","jsonrpc":"2.0","params":{"address":"20g0944xkyk8ybcmzhpv86vb5777jn1sfrdf3svzqn9phxftqth8116bm"}}' http://127.0.0.1:6812
+<< {"id":20,"jsonrpc":"2.0","result":[{"address":"20g0944xkyk8ybcmzhpv86vb5777jn1sfrdf3svzqn9phxftqth8116bm","avail":58.99990000,"locked":0.00000000,"unconfirmed":13.99990000}]}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
+---
+### listtransaction
+Returns transactions list.  
+**Usage:**
+```
+        listtransaction (-n=count) (-o=offset)
+```
+If (offset) < 0,returns last (count) transactions,
+If (offset) >= 0,returns up to (count) most recent transactions skipping the first 
+(offset) transactions.
+**Arguments:**
+```
+ -n=count                       (uint, optional) transaction count. If not set, 
+                                return 10 tx
+ -o=offset                      (int, optional) query offset. If not set, from 0
+```
+**Request:**
+```
+ "param" :
+ {
+   "count": 0,                  (uint, optional) transaction count. If not set, 
+                                return 10 tx
+   "offset": 0                  (int, optional) query offset. If not set, from 0
+ }
+```
+**Response:**
+```
+ "result" :
+   [
+     "transaction":             (object, required) wallet transaction data
+     {
+       "txid": "",              (string, required) transaction hash
+       "fork": "",              (string, required) fork hash
+       "type": "",              (string, required) transaction type
+       "send": true|false,      (bool, required) is from me
+       "to": "",                (string, required) to address
+       "amount": 0.0,           (double, required) transaction amount
+       "fee": 0.0,              (double, required) transaction fee
+       "lockuntil": 0,          (uint, required) lockuntil
+       "blockheight": 0,        (int, optional) block height
+       "from": ""               (string, optional) from address
+     }
+   ]
+```
+**Examples:**
+```
+>> multiverse-cli listtransaction
+<< [{"txid":"4a8e6035b575699cdb25d45beadd49f18fb1303f57ec55493139e65d811e74ff","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","blockheight":31296,"type":"work","send":false,"to":"20g098nza351f53wppg0kfnsbxqf80h3x8fwp9vdmc98fbrgbv6mtjagy","amount":15.00000000,"fee":0.00000000,"lockuntil":0},{"txid":"0aa6954236382a6c1c46cce7fa3165b4d1718f5e03ca67cd5fe831616a9000da","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","blockheight":31297,"type":"work","send":false,"to":"20g098nza351f53wppg0kfnsbxqf80h3x8fwp9vdmc98fbrgbv6mtjagy","amount":15.00000000,"fee":0.00000000,"lockuntil":0}]
+
+>> curl -d '{"id":2,"method":"listtransaction","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":2,"jsonrpc":"2.0","result":[{"txid":"4a8e6035b575699cdb25d45beadd49f18fb1303f57ec55493139e65d811e74ff","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","blockheight":31296,"type":"work","send":false,"to":"20g098nza351f53wppg0kfnsbxqf80h3x8fwp9vdmc98fbrgbv6mtjagy","amount":15.00000000,"fee":0.00000000,"lockuntil":0},{"txid":"0aa6954236382a6c1c46cce7fa3165b4d1718f5e03ca67cd5fe831616a9000da","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","blockheight":31297,"type":"work","send":false,"to":"20g098nza351f53wppg0kfnsbxqf80h3x8fwp9vdmc98fbrgbv6mtjagy","amount":15.00000000,"fee":0.00000000,"lockuntil":0}]}
+
+>> multiverse-cli listtransaction 1 -1
+<< [{"txid":"5a1b7bf5e32a77ecb3c53782a8e06f2b12bdcb73b677d6f89b6f82f85f14373a","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","blockheight":32086,"type":"work","send":false,"to":"20g098nza351f53wppg0kfnsbxqf80h3x8fwp9vdmc98fbrgbv6mtjagy","amount":15.00000000,"fee":0.00000000,"lockuntil":0}]
+
+>> curl -d '{"id":0,"method":"listtransaction","jsonrpc":"2.0","params":{"count":1,"offset":-1}}' http://127.0.0.1:6812
+<< {"id":0,"jsonrpc":"2.0","result":[{"txid":"5a1b7bf5e32a77ecb3c53782a8e06f2b12bdcb73b677d6f89b6f82f85f14373a","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","blockheight":32086,"type":"work","send":false,"to":"20g098nza351f53wppg0kfnsbxqf80h3x8fwp9vdmc98fbrgbv6mtjagy","amount":15.00000000,"fee":0.00000000,"lockuntil":0}]}
+
+>> listtransaction -n=1 -o=-1
+```
+**Errors:**
+```
+* {"code":-6,"message":"Negative, zero or out of range count"}
+* {"code":-401,"message":"Failed to list transactions"}
+```
+[Back to top](#commands)
+---
+### sendfrom
+Send a transaction.  
+**Usage:**
+```
+        sendfrom <"from"> <"to"> <$amount$> ($txfee$) (-f="fork")
+```
+<amount> and <txfee> are real and rounded to the nearest 0.000001
 Returns transaction id
-
----
-
-```bash
-sendtransaction <hex string> [checkinputs=1]
+**Arguments:**
 ```
-Submits raw transaction (serialized, hex-encoded) to local node and network.
-
----
-
-```bash
-signmessage <pubkey> <message>
+ "from"                         (string, required) from address
+ "to"                           (string, required) to address
+ $amount$                       (double, required) amount
+ $txfee$                        (double, optional) transaction fee
+ -f="fork"                      (string, optional) fork hash
 ```
-Sign a message with the private key of an pubkey
-
----
-
-```bash
-signtransaction <hex string>
+**Request:**
 ```
-Sign transaction (serialized, hex-encoded).
-Returns json object with keys:<br>
-  hex : raw transaction with signature(s) (hex-encoded string) <br>
+ "param" :
+ {
+   "from": "",                  (string, required) from address
+   "to": "",                    (string, required) to address
+   "amount": 0.0,               (double, required) amount
+   "txfee": 0.0,                (double, optional) transaction fee
+   "fork": ""                   (string, optional) fork hash
+ }
+```
+**Response:**
+```
+ "result": "transaction"        (string, required) transaction hash
+```
+**Examples:**
+```
+>> multiverse-cli sendfrom 20g0944xkyk8ybcmzhpv86vb5777jn1sfrdf3svzqn9phxftqth8116bm 1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q 1
+<< 01a9f3bb967f24396293903c856e99896a514756a220266afa347a8b8c7f0038
+
+>> curl -d '{"id":18,"method":"sendfrom","jsonrpc":"2.0","params":{"from":"20g0944xkyk8ybcmzhpv86vb5777jn1sfrdf3svzqn9phxftqth8116bm","to":"1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q","amount":1.00000000}}' http://127.0.0.1:6812
+<< {"id":18,"jsonrpc":"2.0","result":"01a9f3bb967f24396293903c856e99896a514756a220266afa347a8b8c7f0038"}
+
+>> multiverse-cli sendfrom 20g0753dp5b817d7v0hbag6a4neetzfdgbcyt2pkx93hrzn97epzbyn26 1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q 1 0.1 -f=a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0
+<< 8f92969642024234481e104481f36145736b465ead2d52a6657cf38bd52bdf59
+
+>> curl -d '{"id":53,"method":"sendfrom","jsonrpc":"2.0","params":{"from":"20g0753dp5b817d7v0hbag6a4neetzfdgbcyt2pkx93hrzn97epzbyn26","to":"1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q","amount":1.00000000,"txfee":0.10000000,"fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0"}}' http://127.0.0.1:6812
+<< {"id":53,"jsonrpc":"2.0","result":"8f92969642024234481e104481f36145736b465ead2d52a6657cf38bd52bdf59"}
+```
+**Errors:**
+```
+* {"code":-6,"message":"Invalid address"}
+* {"code":-401,"message":"Failed to create transaction"}
+* {"code":-401,"message":"Failed to sign transaction"}
+* {"code":-401,"message":"The signature is not completed"}
+* {"code":-10,"message":"Tx rejected : xxx"}
+```
+[Back to top](#commands)
+---
+### createtransaction
+Create a transaction.  
+**Usage:**
+```
+        createtransaction <"from"> <"to"> <$amount$> ($txfee$) (-f="fork") (-d="data")
+```
+<amount> and <txfee> are real and rounded to the nearest 0.000001.
+Returns serialized tx.
+**Arguments:**
+```
+ "from"                         (string, required) from address
+ "to"                           (string, required) to address
+ $amount$                       (double, required) amount
+ $txfee$                        (double, optional) transaction fee
+ -f="fork"                      (string, optional) fork hash
+ -d="data"                      (string, optional) output data
+```
+**Request:**
+```
+ "param" :
+ {
+   "from": "",                  (string, required) from address
+   "to": "",                    (string, required) to address
+   "amount": 0.0,               (double, required) amount
+   "txfee": 0.0,                (double, optional) transaction fee
+   "fork": "",                  (string, optional) fork hash
+   "data": ""                   (string, optional) output data
+ }
+```
+**Response:**
+```
+ "result": "transaction"        (string, required) transaction data
+```
+**Examples:**
+```
+>> multiverse-cli createtransaction 20g0753dp5b817d7v0hbag6a4neetzfdgbcyt2pkx93hrzn97epzbyn26 1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q 1 0.1 -f=a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0 -d=12345
+<< 01000000000000002b747e24738befccff4a05c21dba749632cb8eb410233fa110e3f58a779b4325010ef45be50157453a57519929052d0818c269dee60be98958d5ab65bc7e0919810001b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f440420f0000000000a08601000000000002123400
+
+>> curl -d '{"id":59,"method":"createtransaction","jsonrpc":"2.0","params":{"from":"20g0753dp5b817d7v0hbag6a4neetzfdgbcyt2pkx93hrzn97epzbyn26","to":"1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q","amount":1.00000000,"txfee":0.10000000,"fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","data":"12345"}}' http://127.0.0.1:6812
+<< {"id":59,"jsonrpc":"2.0","result":"01000000000000002b747e24738befccff4a05c21dba749632cb8eb410233fa110e3f58a779b4325010ef45be50157453a57519929052d0818c269dee60be98958d5ab65bc7e0919810001b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f440420f0000000000a08601000000000002123400"}
+```
+**Errors:**
+```
+* {"code":-6,"message":"Invalid address"}
+* {"code":-401,"message":"Failed to create transaction"}
+```
+[Back to top](#commands)
+---
+### signtransaction
+Sign a transaction.  
+**Usage:**
+```
+        signtransaction <"txdata">
+```
+Returns json object with keys:
+  hex : raw transaction with signature(s) (hex-encoded string)
   complete : true if transaction has a complete set of signature (false if not)
-
----
-
-```bash
-stop
+**Arguments:**
 ```
-Stop multiverse server.
+ "txdata"                       (string, required) transaction data(hex string)
+```
+**Request:**
+```
+ "param" :
+ {
+   "txdata": ""                 (string, required) transaction data(hex string)
+ }
+```
+**Response:**
+```
+ "result" :
+ {
+   "hex": "",                   (string, required) hex of transaction data
+   "complete": true|false       (bool, required) transaction completed or not
+ }
+```
+**Examples:**
+```
+>> multiverse-cli signtransaction 01000000000000002b747e24738befccff4a05c21dba749632cb8eb410233fa110e3f58a779b4325010ef45be50157453a57519929052d0818c269dee60be98958d5ab65bc7e0919810001b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f440420f0000000000a08601000000000002123400
+<< {"hex":"01000000000000002b747e24738befccff4a05c21dba749632cb8eb410233fa110e3f58a779b4325010ef45be50157453a57519929052d0818c269dee60be98958d5ab65bc7e0919810001b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f440420f0000000000a0860100000000000212348182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e0182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052ed494d90cd96c252446b4a10459fea8c06186154b2bee2ce2182556e9ba40e7e69ddae2501862e4251bba2abf11c90d6f1fd0dec48a1419e81bb8c7d922cf3e03","complete":true}
 
+>> curl -d '{"id":62,"method":"signtransaction","jsonrpc":"2.0","params":{"txdata":"01000000000000002b747e24738befccff4a05c21dba749632cb8eb410233fa110e3f58a779b4325010ef45be50157453a57519929052d0818c269dee60be98958d5ab65bc7e0919810001b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f440420f0000000000a08601000000000002123400"}}' http://127.0.0.1:6812
+<< {"id":62,"jsonrpc":"2.0","result":{"hex":"01000000000000002b747e24738befccff4a05c21dba749632cb8eb410233fa110e3f58a779b4325010ef45be50157453a57519929052d0818c269dee60be98958d5ab65bc7e0919810001b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f440420f0000000000a0860100000000000212348182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e0182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052ed494d90cd96c252446b4a10459fea8c06186154b2bee2ce2182556e9ba40e7e69ddae2501862e4251bba2abf11c90d6f1fd0dec48a1419e81bb8c7d922cf3e03","complete":true}}
+```
+**Errors:**
+```
+* {"code":-8,"message":"TX decode failed"}
+* {"code":-401,"message":"Failed to sign transaction"}
+```
+[Back to top](#commands)
 ---
+### signmessage
+Sign a message with the private key of an pubkey  
+**Usage:**
+```
+        signmessage <"pubkey"> <"message">
+```
+**Arguments:**
+```
+ "pubkey"                       (string, required) public key
+ "message"                      (string, required) message to be signed
+```
+**Request:**
+```
+ "param" :
+ {
+   "pubkey": "",                (string, required) public key
+   "message": ""                (string, required) message to be signed
+ }
+```
+**Response:**
+```
+ "result": "signature"          (string, required) signature of message
+```
+**Examples:**
+```
+>> multiverse-cli signmessage 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882 123456
+<< 045977f8c07e6d846d6055357f36a70c16c071cb85115e3ffb498e171a9ac3f4aed1292203a0c8e42c4becafad3ced0d9874abd2a8b788fda9f07099a1e71707
 
-```bash
-submitwork <data> <spent address> <mintkey>
+>> curl -d '{"id":4,"method":"signmessage","jsonrpc":"2.0","params":{"pubkey":"2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882","message":"123456"}}' http://127.0.0.1:6812
+<< {"id":4,"jsonrpc":"2.0","result":"045977f8c07e6d846d6055357f36a70c16c071cb85115e3ffb498e171a9ac3f4aed1292203a0c8e42c4becafad3ced0d9874abd2a8b788fda9f07099a1e71707"}
+```
+**Errors:**
+```
+* {"code":-4,"message":"Unknown key"}
+* {"code":-405,"message":"Key is locked"}
+* {"code":-401,"message":"Failed to sign message"}
+```
+[Back to top](#commands)
+---
+### listaddress
+List all of addresses from pub keys and template ids  
+**Usage:**
+```
+        listaddress
+```
+**Arguments:**
+```
+	none
+```
+**Request:**
+```
+ "param" : {}
+```
+**Response:**
+```
+ "result" :
+   [
+     "addressdata":             (object, required) address data
+     {
+       "type": "",              (string, required) type, pubkey or template
+       (if "type" is "pubkey")
+       "pubkey":                (object, required) public key
+       {
+         "key": "",             (string, required) public key
+         "address": ""          (string, required) public key address
+       }
+       (if "type" is "template")
+       "template": "",          (string, required) template type name
+       (if "type" is "template")
+       "templatedata":          (object, optional) template data
+       {
+         "type": "",            (string, required) template type
+         "hex": "",             (string, required) temtplate data
+         (if "type" is "delegate")
+         "delegate":            (object, required) a delegate template
+         {
+           "delegate": "",      (string, required) delegate public key
+           "owner": ""          (string, required) owner address
+         }
+         (if "type" is "fork")
+         "fork":                (object, required) a new fork template
+         {
+           "redeem": "",        (string, required) redeem address
+           "fork": ""           (string, required) fork hash
+         }
+         (if "type" is "mint")
+         "mint":                (object, required) a mint template
+         {
+           "mint": "",          (string, required) mint public key
+           "spent": ""          (string, required) spent address
+         }
+         (if "type" is "multisig")
+         "multisig":            (object, required) a multiple sign template
+         {
+           "sigsrequired": 0,   (int, required) required weight
+           [
+             "key": ""          (string, required) public key
+           ]
+         }
+         (if "type" is "weighted")
+         "weighted":            (object, required) a weighted multiple sign template
+         {
+           "sigsrequired": 0,   (int, required) required weight
+           [
+             "pubkey":          (object, required) public key
+             {
+               "key": "",       (string, required) public key
+               "weight": 0      (int, required) weight
+             }
+           ]
+         }
+       }
+     }
+   ]
+```
+**Examples:**
+```
+>> multiverse-cli listaddress
+<< [{"type":"pubkey","pubkey":{"key":"182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq"}},{"type":"pubkey","pubkey":{"key":"1051ac9b153196c736adf61ad71b51fe9659f8770df643af4d27616ca85c0b365","address":"10mdckcak35p76tpzc6pq3d8zx5jsz1vgvxj3nx6jerbcn1e0pdjjfcr6"}}]
+
+>> curl -d '{"id":1,"method":"listaddress","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":1,"jsonrpc":"2.0","result":[{"type":"pubkey","pubkey":{"key":"182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq"}},{"type":"pubkey","pubkey":{"key":"1051ac9b153196c736adf61ad71b51fe9659f8770df643af4d27616ca85c0b365","address":"10mdckcak35p76tpzc6pq3d8zx5jsz1vgvxj3nx6jerbcn1e0pdjjfcr6"}}]}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
+---
+### exportwallet
+Export all of keys and templates from wallet to a specified file in json format.  
+**Usage:**
+```
+        exportwallet <"path">
+```
+**Arguments:**
+```
+ "path"                         (string, required) save file path
+```
+**Request:**
+```
+ "param" :
+ {
+   "path": ""                   (string, required) save file path
+ }
+```
+**Response:**
+```
+ "result": "result"             (string, required) export result
+```
+**Examples:**
+```
+>> multiverse-cli exportwallet /Users/Loading/a.txt
+<< Wallet file has been saved at: /Users/Loading/a.txt
+
+>> {"id":4,"method":"exportwallet","jsonrpc":"2.0","params":{"path":"/Users/Loading/a.txt"}}
+<< {"id":4,"jsonrpc":"2.0","result":"Wallet file has been saved at: /Users/Loading/a.txt"}
+```
+**Errors:**
+```
+* {"code":-401,"message":"Must be an absolute path."}
+* {"code":-401,"message":"Cannot export to a folder."}
+* {"code":-401,"message":"File has been existed."}
+* {"code":-401,"message":"Failed to create directories."}
+* {"code":-401,"message":"filesystem_error"}
+```
+[Back to top](#commands)
+---
+### importwallet
+Import keys and templates from archived file in json format to wallet.  
+**Usage:**
+```
+        importwallet <"path">
+```
+**Arguments:**
+```
+ "path"                         (string, required) save file path
+```
+**Request:**
+```
+ "param" :
+ {
+   "path": ""                   (string, required) save file path
+ }
+```
+**Response:**
+```
+ "result": "result"             (string, required) export result
+```
+**Examples:**
+```
+>> multiverse-cli importwallet /Users/Loading/a.txt
+<< Imported 0 keys and 0 templates.
+
+>> {"id":5,"method":"importwallet","jsonrpc":"2.0","params":{"path":"/Users/Loading/a.txt"}}
+<< {"id":5,"jsonrpc":"2.0","result":"Imported 0 keys and 0 templates."}
+```
+**Errors:**
+```
+* {"code":-401,"message":"Must be an absolute path."}
+* {"code":-401,"message":"File name is invalid."}
+* {"code":-401,"message":"Filesystem_error - failed to read."}
+* {"code":-401,"message":"Data format is not correct, check it and try again."}
+* {"code":-401,"message":"Failed to verify serialized key"}
+* {"code":-401,"message":"Failed to add key"}
+* {"code":-401,"message":"Failed to sync wallet tx"}
+* {"code":-401,"message":"Invalid parameters,failed to make template"}
+* {"code":-401,"message":"Failed to add template"}
+```
+[Back to top](#commands)
+---
+### verifymessage
+Verify a signed message  
+**Usage:**
+```
+        verifymessage <"pubkey"> <"message"> <"sig">
+```
+**Arguments:**
+```
+ "pubkey"                       (string, required) public key
+ "message"                      (string, required) message to be verified
+ "sig"                          (string, required) sign
+```
+**Request:**
+```
+ "param" :
+ {
+   "pubkey": "",                (string, required) public key
+   "message": "",               (string, required) message to be verified
+   "sig": ""                    (string, required) sign
+ }
+```
+**Response:**
+```
+ "result": result               (bool, required) message verified result.
+```
+**Examples:**
+```
+>> multiverse-cli verifymessage 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882 123456 045977f8c07e6d846d6055357f36a70c16c071cb85115e3ffb498e171a9ac3f4aed1292203a0c8e42c4becafad3ced0d9874abd2a8b788fda9f07099a1e71707
+<< true
+
+>> curl -d '{"id":5,"method":"verifymessage","jsonrpc":"2.0","params":{"pubkey":"2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882","message":"123456","sig":"045977f8c07e6d846d6055357f36a70c16c071cb85115e3ffb498e171a9ac3f4aed1292203a0c8e42c4becafad3ced0d9874abd2a8b788fda9f07099a1e71707"}}' http://127.0.0.1:6812
+<< {"id":5,"jsonrpc":"2.0","result":true}
+
+>> multiverse-cli verifymessage 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882 12345 045977f8c07e6d846d6055357f36a70c16c071cb85115e3ffb498e171a9ac3f4aed1292203a0c8e42c4becafad3ced0d9874abd2a8b788fda9f07099a1e71707
+<< false
+
+>> curl -d '{"id":6,"method":"verifymessage","jsonrpc":"2.0","params":{"pubkey":"2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882","message":"12345","sig":"045977f8c07e6d846d6055357f36a70c16c071cb85115e3ffb498e171a9ac3f4aed1292203a0c8e42c4becafad3ced0d9874abd2a8b788fda9f07099a1e71707"}}' http://127.0.0.1:6812
+<< {"id":6,"jsonrpc":"2.0","result":false}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
+---
+### makekeypair
+Make a public/private key pair.  
+**Usage:**
+```
+        makekeypair
+```
+**Arguments:**
+```
+	none
+```
+**Request:**
+```
+ "param" : {}
+```
+**Response:**
+```
+ "result" :
+ {
+   "privkey": "",               (string, required) private key
+   "pubkey": ""                 (string, required) public key
+ }
+```
+**Examples:**
+```
+>> multiverse-cli makekeypair
+<< {"privkey":"833a5d51d2db84debc0eb3a40d7d41b2723452d211d7e81ce489a95ef48b2324","pubkey":"e8e3770e774d5ad84a8ea65ed08cc7c5c30b42e045623604d5c5c6be95afb4f9"}
+
+>> curl -d '{"id":42,"method":"makekeypair","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":42,"jsonrpc":"2.0","result":{"privkey":"833a5d51d2db84debc0eb3a40d7d41b2723452d211d7e81ce489a95ef48b2324","pubkey":"e8e3770e774d5ad84a8ea65ed08cc7c5c30b42e045623604d5c5c6be95afb4f9"}}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
+---
+### getpubkeyaddress
+Returns encoded address for the given pubkey.  
+**Usage:**
+```
+        getpubkeyaddress <"pubkey">
+```
+**Arguments:**
+```
+ "pubkey"                       (string, required) public key
+```
+**Request:**
+```
+ "param" :
+ {
+   "pubkey": ""                 (string, required) public key
+ }
+```
+**Response:**
+```
+ "result": "address"            (string, required) address of public key
+```
+**Examples:**
+```
+>> multiverse-cli getpubkeyaddress e8e3770e774d5ad84a8ea65ed08cc7c5c30b42e045623604d5c5c6be95afb4f9
+<< 1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1
+
+>> curl -d '{"id":44,"method":"getpubkeyaddress","jsonrpc":"2.0","params":{"pubkey":"e8e3770e774d5ad84a8ea65ed08cc7c5c30b42e045623604d5c5c6be95afb4f9"}}' http://127.0.0.1:6812
+<< {"id":44,"jsonrpc":"2.0","result":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1"}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
+---
+### gettemplateaddress
+Returns encoded address for the given template id.  
+**Usage:**
+```
+        gettemplateaddress <"tid">
+```
+**Arguments:**
+```
+ "tid"                          (string, required) template id
+```
+**Request:**
+```
+ "param" :
+ {
+   "tid": ""                    (string, required) template id
+ }
+```
+**Response:**
+```
+ "result": "address"            (string, required) address of template
+```
+**Examples:**
+```
+>> multiverse-cli gettemplateaddress 2040fpytdr4k5h8tk0nferr7zb51tkccrkgqf341s6tg05q9xe6hth1m4
+<< 21w2040000000000000000000000000000000000000000000000epcek
+
+>> curl -d '{"id":53,"method":"gettemplateaddress","jsonrpc":"2.0","params":{"tid":"2040fpytdr4k5h8tk0nferr7zb51tkccrkgqf341s6tg05q9xe6hth1m4"}}' http://127.0.0.1:6812
+<< {"id":53,"jsonrpc":"2.0","result":"21w2040000000000000000000000000000000000000000000000epcek"}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
+---
+### maketemplate
+Returns encoded address for the given template id.  
+**Usage:**
+```
+        maketemplate <"type"> <{delegate}>|<{fork}>|<{mint}>|<{multisig}>|<{weighted}>
+```
+**Arguments:**
+```
+ "type"                         (string, required) template type
+  (if type is "delegate")
+ {delegate}                     (object, required) a delegate template
+  (if type is "fork")
+ {fork}                         (object, required) a new fork template
+  (if type is "mint")
+ {mint}                         (object, required) a mint template
+  (if type is "multisig")
+ {multisig}                     (object, required) a multiple sign template
+  (if type is "weighted")
+ {weighted}                     (object, required) a weighted multiple sign template
+```
+**Request:**
+```
+ "param" :
+ {
+   "type": "",                  (string, required) template type
+   (if "type" is "delegate")
+   "delegate":                  (object, required) a delegate template
+   {
+     "delegate": "",            (string, required) delegate public key
+     "owner": ""                (string, required) owner address
+   }
+   (if "type" is "fork")
+   "fork":                      (object, required) a new fork template
+   {
+     "redeem": "",              (string, required) redeem address
+     "fork": ""                 (string, required) fork hash
+   }
+   (if "type" is "mint")
+   "mint":                      (object, required) a mint template
+   {
+     "mint": "",                (string, required) mint public key
+     "spent": ""                (string, required) spent address
+   }
+   (if "type" is "multisig")
+   "multisig":                  (object, required) a multiple sign template
+   {
+     "required": 0,             (int, required) required weight > 0
+     [
+       "key": ""                (string, required) public key
+     ]
+   }
+   (if "type" is "weighted")
+   "weighted":                  (object, required) a weighted multiple sign template
+   {
+     "required": 0,             (int, required) required weight
+     [
+       "pubkey":                (object, required) public key
+       {
+         "key": "",             (string, required) public key
+         "weight": 0            (int, required) weight
+       }
+     ]
+   }
+ }
+```
+**Response:**
+```
+ "result" :
+ {
+   "address": "",               (string, required) address of template
+   "hex": ""                    (string, required) template data hex string
+ }
+```
+**Examples:**
+```
+>> multiverse-cli maketemplate multisig '{"required": 1, "pubkeys": ["2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882", "f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9"]}'
+<< {"address":"208043ht3c51qztrdfa0f3349pe2m8ajjw1mdb2py68fbckaa2s24tq55","hex":"0200010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052eb9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f4"}
+
+>> curl -d '{"id":54,"method":"maketemplate","jsonrpc":"2.0","params":{"type":"multisig","multisig":{"required":1,"pubkeys":["2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882","f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9"]}}}' http://127.0.0.1:6812
+<< {"id":54,"jsonrpc":"2.0","result":{"address":"208043ht3c51qztrdfa0f3349pe2m8ajjw1mdb2py68fbckaa2s24tq55","hex":"0200010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052eb9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f4"}}
+```
+**Errors:**
+```
+* {"code":-6,"message":"Invalid parameters,failed to make template"}
+* {"code":-6,"message":"Invalid parameter, missing weight"}
+* {"code":-6,"message":"Invalid parameter, missing redeem address"}
+* {"code":-6,"message":"Invalid parameter, missing spent address"}
+* {"code":-6,"message":"Invalid parameter, missing owner address"}
+* {"code":-6,"message":"template type error. type: xxx"}
+```
+[Back to top](#commands)
+---
+### decodetransaction
+Return a JSON object representing the serialized, hex-encoded transaction.  
+**Usage:**
+```
+        decodetransaction <"txdata">
+```
+**Arguments:**
+```
+ "txdata"                       (string, required) transaction raw data
+```
+**Request:**
+```
+ "param" :
+ {
+   "txdata": ""                 (string, required) transaction raw data
+ }
+```
+**Response:**
+```
+ "result" :
+ {
+   "txid": "",                  (string, required) transaction hash
+   "version": 0,                (uint, required) version
+   "type": "",                  (string, required) transaction type
+   "lockuntil": 0,              (uint, required) unlock time
+   "anchor": "",                (string, required) anchor hash
+   [
+     "vin":                     (object, required) vin struct
+     {
+       "txid": "",              (string, required) pre-vout transaction hash
+       "vout": 0                (uint, required) pre-vout number
+     }
+   ]
+   "sendto": "",                (string, required) send to address
+   "amount": 0.0,               (double, required) amount
+   "txfee": 0.0,                (double, required) transaction fee
+   "data": "",                  (string, required) data
+   "sig": "",                   (string, required) sign
+   "fork": "",                  (string, required) fork hash
+   "confirmations": 0           (int, optional) confirmations
+ }
+```
+**Examples:**
+```
+>> multiverse-cli decodetransaction 01000000000000002b747e24738befccff4a05c21dba749632cb8eb410233fa110e3f58a779b4325010ef45be50157453a57519929052d0818c269dee60be98958d5ab65bc7e0919810001b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f440420f0000000000a08601000000000002123400
+<< {"txid":"b492ea1de2d540288f6e45fd21bc4ac2cd2fcfeb63ec43c50acdb69debfad10a","version":1,"type":"token","lockuntil":0,"anchor":"25439b778af5e310a13f2310b48ecb329674ba1dc2054affccef8b73247e742b","vin":[{"txid":"8119097ebc65abd55889e90be6de69c218082d05299951573a455701e55bf40e","vout":0}],"sendto":"1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q","amount":1.00000000,"txfee":0.10000000,"data":"1234","sig":"","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0"}
+
+>> curl -d '{"id":1,"method":"decodetransaction","jsonrpc":"2.0","params":{"txdata":"01000000000000002b747e24738befccff4a05c21dba749632cb8eb410233fa110e3f58a779b4325010ef45be50157453a57519929052d0818c269dee60be98958d5ab65bc7e0919810001b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f440420f0000000000a08601000000000002123400"}}' http://127.0.0.1:6812
+<< {"id":1,"jsonrpc":"2.0","result":{"txid":"b492ea1de2d540288f6e45fd21bc4ac2cd2fcfeb63ec43c50acdb69debfad10a","version":1,"type":"token","lockuntil":0,"anchor":"25439b778af5e310a13f2310b48ecb329674ba1dc2054affccef8b73247e742b","vin":[{"txid":"8119097ebc65abd55889e90be6de69c218082d05299951573a455701e55bf40e","vout":0}],"sendto":"1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q","amount":1.00000000,"txfee":0.10000000,"data":"1234","sig":"","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0"}}
+```
+**Errors:**
+```
+* {"code":-8,"message":"TX decode failed"}
+* {"code":-6,"message":"Unknown anchor block"}
+```
+[Back to top](#commands)
+---
+### makeorigin
+Return hex-encoded block.  
+**Usage:**
+```
+        makeorigin <"prev"> <"address"> <$amount$> <"ident">
+```
+**Arguments:**
+```
+ "prev"                         (string, required) prev block hash
+ "address"                      (string, required) address
+ $amount$                       (double, required) amount
+ "ident"                        (string, required) indent
+```
+**Request:**
+```
+ "param" :
+ {
+   "prev": "",                  (string, required) prev block hash
+   "address": "",               (string, required) address
+   "amount": 0.0,               (double, required) amount
+   "ident": ""                  (string, required) indent
+ }
+```
+**Response:**
+```
+ "result" :
+ {
+   "hash": "",                  (string, required) block hash
+   "hex": ""                    (string, required) block data hex
+ }
+```
+**Examples:**
+```
+>> multiverse-cli makeorigin a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0 1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq 1 POW
+<< {"hash":"c80cad6f2e8c0b0cee5182fcb70e0da40149b5740223ea17814d70bf8740fdab","hex":"010000ffc06f585ac0afdc176980a0a1ebe849d09b51e4b4c1dd46fb939579d71bdc55809d6f3da6000000000000000000000000000000000000000000000000000000000000000003504f5701000001000000000000000000000000000000000000000000000000000000000000000000000000000182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e40420f0000000000000000000000000000000000"}
+
+>> curl -d '{"id":7,"method":"makeorigin","jsonrpc":"2.0","params":{"prev":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","amount":1,"ident":"POW"}}' http://127.0.0.1:6812
+<< {"id":7,"jsonrpc":"2.0","result":{"hash":"c80cad6f2e8c0b0cee5182fcb70e0da40149b5740223ea17814d70bf8740fdab","hex":"010000ffc06f585ac0afdc176980a0a1ebe849d09b51e4b4c1dd46fb939579d71bdc55809d6f3da6000000000000000000000000000000000000000000000000000000000000000003504f5701000001000000000000000000000000000000000000000000000000000000000000000000000000000182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e40420f0000000000000000000000000000000000"}}
+```
+**Errors:**
+```
+* {"code":-8,"message":"TX decode failed"}
+* {"code":-6,"message":"Unknown anchor block"}
+```
+[Back to top](#commands)
+---
+### getwork
+Get mint work  
+**Usage:**
+```
+        getwork ("prev")
+```
+If (prev hash) is matched with the current primary chain,returns true
+If next block is not generated by proof-of-work,return false
+Otherwise, returns formatted proof-of-work parameters to work on:
+  "prevblockhash" : prevblock hash
+  "prevblocktime" : prevblock timestamp
+  "algo" : proof-of-work algorithm: blake2b=1,...
+  "bits" : proof-of-work difficulty nbits
+  "data" : work data
+**Arguments:**
+```
+ "prev"                         (string, optional) prev block hash
+```
+**Request:**
+```
+ "param" :
+ {
+   "prev": ""                   (string, optional) prev block hash
+ }
+```
+**Response:**
+```
+ "result" :
+ {
+   (if "prev" is matched or block is not generated by POW)
+   "result": true|false,        (bool, optional) result
+   (if "next block" is generated by POW)
+   "work":                      (object, optional) work data
+   {
+     "prevblockhash": "",       (string, required) prev block hash
+     "prevblocktime": 0,        (uint, required) prev block time
+     "algo": 0,                 (int, required) algo
+     "bits": 0,                 (int, required) bits
+     "data": ""                 (string, required) work data
+   }
+ }
+```
+**Examples:**
+```
+>> multiverse-cli getwork 7ee748e9a827d476d1b4ddb77dc8f9bad779f7b71593d5c5bf73b535e1cc2446
+<< {"work":{"prevblockhash":"f734bb6bc12ab4058532113cfe6a3412d1036eae25f60a97ee1b17effc6e74de","prevblocktime":1538142032,"algo":1,"bits":25,"data":"01000100822fae5bde746efcef171bee970af625ae6e03d112346afe3c11328505b42ac16bbb34f74300000000000000000000000000000000000000000000000000000000000000000001190000000000000000000000000000000000000000000000000000000000000000"}}
+
+>> curl -d '{"id":1,"method":"getwork","jsonrpc":"2.0","params":{"prev":"7ee748e9a827d476d1b4ddb77dc8f9bad779f7b71593d5c5bf73b535e1cc2446"}}' http://127.0.0.1:6812
+<< {"id":1,"jsonrpc":"2.0","result":{"work":{"prevblockhash":"f734bb6bc12ab4058532113cfe6a3412d1036eae25f60a97ee1b17effc6e74de","prevblocktime":1538142032,"algo":1,"bits":25,"data":"01000100822fae5bde746efcef171bee970af625ae6e03d112346afe3c11328505b42ac16bbb34f74300000000000000000000000000000000000000000000000000000000000000000001190000000000000000000000000000000000000000000000000000000000000000"}}}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
+---
+### submitwork
+Submit mint work  
+**Usage:**
+```
+        submitwork <"data"> <"spent"> <"privkey">
 ```
 Attempts to construct and submit new block to network
 Return hash of new block.
-
----
-
-```bash
-unlockkey <pubkey> <passphrase> [timeout=0]
+**Arguments:**
 ```
-If [timeout] > 0,stores the wallet decryption key in memory for [timeout] seconds.before being able to call any methods which require the key to be locked.
-
-```bash
-validateaddress <address>
+ "data"                         (string, required) work data
+ "spent"                        (string, required) spent address
+ "privkey"                      (string, required) private key
 ```
-Return information about \<address\>.
-
-```bash
-verifymessage <pubkey> <message> <signature>
+**Request:**
 ```
-Verify a signed message
+ "param" :
+ {
+   "data": "",                  (string, required) work data
+   "spent": "",                 (string, required) spent address
+   "privkey": ""                (string, required) private key
+ }
+```
+**Response:**
+```
+ "result": "hash"               (string, required) block hash
+```
+**Examples:**
+```
+>> multiverse-cli submitwork 01000100502fae5b4624cce135b573bfc5d59315b7f779d7baf9c87db7ddb4d176d427a8e948e77e43000000000000000000000000000000000000000000000000000000000000000000011acfff020000000000000000000000000000000000000000000000000000000000 1dj5qcjst7eh4tems36n1m500hhyba3vx436t4a8hgdm7r7jrdbf2yqp9 41a9f94395ced97d5066e2d099df4f1e2bd96057f9c38e8ea3f8a02eccd0a98e
+<< f734bb6bc12ab4058532113cfe6a3412d1036eae25f60a97ee1b17effc6e74de
+
+>> curl -d '{"id":2,"method":"submitwork","jsonrpc":"2.0","params":{"data":"01000100502fae5b4624cce135b573bfc5d59315b7f779d7baf9c87db7ddb4d176d427a8e948e77e43000000000000000000000000000000000000000000000000000000000000000000011acfff020000000000000000000000000000000000000000000000000000000000","spent":"1dj5qcjst7eh4tems36n1m500hhyba3vx436t4a8hgdm7r7jrdbf2yqp9","privkey":"41a9f94395ced97d5066e2d099df4f1e2bd96057f9c38e8ea3f8a02eccd0a98e"}}' http://127.0.0.1:6812
+<< {"id":2,"jsonrpc":"2.0","result":"f734bb6bc12ab4058532113cfe6a3412d1036eae25f60a97ee1b17effc6e74de"}
+```
+**Errors:**
+```
+	none
+```
+[Back to top](#commands)
