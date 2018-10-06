@@ -1,9 +1,9 @@
 # JSON-RPC Document
 ## Introduction
 This is the detailed FnFn JSON-RPC commands document, includes format, params, examples, errors and so on.
- - Command line explaination(#command-line)
- - Detail Commands(#commands)
- - Error code(#error-code)
+ - [Command line explanation](#command-line)
+ - [Detail Commands](#commands)
+ - [Error code](#error-code)
 
 ## commands
 ### System
