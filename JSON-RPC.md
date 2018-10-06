@@ -89,7 +89,7 @@ List commands, or get help for a command.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### stop
 Stop multiverse server.  
@@ -121,7 +121,7 @@ Stop multiverse server.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### getpeercount
 Returns the number of connections to other nodes.  
@@ -153,7 +153,7 @@ Returns the number of connections to other nodes.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### listpeer
 Returns data about each connected network node.  
@@ -200,7 +200,7 @@ Returns data about each connected network node.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### addnode
 Attempts add a node into the addnode list.  
@@ -235,7 +235,7 @@ Attempts add a node into the addnode list.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### removenode
 Attempts remove a node from the addnode list.  
@@ -270,7 +270,7 @@ Attempts remove a node from the addnode list.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### getforkcount
 Returns the number of forks.  
@@ -302,7 +302,7 @@ Returns the number of forks.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### getgenealogy
 Returns the list of ancestry and subline.  
@@ -359,7 +359,7 @@ Returns the list of ancestry and subline.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### getblocklocation
 Returns the location with given block.  
@@ -398,7 +398,7 @@ Returns the location with given block.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### getblockcount
 Returns the number of blocks in the given fork.  
@@ -439,7 +439,7 @@ Returns the number of blocks in the given fork.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### getblockhash
 Returns hash of block in fork at <index>.  
@@ -485,7 +485,7 @@ Returns hash of block in fork at <index>.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### getblock
 Returns details of a block with given block-hash.  
@@ -533,7 +533,7 @@ Returns details of a block with given block-hash.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### gettxpool
 Get transaction pool info  
@@ -586,7 +586,7 @@ Otherwise,returns all transaction ids and sizes in memory pool for given fork.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### removependingtx
 Removes tx whose id is <txid> from txpool.  
@@ -621,7 +621,7 @@ Removes tx whose id is <txid> from txpool.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### gettransaction
 Get transaction info  
@@ -701,7 +701,7 @@ serialized,
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### sendtransaction
 Submits raw transaction (serialized, hex-encoded) to local node and network.  
@@ -737,7 +737,7 @@ Submits raw transaction (serialized, hex-encoded) to local node and network.
 * {"code":-8,"message":"TX decode failed"}
 * {"code":-10,"message":"Tx rejected : xxx"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### listkey
 Returns Object that has pubkey as keys, associated status as values.  
@@ -776,7 +776,7 @@ Returns Object that has pubkey as keys, associated status as values.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### getnewkey
 Returns a new pubkey for receiving payments.  
@@ -813,7 +813,7 @@ If (passphrase) is specified, the key will be encrypted with (passphrase).
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### encryptkey
 Encrypts the key.  
@@ -855,7 +855,7 @@ For encrypted key, changes the passphrase for (oldpassphrase) to <passphrase>
 * {"code":-4,"message":"Unknown key"}
 * {"code":-406,"message":"The passphrase entered was incorrect."}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### lockkey
 Removes the encryption key from memory, locking the key.  
@@ -894,7 +894,7 @@ before being able to call any methods which require the key to be unlocked.
 * {"code":-4,"message":"Unknown key"}
 * {"code":-401,"message":"Failed to lock key"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### unlockkey
 Unlock the key.  
@@ -944,7 +944,7 @@ being able to call any methods which require the key to be locked.
 * {"code":-409,"message":"Key is already unlocked"}
 * {"code":-406,"message":"The passphrase entered was incorrect."}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### importprivkey
 Adds a private key (as returned by dumpprivkey) to your wallet.  
@@ -986,7 +986,7 @@ If (passphrase) is specified, the key will be encrypted with (passphrase).
 * {"code":-401,"message":"Failed to add key"}
 * {"code":-401,"message":"Failed to sync wallet tx"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### importkey
 Reveals the serialized key corresponding to <pubkey>.  
@@ -1024,7 +1024,7 @@ Reveals the serialized key corresponding to <pubkey>.
 * {"code":-401,"message":"Failed to add key"}
 * {"code":-401,"message":"Failed to sync wallet tx"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### exportkey
 Reveals the serialized key corresponding to <pubkey>.  
@@ -1060,7 +1060,7 @@ Reveals the serialized key corresponding to <pubkey>.
 * {"code":-4,"message":"Unknown key"}
 * {"code":-401,"message":"Failed to export key"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### addnewtemplate
 Returns encoded address for the given template id.  
@@ -1149,7 +1149,7 @@ Returns encoded address for the given template id.
 * {"code":-6,"message":"Invalid parameter, missing owner address"}
 * {"code":-6,"message":"template type error. type: xxx"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### importtemplate
 Returns encoded address for the given template.  
@@ -1186,7 +1186,7 @@ Returns encoded address for the given template.
 * {"code":-401,"message":"Failed to add template"}
 * {"code":-401,"message":"Failed to sync wallet tx"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### exporttemplate
 Returns encoded address for the given template.  
@@ -1222,7 +1222,7 @@ Returns encoded address for the given template.
 * {"code":-6,"message":"Invalid address, should be template address"}
 * {"code":-401,"message":"Unkown template"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### validateaddress
 Return information about address.  
@@ -1321,7 +1321,7 @@ Return information about address.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### resyncwallet
 Resync wallet's transactions.  
@@ -1361,7 +1361,7 @@ If (address) is specified, resync wallet's tx for the address.
 * {"code":-6,"message":"Invalid address"}
 * {"code":-401,"message":"Failed to resync wallet tx"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### getbalance
 Get balance of address.  
@@ -1416,7 +1416,7 @@ If (address) is specified, returns the balance in the address.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### listtransaction
 Returns transactions list.  
@@ -1482,7 +1482,7 @@ If (offset) >= 0,returns up to (count) most recent transactions skipping the fir
 * {"code":-6,"message":"Negative, zero or out of range count"}
 * {"code":-401,"message":"Failed to list transactions"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### sendfrom
 Send a transaction.  
@@ -1537,7 +1537,7 @@ Returns transaction id
 * {"code":-401,"message":"The signature is not completed"}
 * {"code":-10,"message":"Tx rejected : xxx"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### createtransaction
 Create a transaction.  
@@ -1585,7 +1585,7 @@ Returns serialized tx.
 * {"code":-6,"message":"Invalid address"}
 * {"code":-401,"message":"Failed to create transaction"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### signtransaction
 Sign a transaction.  
@@ -1628,7 +1628,7 @@ Returns json object with keys:
 * {"code":-8,"message":"TX decode failed"}
 * {"code":-401,"message":"Failed to sign transaction"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### signmessage
 Sign a message with the private key of an pubkey  
@@ -1667,7 +1667,7 @@ Sign a message with the private key of an pubkey
 * {"code":-405,"message":"Key is locked"}
 * {"code":-401,"message":"Failed to sign message"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### listaddress
 List all of addresses from pub keys and template ids  
@@ -1757,7 +1757,7 @@ List all of addresses from pub keys and template ids
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### exportwallet
 Export all of keys and templates from wallet to a specified file in json format.  
@@ -1796,7 +1796,7 @@ Export all of keys and templates from wallet to a specified file in json format.
 * {"code":-401,"message":"Failed to create directories."}
 * {"code":-401,"message":"filesystem_error"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### importwallet
 Import keys and templates from archived file in json format to wallet.  
@@ -1839,7 +1839,7 @@ Import keys and templates from archived file in json format to wallet.
 * {"code":-401,"message":"Invalid parameters,failed to make template"}
 * {"code":-401,"message":"Failed to add template"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### verifymessage
 Verify a signed message  
@@ -1884,7 +1884,7 @@ Verify a signed message
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### makekeypair
 Make a public/private key pair.  
@@ -1920,7 +1920,7 @@ Make a public/private key pair.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### getpubkeyaddress
 Returns encoded address for the given pubkey.  
@@ -1955,7 +1955,7 @@ Returns encoded address for the given pubkey.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### gettemplateaddress
 Returns encoded address for the given template id.  
@@ -1990,7 +1990,7 @@ Returns encoded address for the given template id.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### maketemplate
 Returns encoded address for the given template id.  
@@ -2082,7 +2082,7 @@ Returns encoded address for the given template id.
 * {"code":-6,"message":"Invalid parameter, missing owner address"}
 * {"code":-6,"message":"template type error. type: xxx"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### decodetransaction
 Return a JSON object representing the serialized, hex-encoded transaction.  
@@ -2139,7 +2139,7 @@ Return a JSON object representing the serialized, hex-encoded transaction.
 * {"code":-8,"message":"TX decode failed"}
 * {"code":-6,"message":"Unknown anchor block"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### makeorigin
 Return hex-encoded block.  
@@ -2185,7 +2185,7 @@ Return hex-encoded block.
 * {"code":-8,"message":"TX decode failed"}
 * {"code":-6,"message":"Unknown anchor block"}
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### getwork
 Get mint work  
@@ -2241,7 +2241,7 @@ Otherwise, returns formatted proof-of-work parameters to work on:
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ### submitwork
 Submit mint work  
@@ -2282,7 +2282,7 @@ Return hash of new block.
 ```
 	none
 ```
-[Back to top](#commands)
+##### [Back to top](#commands)
 ---
 ## Command Line
 ### command line format:
@@ -2331,7 +2331,7 @@ Options:
    + `(-s|-nos*p7*)` is `bool` optional param with option `-s|-nos`.
    + `(-t="p8")` is `string` optional param with option `-t`.
 
-[Back to top](#introduction)
+##### [Back to top](#introduction)
 ---
 ## Error Code
 **Standard JSON-RPC 2.0 errors**
@@ -2379,4 +2379,4 @@ Options:
  - `-410: Invalid label name
  - `-411   //!< Invalid passphrase
 
-[Back to top](#introduction)
+##### [Back to top](#introduction)
