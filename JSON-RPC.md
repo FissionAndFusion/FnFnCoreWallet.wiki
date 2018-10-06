@@ -32,19 +32,11 @@ Options:
 ```
 
 ### command param format rule
- - optional tag：
-   + \<required\>
-   + (optional)
- - data type tag：
-   + integer
-   + $double$
-   + \*bool\*
-   + "str"
-   + {object}
-   + [array]
+ - optional tag：`\<required\>`, `(optional)`
+ - data type tag：`integer`, `$double$`, `\*bool\*`, `"str"`, `{object}`, `[array]`
  - option（optional）：
-   + -opt|-noopt，bool option，*-no* means *false*，or means *true*
-   + -opt=xxx，other type option
+   + `-opt|-noopt`: bool option, `-no` means `false`, or means `true`
+   + `-opt=xxx`: other type option
  - every param is composed of `optional tag` + `option` + `data type tag` + `name`
  - example：`multiverse-cli cmd <p1> <$p2$> <*p3*> <{p4}> ("p5") ([p6]) (-s|-nos*p7*) (-t="p8")`
    + `multiverse-cli cmd` is command
