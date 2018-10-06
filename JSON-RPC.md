@@ -1,53 +1,9 @@
 # JSON-RPC Document
 ## Introduction
 This is the detailed FnFn JSON-RPC commands document, includes format, params, examples, errors and so on.
-
-## Command line
-### command line format:
-```
-Usage:
-        multiverse-cli (OPTIONS) COMMAND (param)
-
-Run multiverse RPC client
-
-Options:
-  -help                         Get more information
-  -daemon                       Run server in background
-  -debug                        Run in debug mode
-  -datadir                      Root directory of resources
-  -conf                         Configuration file name
-  -testnet                      Use the test network
-  -rpcport=port                 Listen for JSON-RPC connections on <port> (default:6802)
-  -rpcuser=<user>               <user> name for JSON-RPC connections
-  -rpcpassword=<password>       <password> for JSON-RPC connections
-  -rpcssl                       Use OpenSSL (https) for JSON-RPC connections or not (default false)
-  -norpcsslverify               Verify SSL or not (default yes)
-  -rpccafile=<file.cert>        SSL CA file name (default ca.crt)
-  -rpccertfile=<file.cert>      Server certificate file (default: server.cert)
-  -rpcpkfile=<file.pem>         Server private key (default: server.pem)
-  -rpcciphers=<ciphers>         Acceptable ciphers (default: TLSv1+HIGH:!SSLv2:!aNULL:!eNULL:!AH:!3DES:@STRENGTH)
-  -rpchost=<ip>                 Send commands to node running on <ip> (default: 127.0.0.1)
-  -rpctimeout=<time>            Connection timeout <time> seconds (default: 120)
-  -rpcwallet=<wallet>           Set <wallet> name for connect
-```
-
-### command param format rule
- - optional tag：`\<required\>`, `(optional)`
- - data type tag：`integer`, `$double$`, `\*bool\*`, `"str"`, `{object}`, `[array]`
- - option（optional）：
-   + `-opt|-noopt`: bool option, `-no` means `false`, or means `true`
-   + `-opt=xxx`: other type option
- - every param is composed of `optional tag` + `option` + `data type tag` + `name`
- - example：`multiverse-cli cmd <p1> <$p2$> <*p3*> <{p4}> ("p5") ([p6]) (-s|-nos*p7*) (-t="p8")`
-   + `multiverse-cli cmd` is command
-   + `<p1>` is `int64` required param.
-   + `<$p2$>` is `double` required param.
-   + `<*p3*>` is `bool` required param.
-   + `<{p4}>` is `object` required param.
-   + `("p5")` is `string` optional param.
-   + `([p6])` is `string array` optional param.
-   + `(-s|-nos*p7*)` is `bool` optional param with option `-s|-nos`.
-   + `(-t="p8")` is `string` optional param with option `-t`.
+ - Command line explaination(#command-line)
+ - Detail Commands(#commands)
+ - Error code(#error-code)
 
 ## commands
 ### System
@@ -2327,3 +2283,98 @@ Return hash of new block.
 	none
 ```
 [Back to top](#commands)
+---
+## Command Line
+### command line format:
+```
+Usage:
+        multiverse-cli (OPTIONS) COMMAND (param)
+
+Run multiverse RPC client
+
+Options:
+  -help                         Get more information
+  -daemon                       Run server in background
+  -debug                        Run in debug mode
+  -datadir                      Root directory of resources
+  -conf                         Configuration file name
+  -testnet                      Use the test network
+  -rpcport=port                 Listen for JSON-RPC connections on <port> (default:6802)
+  -rpcuser=<user>               <user> name for JSON-RPC connections
+  -rpcpassword=<password>       <password> for JSON-RPC connections
+  -rpcssl                       Use OpenSSL (https) for JSON-RPC connections or not (default false)
+  -norpcsslverify               Verify SSL or not (default yes)
+  -rpccafile=<file.cert>        SSL CA file name (default ca.crt)
+  -rpccertfile=<file.cert>      Server certificate file (default: server.cert)
+  -rpcpkfile=<file.pem>         Server private key (default: server.pem)
+  -rpcciphers=<ciphers>         Acceptable ciphers (default: TLSv1+HIGH:!SSLv2:!aNULL:!eNULL:!AH:!3DES:@STRENGTH)
+  -rpchost=<ip>                 Send commands to node running on <ip> (default: 127.0.0.1)
+  -rpctimeout=<time>            Connection timeout <time> seconds (default: 120)
+  -rpcwallet=<wallet>           Set <wallet> name for connect
+```
+
+### command param format rule
+ - optional tag：`\<required\>`, `(optional)`
+ - data type tag：`integer`, `$double$`, `\*bool\*`, `"str"`, `{object}`, `[array]`
+ - option（optional）：
+   + `-opt|-noopt`: bool option, `-no` means `false`, or means `true`
+   + `-opt=xxx`: other type option
+ - every param is composed of `optional tag` + `option` + `data type tag` + `name`
+ - example：`multiverse-cli cmd <p1> <$p2$> <*p3*> <{p4}> ("p5") ([p6]) (-s|-nos*p7*) (-t="p8")`
+   + `multiverse-cli cmd` is command
+   + `<p1>` is `int64` required param.
+   + `<$p2$>` is `double` required param.
+   + `<*p3*>` is `bool` required param.
+   + `<{p4}>` is `object` required param.
+   + `("p5")` is `string` optional param.
+   + `([p6])` is `string array` optional param.
+   + `(-s|-nos*p7*)` is `bool` optional param with option `-s|-nos`.
+   + `(-t="p8")` is `string` optional param with option `-t`.
+
+[Back to top](#introduction)
+---
+## Error Code
+**Standard JSON-RPC 2.0 errors**
+ - `-32600: Invalid request
+ - `-32601: Method not found
+ - `-32602: Invalid params
+ - `-32603: Internal error
+ - `-32700: Parse error
+
+**General application defined errors**
+ - `-1: std::exception thrown in command handling
+ - `-2: Server is in safe mode, and command
+                                        //!< is not allowed in safe mode
+ - `-3: Unexpected type was passed as parameter
+ - `-4: Invalid address or key
+ - `-5: Ran out of memory during operation
+ - `-6: Invalid, missing or duplicate parameter
+ - `-7: Database error
+ - `-8: Error parsing or validating structure in raw format
+ - `-9: General error during transaction or block submission
+ - `-10: Transaction or block was rejected by network rules
+ - `-11: Transaction already in chain
+ - `-12: Client still warming up
+ - `-13: Request id is missing when get response
+
+**P2P client errors**
+ - `-201: Bitcoin is not connected
+ - `-202: Still downloading initial blocks
+ - `-203: Node is already added
+ - `-204: Node has not been added before
+ - `-205: Node to disconnect not found in connected nodes
+ - `-206: Invalid IP/Subnet
+ - `-207: No valid connection manager instance found
+
+**Wallet errors**
+ - `-401: Unspecified problem with wallet (key not found etc.)
+ - `-402: Not enough funds in wallet or account
+ - `-403: Invalid account name
+ - `-404: Keypool ran out, call keypoolrefill first
+ - `-405: Enter the wallet passphrase with walletpassphrase first
+ - `-406: The wallet passphrase entered was incorrect
+ - `-407: Command given in wrong wallet encryption state (encrypting an //!< encrypted wallet etc.)
+ - `-408: Failed to encrypt the wallet
+ - `-409: Wallet is already unlocked
+ - `-410: Invalid label name
+ - `-411   //!< Invalid passphrase
