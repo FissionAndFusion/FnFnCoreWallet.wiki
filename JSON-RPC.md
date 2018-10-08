@@ -16,6 +16,7 @@ This is the detailed FnFn JSON-RPC commands document, includes format, params, e
  - [removenode](#removenode): Attempts remove a node from the addnode list.
 ### Worldline & TxPool
  - [getforkcount](#getforkcount): Returns the number of forks.
+ - [listfork](#listfork): Returns the list of forks.
  - [getgenealogy](#getgenealogy): Returns the list of ancestry and subline.
  - [getblocklocation](#getblocklocation): Returns the location with given block.
  - [getblockcount](#getblockcount): Returns the number of blocks in the given fork.
@@ -37,7 +38,7 @@ This is the detailed FnFn JSON-RPC commands document, includes format, params, e
  - [addnewtemplate](#addnewtemplate): Returns encoded address for the given template id.
  - [importtemplate](#importtemplate): Returns encoded address for the given template.
  - [exporttemplate](#exporttemplate): Returns encoded address for the given template.
- - [validateaddress](#validateaddress): Return information about address.
+ - [validateaddress](#validateaddress): Return information about <address>.
  - [resyncwallet](#resyncwallet): Resync wallet's transactions.
  - [getbalance](#getbalance): Get balance of address.
  - [listtransaction](#listtransaction): Returns transactions list.
@@ -48,6 +49,7 @@ This is the detailed FnFn JSON-RPC commands document, includes format, params, e
  - [listaddress](#listaddress): List all of addresses from pub keys and template ids
  - [exportwallet](#exportwallet): Export all of keys and templates from wallet to a specified file in json format.
  - [importwallet](#importwallet): Import keys and templates from archived file in json format to wallet.
+ - [makeorigin](#makeorigin): Return hex-encoded block.
 ### Util
  - [verifymessage](#verifymessage): Verify a signed message
  - [makekeypair](#makekeypair): Make a public/private key pair.
@@ -55,20 +57,23 @@ This is the detailed FnFn JSON-RPC commands document, includes format, params, e
  - [gettemplateaddress](#gettemplateaddress): Returns encoded address for the given template id.
  - [maketemplate](#maketemplate): Returns encoded address for the given template id.
  - [decodetransaction](#decodetransaction): Return a JSON object representing the serialized, hex-encoded transaction.
- - [makeorigin](#makeorigin): Return hex-encoded block.
 ### Mint
  - [getwork](#getwork): Get mint work
  - [submitwork](#submitwork): Submit mint work
 ---
+
 ### help
-List commands, or get help for a command.  
 **Usage:**
 ```
         help ("command")
+
+List commands, or get help for a command.
+
 ```
 **Arguments:**
 ```
  "command"                      (string, optional) command name
+
 ```
 **Request:**
 ```
@@ -76,38 +81,48 @@ List commands, or get help for a command.
  {
    "command": ""                (string, optional) command name
  }
+
 ```
 **Response:**
 ```
  "result": "help"               (string, required) help info
+
 ```
 **Examples:**
 ```
 	none
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### stop
-Stop multiverse server.  
 **Usage:**
 ```
         stop
+
+Stop multiverse server.
+
 ```
 **Arguments:**
 ```
 	none
+
 ```
 **Request:**
 ```
  "param" : {}
+
 ```
 **Response:**
 ```
  "result": "result"             (string, required) stop result
+
 ```
 **Examples:**
 ```
@@ -116,30 +131,38 @@ Stop multiverse server.
 
 >> curl -d '{"id":1,"method":"stop","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
 << {"id":1,"jsonrpc":"2.0","result":"multiverse server stopping"}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### getpeercount
-Returns the number of connections to other nodes.  
 **Usage:**
 ```
         getpeercount
+
+Returns the number of connections to other nodes.
+
 ```
 **Arguments:**
 ```
 	none
+
 ```
 **Request:**
 ```
  "param" : {}
+
 ```
 **Response:**
 ```
  "result": count                (int, required) peer count
+
 ```
 **Examples:**
 ```
@@ -148,26 +171,33 @@ Returns the number of connections to other nodes.
 
 >> curl -d '{"id":3,"method":"getpeercount","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
 << {"id":3,"jsonrpc":"2.0","result":0}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### listpeer
-Returns data about each connected network node.  
 **Usage:**
 ```
         listpeer
+
+Returns data about each connected network node.
+
 ```
 **Arguments:**
 ```
 	none
+
 ```
 **Request:**
 ```
  "param" : {}
+
 ```
 **Response:**
 ```
@@ -187,6 +217,7 @@ Returns data about each connected network node.
        "banscore": true|false   (bool, required) ban score
      }
    ]
+
 ```
 **Examples:**
 ```
@@ -195,22 +226,28 @@ Returns data about each connected network node.
 
 >> curl -d '{"id":40,"method":"listpeer","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
 << {"id":40,"jsonrpc":"2.0","result":[{"address":"113.105.146.22","services":"0000000000000001","lastsend":1538113861,"lastrecv":1538113861,"conntime":1538113661,"version":"0.1.0","subver":"/Multiverse:0.1.0/Protocol:0.1.0/","inbound":false,"height":31028,"banscore":true}]}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### addnode
-Attempts add a node into the addnode list.  
 **Usage:**
 ```
         addnode <"node">
+
+Attempts add a node into the addnode list.
+
 ```
 **Arguments:**
 ```
  "node"                         (string, required) node host:port
+
 ```
 **Request:**
 ```
@@ -218,10 +255,12 @@ Attempts add a node into the addnode list.
  {
    "node": ""                   (string, required) node host:port
  }
+
 ```
 **Response:**
 ```
  "result": "result"             (string, required) add node result
+
 ```
 **Examples:**
 ```
@@ -230,22 +269,28 @@ Attempts add a node into the addnode list.
 
 >> curl -d '{"id":3,"method":"addnode","jsonrpc":"2.0","params":{"node":"113.105.146.22:6811"}}' http://127.0.0.1:6812
 << {"id":3,"jsonrpc":"2.0","result":"Add node successfully: 113.105.146.22:6811"}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### removenode
-Attempts remove a node from the addnode list.  
 **Usage:**
 ```
         removenode <"node">
+
+Attempts remove a node from the addnode list.
+
 ```
 **Arguments:**
 ```
  "node"                         (string, required) node host:port
+
 ```
 **Request:**
 ```
@@ -253,10 +298,12 @@ Attempts remove a node from the addnode list.
  {
    "node": ""                   (string, required) node host:port
  }
+
 ```
 **Response:**
 ```
  "result": "result"             (string, required) remove node result
+
 ```
 **Examples:**
 ```
@@ -265,30 +312,38 @@ Attempts remove a node from the addnode list.
 
 >> curl -d '{"id":67,"method":"removenode","jsonrpc":"2.0","params":{"node":"113.105.146.22:6811"}}' http://127.0.0.1:6812
 << {"id":67,"jsonrpc":"2.0","result":"Remove node successfully: 113.105.146.22:6811"}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### getforkcount
-Returns the number of forks.  
 **Usage:**
 ```
         getforkcount
+
+Returns the number of forks.
+
 ```
 **Arguments:**
 ```
 	none
+
 ```
 **Request:**
 ```
  "param" : {}
+
 ```
 **Response:**
 ```
  "result": count                (int, required) fork count
+
 ```
 **Examples:**
 ```
@@ -297,22 +352,80 @@ Returns the number of forks.
 
 >> curl -d '{"id":69,"method":"getforkcount","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
 << {"id":69,"jsonrpc":"2.0","result":1}
+
 ```
 **Errors:**
 ```
 	none
+
+
+```
+##### [Back to top](#commands)
+---
+### listfork
+**Usage:**
+```
+        listfork
+
+Returns the list of forks.
+
+```
+**Arguments:**
+```
+	none
+
+```
+**Request:**
+```
+ "param" : {}
+
+```
+**Response:**
+```
+ "result" :
+   [
+     "profile":                 (object, required) fork profile info
+     {
+       "fork": "",              (string, required) fork id with hex system
+       "name": "",              (string, required) fork name
+       "symbol": "",            (string, required) fork symbol
+       "isolated": true|false,  (bool, required) is isolated
+       "private": true|false,   (bool, required) is private
+       "enclosed": true|false,  (bool, required) is enclosed
+       "owner": ""              (string, required) owner's address
+     }
+   ]
+
+```
+**Examples:**
+```
+>> multiverse-cli listfork
+<< 1
+
+>> {"id":69,"method":"listfork","jsonrpc":"2.0","params":{}}
+<< {"id":69,"jsonrpc":"2.0","result":[{"fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","name":"Fission And Fusion Network","symbol":"FnFn","isolated":true,"private":false,"enclosed":false,"owner":"1mjw7aa0s7v9sv7x3thvcexxzjz4tq82j5qc12dy29ktqy84haa0j7dwb"}]}
+
+```
+**Errors:**
+```
+	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### getgenealogy
-Returns the list of ancestry and subline.  
 **Usage:**
 ```
         getgenealogy (-f="fork")
+
+Returns the list of ancestry and subline.
+
 ```
 **Arguments:**
 ```
  -f="fork"                      (string, optional) fork hash
+
 ```
 **Request:**
 ```
@@ -320,6 +433,7 @@ Returns the list of ancestry and subline.
  {
    "fork": ""                   (string, optional) fork hash
  }
+
 ```
 **Response:**
 ```
@@ -340,6 +454,7 @@ Returns the list of ancestry and subline.
      }
    ]
  }
+
 ```
 **Examples:**
 ```
@@ -354,22 +469,28 @@ Returns the list of ancestry and subline.
 
 >> curl -d '{"id":1,"method":"getgenealogy","jsonrpc":"2.0","params":{"fork":"1"}}' http://127.0.0.1:6812
 << {"id":1,"jsonrpc":"2.0","error":{"code":-6,"message":"Unknown fork"}}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### getblocklocation
-Returns the location with given block.  
 **Usage:**
 ```
         getblocklocation <"block">
+
+Returns the location with given block.
+
 ```
 **Arguments:**
 ```
  "block"                        (string, required) block hash
+
 ```
 **Request:**
 ```
@@ -377,6 +498,7 @@ Returns the location with given block.
  {
    "block": ""                  (string, required) block hash
  }
+
 ```
 **Response:**
 ```
@@ -385,6 +507,7 @@ Returns the location with given block.
    "fork": "",                  (string, required) fork hash
    "height": 0                  (int, required) block height
  }
+
 ```
 **Examples:**
 ```
@@ -393,22 +516,28 @@ Returns the location with given block.
 
 >> curl -d '{"id":6,"method":"getblocklocation","jsonrpc":"2.0","params":{"block":"609a797ca28042d562b11355038c516d65ba30b91c7033d83c61b81aa8c538e3"}}' http://127.0.0.1:6812
 << {"id":6,"jsonrpc":"2.0","result":{"fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","height":1}}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### getblockcount
-Returns the number of blocks in the given fork.  
 **Usage:**
 ```
         getblockcount (-f="fork")
+
+Returns the number of blocks in the given fork.
+
 ```
 **Arguments:**
 ```
  -f="fork"                      (string, optional) fork hash
+
 ```
 **Request:**
 ```
@@ -416,10 +545,12 @@ Returns the number of blocks in the given fork.
  {
    "fork": ""                   (string, optional) fork hash
  }
+
 ```
 **Response:**
 ```
  "result": count                (int, required) block count
+
 ```
 **Examples:**
 ```
@@ -434,23 +565,29 @@ Returns the number of blocks in the given fork.
 
 >> curl -d '{"id":5,"method":"getblockcount","jsonrpc":"2.0","params":{"fork":"0"}}' http://127.0.0.1:6812
 << {"id":5,"jsonrpc":"2.0","result":32081}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### getblockhash
-Returns hash of block in fork at <index>.  
 **Usage:**
 ```
         getblockhash <height> (-f="fork")
+
+Returns hash of block in fork at <index>.
+
 ```
 **Arguments:**
 ```
  height                         (int, required) block height
  -f="fork"                      (string, optional) fork hash
+
 ```
 **Request:**
 ```
@@ -459,10 +596,12 @@ Returns hash of block in fork at <index>.
    "height": 0,                 (int, required) block height
    "fork": ""                   (string, optional) fork hash
  }
+
 ```
 **Response:**
 ```
  "result": "hash"               (string, required) block hash
+
 ```
 **Examples:**
 ```
@@ -480,22 +619,28 @@ Returns hash of block in fork at <index>.
 
 >> multiverse-cli getblockhash 1 -f=0
 << 609a797ca28042d562b11355038c516d65ba30b91c7033d83c61b81aa8c538e3
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### getblock
-Returns details of a block with given block-hash.  
 **Usage:**
 ```
         getblock <"block">
+
+Returns details of a block with given block-hash.
+
 ```
 **Arguments:**
 ```
  "block"                        (string, required) block hash
+
 ```
 **Request:**
 ```
@@ -503,6 +648,7 @@ Returns details of a block with given block-hash.
  {
    "block": ""                  (string, required) block hash
  }
+
 ```
 **Response:**
 ```
@@ -520,6 +666,7 @@ Returns details of a block with given block-hash.
    ]
    "prev": ""                   (string, optional) previous block hash
  }
+
 ```
 **Examples:**
 ```
@@ -528,25 +675,30 @@ Returns details of a block with given block-hash.
 
 >> curl -d '{"id":10,"method":"getblock","jsonrpc":"2.0","params":{"block":"ca49b8d07ac2849c455a813dd967bb0b306b48406d787259f4ddb8f6a0e0cf4c"}}' http://127.0.0.1:6812
 << {"id":10,"jsonrpc":"2.0","result":{"hash":"ca49b8d07ac2849c455a813dd967bb0b306b48406d787259f4ddb8f6a0e0cf4c","version":1,"type":"primary-pow","time":1538138566,"prev":"47b86e794e7ce0546def4fe3603d58d9cc9fc87eeee676bd15ae90e45ab51f8a","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","height":31296,"txmint":"3d4ed629c594b924d72480e29a332ca91915be685c85940a8c501f8248269e29","tx":[]}}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### gettxpool
-Get transaction pool info  
 **Usage:**
 ```
         gettxpool (-f="fork") (-d|-nod*detail*)
-```
+
 If detail==0, returns the count and total size of txs for given fork.
 Otherwise,returns all transaction ids and sizes in memory pool for given fork.
+
+```
 **Arguments:**
 ```
  -f="fork"                      (string, optional) fork hash
  -d|-nod*detail*                (bool, optional, default=false) get detail or not
+
 ```
 **Request:**
 ```
@@ -555,6 +707,7 @@ Otherwise,returns all transaction ids and sizes in memory pool for given fork.
    "fork": "",                  (string, optional) fork hash
    "detail": true|false         (bool, optional, default=false) get detail or not
  }
+
 ```
 **Response:**
 ```
@@ -573,6 +726,7 @@ Otherwise,returns all transaction ids and sizes in memory pool for given fork.
      }
    ]
  }
+
 ```
 **Examples:**
 ```
@@ -581,22 +735,28 @@ Otherwise,returns all transaction ids and sizes in memory pool for given fork.
 
 >> curl -d '{"id":11,"method":"gettxpool","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
 << {"id":11,"jsonrpc":"2.0","result":{"count":0,"size":0}}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### removependingtx
-Removes tx whose id is <txid> from txpool.  
 **Usage:**
 ```
         removependingtx <"txid">
+
+Removes tx whose id is <txid> from txpool.
+
 ```
 **Arguments:**
 ```
  "txid"                         (string, required) transaction hash
+
 ```
 **Request:**
 ```
@@ -604,10 +764,12 @@ Removes tx whose id is <txid> from txpool.
  {
    "txid": ""                   (string, required) transaction hash
  }
+
 ```
 **Response:**
 ```
  "result": "result"             (string, required) remove tx result
+
 ```
 **Examples:**
 ```
@@ -616,28 +778,34 @@ Removes tx whose id is <txid> from txpool.
 
 >> curl -d '{"id":21,"method":"removependingtx","jsonrpc":"2.0","params":{"txid":"01a9f3bb967f24396293903c856e99896a514756a220266afa347a8b8c7f0038"}}' http://127.0.0.1:6812
 << {"id":21,"jsonrpc":"2.0","result":"Remove tx successfully: 01a9f3bb967f24396293903c856e99896a514756a220266afa347a8b8c7f0038"}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### gettransaction
-Get transaction info  
 **Usage:**
 ```
         gettransaction <"txid"> (-s|-nos*serialized*)
+
+Get transaction info
+
 ```
 **Arguments:**
 ```
  "txid"                         (string, required) transaction hash
  -s|-nos*serialized*            (bool, optional, default=false) If serialized=0,
-                                 returns an Object with information about <txid>.
+                                returns an Object with information about <txid>.
 If 
                                 serialized is non-zero, returns a string that is
 serialized,
-                                 hex-encoded data for <txid>.
+                                hex-encoded data for <txid>.
+
 ```
 **Request:**
 ```
@@ -645,12 +813,13 @@ serialized,
  {
    "txid": "",                  (string, required) transaction hash
    "serialized": true|false     (bool, optional, default=false) If serialized=0,
-                                 returns an Object with information about <txid>.
+                                returns an Object with information about <txid>.
 If 
                                 serialized is non-zero, returns a string that is
 serialized,
-                                 hex-encoded data for <txid>.
+                                hex-encoded data for <txid>.
  }
+
 ```
 **Response:**
 ```
@@ -682,6 +851,7 @@ serialized,
      "confirmations": 0         (int, optional) confirmations
    }
  }
+
 ```
 **Examples:**
 ```
@@ -696,22 +866,28 @@ serialized,
 
 >> curl -d '{"id":13,"method":"gettransaction","jsonrpc":"2.0","params":{"txid":"3d4ed629c594b924d72480e29a332ca91915be685c85940a8c501f8248269e29","serialized":false}}' http://127.0.0.1:6812
 << {"id":14,"method":"gettransaction","jsonrpc":"2.0","params":{"txid":"3d4ed629c594b924d72480e29a332ca91915be685c85940a8c501f8248269e29","serialized":true}}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### sendtransaction
-Submits raw transaction (serialized, hex-encoded) to local node and network.  
 **Usage:**
 ```
         sendtransaction <"txdata">
+
+Submits raw transaction (serialized, hex-encoded) to local node and network.
+
 ```
 **Arguments:**
 ```
  "txdata"                       (string, required) transaction binary data
+
 ```
 **Request:**
 ```
@@ -719,10 +895,12 @@ Submits raw transaction (serialized, hex-encoded) to local node and network.
  {
    "txdata": ""                 (string, required) transaction binary data
  }
+
 ```
 **Response:**
 ```
  "result": "data"               (string, required) transaction raw data
+
 ```
 **Examples:**
 ```
@@ -731,27 +909,34 @@ Submits raw transaction (serialized, hex-encoded) to local node and network.
 
 >> curl -d '{"id":9,"method":"sendtransaction","jsonrpc":"2.0","params":{"txdata":"01000000000000002b747e24738befccff4a05c21dba749632cb8eb410233fa110e3f58a779b4325010ef45be50157453a57519929052d0818c269dee60be98958d5ab65bc7e0919810001b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f440420f0000000000a0860100000000000212348182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e0182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052ed494d90cd96c252446b4a10459fea8c06186154b2bee2ce2182556e9ba40e7e69ddae2501862e4251bba2abf11c90d6f1fd0dec48a1419e81bb8c7d922cf3e03"}}' http://127.0.0.1:6812
 << {"id":9,"jsonrpc":"2.0","result":"0a1b944071970589aa524a6f4e40e0b50bab9a64feefc292867692bbf35442a6"}
+
 ```
 **Errors:**
 ```
 * {"code":-8,"message":"TX decode failed"}
 * {"code":-10,"message":"Tx rejected : xxx"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### listkey
-Returns Object that has pubkey as keys, associated status as values.  
 **Usage:**
 ```
         listkey
+
+Returns Object that has pubkey as keys, associated status as values.
+
 ```
 **Arguments:**
 ```
 	none
+
 ```
 **Request:**
 ```
  "param" : {}
+
 ```
 **Response:**
 ```
@@ -763,6 +948,7 @@ Returns Object that has pubkey as keys, associated status as values.
        "info": ""               (string, required) key other info
      }
    ]
+
 ```
 **Examples:**
 ```
@@ -771,24 +957,29 @@ Returns Object that has pubkey as keys, associated status as values.
 
 >> curl -d '{"id":43,"method":"listkey","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
 << {"id":43,"jsonrpc":"2.0","result":[{"key":"3d266a564ec85f3385babf615b1d7eeb01b3e4456d35174732bb9ec0fa8c8f4f","info":"ver=0;locked"},{"key":"58e148d9e8610a6504c26ed346d15920c4d832cf0f03ecb8a016e0d0ec838b1b","info":"ver=1;unlocked;timeout=5"}]}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### getnewkey
-Returns a new pubkey for receiving payments.  
 **Usage:**
 ```
         getnewkey ("passphrase")
-```
+
 Returns a new pubkey for receiving payments.  
 If (passphrase) is specified, the key will be encrypted with (passphrase).
+
+```
 **Arguments:**
 ```
  "passphrase"                   (string, optional) passphrase
+
 ```
 **Request:**
 ```
@@ -796,10 +987,12 @@ If (passphrase) is specified, the key will be encrypted with (passphrase).
  {
    "passphrase": ""             (string, optional) passphrase
  }
+
 ```
 **Response:**
 ```
  "result": "pubkey"             (string, required) public key
+
 ```
 **Examples:**
 ```
@@ -808,26 +1001,31 @@ If (passphrase) is specified, the key will be encrypted with (passphrase).
 
 >> curl -d '{"id":7,"method":"getnewkey","jsonrpc":"2.0","params":{"passphrase":"123"}}' http://127.0.0.1:6812
 << {"id":7,"jsonrpc":"2.0","result":"f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9"}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### encryptkey
-Encrypts the key.  
 **Usage:**
 ```
         encryptkey <"pubkey"> <"passphrase"> ("oldpassphrase")
-```
+
 Encrypts the key assoiciated with <passphrase>.  
 For encrypted key, changes the passphrase for (oldpassphrase) to <passphrase>
+
+```
 **Arguments:**
 ```
  "pubkey"                       (string, required) public key
  "passphrase"                   (string, required) passphrase of key
  "oldpassphrase"                (string, optional) old passphrase of key
+
 ```
 **Request:**
 ```
@@ -837,10 +1035,12 @@ For encrypted key, changes the passphrase for (oldpassphrase) to <passphrase>
    "passphrase": "",            (string, required) passphrase of key
    "oldpassphrase": ""          (string, optional) old passphrase of key
  }
+
 ```
 **Response:**
 ```
  "result": "result"             (string, required) encrypt key result
+
 ```
 **Examples:**
 ```
@@ -849,26 +1049,31 @@ For encrypted key, changes the passphrase for (oldpassphrase) to <passphrase>
 
 >> curl -d '{"id":64,"method":"encryptkey","jsonrpc":"2.0","params":{"pubkey":"2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882","passphrase":"123"}}' http://127.0.0.1:6812
 << {"id":64,"jsonrpc":"2.0","result":"Encrypt key successfully: 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882"}
+
 ```
 **Errors:**
 ```
 * {"code":-4,"message":"Unknown key"}
 * {"code":-406,"message":"The passphrase entered was incorrect."}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### lockkey
-Removes the encryption key from memory, locking the key.  
 **Usage:**
 ```
         lockkey <"pubkey">
-```
+
 Removes the encryption key from memory, locking the key.
 After calling this method, you will need to call unlockkey again.
 before being able to call any methods which require the key to be unlocked.
+
+```
 **Arguments:**
 ```
  "pubkey"                       (string, required) pubkey or pubkey address
+
 ```
 **Request:**
 ```
@@ -876,10 +1081,12 @@ before being able to call any methods which require the key to be unlocked.
  {
    "pubkey": ""                 (string, required) pubkey or pubkey address
  }
+
 ```
 **Response:**
 ```
  "result": "result"             (string, required) lock key result
+
 ```
 **Examples:**
 ```
@@ -888,28 +1095,33 @@ before being able to call any methods which require the key to be unlocked.
 
 >> curl -d '{"id":1,"method":"lockkey","jsonrpc":"2.0","params":{"pubkey":"2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882"}}' http://127.0.0.1:6812
 << {"id":1,"jsonrpc":"2.0","result":"Lock key successfully: 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882"}
+
 ```
 **Errors:**
 ```
 * {"code":-4,"message":"Unknown key"}
 * {"code":-401,"message":"Failed to lock key"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### unlockkey
-Unlock the key.  
 **Usage:**
 ```
         unlockkey <"pubkey"> <"passphrase"> (-t=timeout)
-```
+
 If (timeout) > 0,stores the wallet decryption key in memory for (timeout) seconds.
 before 
 being able to call any methods which require the key to be locked.
+
+```
 **Arguments:**
 ```
  "pubkey"                       (string, required) pubkey or pubkey address
  "passphrase"                   (string, required) passphrase
  -t=timeout                     (int, optional) auto unlock timeout
+
 ```
 **Request:**
 ```
@@ -919,10 +1131,12 @@ being able to call any methods which require the key to be locked.
    "passphrase": "",            (string, required) passphrase
    "timeout": 0                 (int, optional) auto unlock timeout
  }
+
 ```
 **Response:**
 ```
  "result": "result"             (string, required) unlock key result
+
 ```
 **Examples:**
 ```
@@ -937,27 +1151,32 @@ being able to call any methods which require the key to be locked.
 
 >> curl -d '{"id":15,"method":"unlockkey","jsonrpc":"2.0","params":{"pubkey":"f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9","passphrase":"123","timeout":10}}' http://127.0.0.1:6812
 << {"id":15,"jsonrpc":"2.0","result":"Unlock key successfully: f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9"}
+
 ```
 **Errors:**
 ```
 * {"code":-4,"message":"Unknown key"}
 * {"code":-409,"message":"Key is already unlocked"}
 * {"code":-406,"message":"The passphrase entered was incorrect."}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### importprivkey
-Adds a private key (as returned by dumpprivkey) to your wallet.  
 **Usage:**
 ```
         importprivkey <"privkey"> (-p="passphrase")
-```
+
 Adds a private key (as returned by dumpprivkey) to your wallet.
 If (passphrase) is specified, the key will be encrypted with (passphrase).
+
+```
 **Arguments:**
 ```
  "privkey"                      (string, required) private key
  -p="passphrase"                (string, optional) passphrase
+
 ```
 **Request:**
 ```
@@ -966,10 +1185,12 @@ If (passphrase) is specified, the key will be encrypted with (passphrase).
    "privkey": "",               (string, required) private key
    "passphrase": ""             (string, optional) passphrase
  }
+
 ```
 **Response:**
 ```
  "result": "pubkey"             (string, required) public key with hex number system
+
 ```
 **Examples:**
 ```
@@ -978,6 +1199,7 @@ If (passphrase) is specified, the key will be encrypted with (passphrase).
 
 >> curl -d '{"id":9,"method":"importprivkey","jsonrpc":"2.0","params":{"privkey":"feb51e048380c0ade1cdb60b25e9f3e05cd4507553a97faadc8a94771fcb1a5b"}}' http://127.0.0.1:6812
 << {"id":9,"jsonrpc":"2.0","result":"d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07"}
+
 ```
 **Errors:**
 ```
@@ -985,18 +1207,23 @@ If (passphrase) is specified, the key will be encrypted with (passphrase).
 * {"code":-401,"message":"Already have key"}
 * {"code":-401,"message":"Failed to add key"}
 * {"code":-401,"message":"Failed to sync wallet tx"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### importkey
-Reveals the serialized key corresponding to <pubkey>.  
 **Usage:**
 ```
         importkey <"pubkey">
+
+Reveals the serialized key corresponding to <pubkey>.
+
 ```
 **Arguments:**
 ```
  "pubkey"                       (string, required) public key data
+
 ```
 **Request:**
 ```
@@ -1004,10 +1231,12 @@ Reveals the serialized key corresponding to <pubkey>.
  {
    "pubkey": ""                 (string, required) public key data
  }
+
 ```
 **Response:**
 ```
  "result": "pubkey"             (string, required) public key with hex number system
+
 ```
 **Examples:**
 ```
@@ -1016,6 +1245,7 @@ Reveals the serialized key corresponding to <pubkey>.
 
 >> curl -d '{"id":14,"method":"importkey","jsonrpc":"2.0","params":{"pubkey":"071c39eccba20183ae693ada9724525b327e70a75147d5579a648ee52ce716d700000000346783653e9035de91d5ac79545e17911e5825b50d60a2e04ac8451aa83c4ae4f0ea063a5917b68256a3bd391966b30f5660e7d5d1777ae996a49f4f"}}' http://127.0.0.1:6812
 << {"id":14,"jsonrpc":"2.0","result":"d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07"}
+
 ```
 **Errors:**
 ```
@@ -1023,18 +1253,23 @@ Reveals the serialized key corresponding to <pubkey>.
 * {"code":-401,"message":"Already have key"}
 * {"code":-401,"message":"Failed to add key"}
 * {"code":-401,"message":"Failed to sync wallet tx"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### exportkey
-Reveals the serialized key corresponding to <pubkey>.  
 **Usage:**
 ```
         exportkey <"pubkey">
+
+Reveals the serialized key corresponding to <pubkey>.
+
 ```
 **Arguments:**
 ```
  "pubkey"                       (string, required) public key
+
 ```
 **Request:**
 ```
@@ -1042,10 +1277,12 @@ Reveals the serialized key corresponding to <pubkey>.
  {
    "pubkey": ""                 (string, required) public key
  }
+
 ```
 **Response:**
 ```
  "result": "pubkey"             (string, required) public key with binary system
+
 ```
 **Examples:**
 ```
@@ -1054,19 +1291,24 @@ Reveals the serialized key corresponding to <pubkey>.
 
 >> curl -d '{"id":10,"method":"exportkey","jsonrpc":"2.0","params":{"pubkey":"d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07"}}' http://127.0.0.1:6812
 << {"id":10,"jsonrpc":"2.0","result":"071c39eccba20183ae693ada9724525b327e70a75147d5579a648ee52ce716d700000000346783653e9035de91d5ac79545e17911e5825b50d60a2e04ac8451aa83c4ae4f0ea063a5917b68256a3bd391966b30f5660e7d5d1777ae996a49f4f"}
+
 ```
 **Errors:**
 ```
 * {"code":-4,"message":"Unknown key"}
 * {"code":-401,"message":"Failed to export key"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### addnewtemplate
-Returns encoded address for the given template id.  
 **Usage:**
 ```
         addnewtemplate <"type"> <{delegate}>|<{fork}>|<{mint}>|<{multisig}>|<{weighted}>
+
+Returns encoded address for the given template id.
+
 ```
 **Arguments:**
 ```
@@ -1081,6 +1323,7 @@ Returns encoded address for the given template id.
  {multisig}                     (object, required) a multiple sign template
   (if type is "weighted")
  {weighted}                     (object, required) a weighted multiple sign template
+
 ```
 **Request:**
 ```
@@ -1126,10 +1369,12 @@ Returns encoded address for the given template id.
      ]
    }
  }
+
 ```
 **Response:**
 ```
  "result": "address"            (string, required) address of template
+
 ```
 **Examples:**
 ```
@@ -1138,6 +1383,7 @@ Returns encoded address for the given template id.
 
 >> curl -d '{"id":1,"method":"addnewtemplate","jsonrpc":"2.0","params":{"type":"mint","mint":{"mint":"e8e3770e774d5ad84a8ea65ed08cc7c5c30b42e045623604d5c5c6be95afb4f9","spent":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1"}}}' http://127.0.0.1:6812
 << {"id":1,"jsonrpc":"2.0","result":"20g0b87qxcd52ceh9zmpzx0hy46pjfzdnqbkh8f4tqs4y0r6sxyzyny25"}
+
 ```
 **Errors:**
 ```
@@ -1148,18 +1394,23 @@ Returns encoded address for the given template id.
 * {"code":-6,"message":"Invalid parameter, missing spent address"}
 * {"code":-6,"message":"Invalid parameter, missing owner address"}
 * {"code":-6,"message":"template type error. type: xxx"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### importtemplate
-Returns encoded address for the given template.  
 **Usage:**
 ```
         importtemplate <"data">
+
+Returns encoded address for the given template.
+
 ```
 **Arguments:**
 ```
  "data"                         (string, required) template data
+
 ```
 **Request:**
 ```
@@ -1167,10 +1418,12 @@ Returns encoded address for the given template.
  {
    "data": ""                   (string, required) template data
  }
+
 ```
 **Response:**
 ```
  "result": "address"            (string, required) address of template
+
 ```
 **Examples:**
 ```
@@ -1179,24 +1432,31 @@ Returns encoded address for the given template.
 
 >> curl -d '{"id":52,"method":"importtemplate","jsonrpc":"2.0","params":{"data":"0100010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e01b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f402"}}' http://127.0.0.1:6812
 << {"id":52,"jsonrpc":"2.0","result":"21w2040000000000000000000000000000000000000000000000epcek"}
+
 ```
 **Errors:**
 ```
 * {"code":-6,"message":"Invalid parameters,failed to make template"}
+* {"code":-401,"message":"Already have this template"}
 * {"code":-401,"message":"Failed to add template"}
 * {"code":-401,"message":"Failed to sync wallet tx"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### exporttemplate
-Returns encoded address for the given template.  
 **Usage:**
 ```
         exporttemplate <"address">
+
+Returns encoded address for the given template.
+
 ```
 **Arguments:**
 ```
  "address"                      (string, required) template address
+
 ```
 **Request:**
 ```
@@ -1204,10 +1464,12 @@ Returns encoded address for the given template.
  {
    "address": ""                (string, required) template address
  }
+
 ```
 **Response:**
 ```
  "result": "data"               (string, required) data of template
+
 ```
 **Examples:**
 ```
@@ -1216,23 +1478,29 @@ Returns encoded address for the given template.
 
 >> curl -d '{"id":25,"method":"exporttemplate","jsonrpc":"2.0","params":{"address":"2040fpytdr4k5h8tk0nferr7zb51tkccrkgqf341s6tg05q9xe6hth1m4"}}' http://127.0.0.1:6812
 << {"id":25,"jsonrpc":"2.0","result":"0100010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e01b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f402"}
+
 ```
 **Errors:**
 ```
 * {"code":-6,"message":"Invalid address, should be template address"}
 * {"code":-401,"message":"Unkown template"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### validateaddress
-Return information about address.  
 **Usage:**
 ```
         validateaddress <"address">
+
+Return information about <address>.
+
 ```
 **Arguments:**
 ```
  "address"                      (string, required) wallet address
+
 ```
 **Request:**
 ```
@@ -1240,6 +1508,7 @@ Return information about address.
  {
    "address": ""                (string, required) wallet address
  }
+
 ```
 **Response:**
 ```
@@ -1257,30 +1526,30 @@ Return information about address.
      (if "type" is "template")
      "template": "",            (string, required) template type name
      (if "ismine" is true)
-     "templatedata":            (object, optional) template data
+     "templatedata":            (object, required) template data
      {
        "type": "",              (string, required) template type
        "hex": "",               (string, required) temtplate data
        (if "type" is "delegate")
-       "delegate":              (object, required) a delegate template
+       "delegate":              (object, required) delegate template struct
        {
          "delegate": "",        (string, required) delegate public key
          "owner": ""            (string, required) owner address
        }
        (if "type" is "fork")
-       "fork":                  (object, required) a new fork template
+       "fork":                  (object, required) fork template struct
        {
          "redeem": "",          (string, required) redeem address
          "fork": ""             (string, required) fork hash
        }
        (if "type" is "mint")
-       "mint":                  (object, required) a mint template
+       "mint":                  (object, required) mint template struct
        {
          "mint": "",            (string, required) mint public key
          "spent": ""            (string, required) spent address
        }
        (if "type" is "multisig")
-       "multisig":              (object, required) a multiple sign template
+       "multisig":              (object, required) multisig template struct
        {
          "sigsrequired": 0,     (int, required) required weight
          [
@@ -1288,7 +1557,7 @@ Return information about address.
          ]
        }
        (if "type" is "weighted")
-       "weighted":              (object, required) a weighted multiple sign template
+       "weighted":              (object, required) weighted template struct
        {
          "sigsrequired": 0,     (int, required) required weight
          [
@@ -1302,6 +1571,7 @@ Return information about address.
      }
    }
  }
+
 ```
 **Examples:**
 ```
@@ -1316,24 +1586,29 @@ Return information about address.
 
 >> curl -d '{"id":3,"method":"validateaddress","jsonrpc":"2.0","params":{"address":"123"}}' http://127.0.0.1:6812
 << {"id":3,"jsonrpc":"2.0","result":{"isvalid":false}}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### resyncwallet
-Resync wallet's transactions.  
 **Usage:**
 ```
         resyncwallet ("address")
-```
+
 If (address) is not specified, resync wallet's tx for each address.
 If (address) is specified, resync wallet's tx for the address.
+
+```
 **Arguments:**
 ```
  "address"                      (string, optional) tx address
+
 ```
 **Request:**
 ```
@@ -1341,10 +1616,12 @@ If (address) is specified, resync wallet's tx for the address.
  {
    "address": ""                (string, optional) tx address
  }
+
 ```
 **Response:**
 ```
  "result": "result"             (string, required) resync wallet result
+
 ```
 **Examples:**
 ```
@@ -1355,27 +1632,32 @@ If (address) is specified, resync wallet's tx for the address.
 << {"id":38,"jsonrpc":"2.0","result":"Resync wallet successfully."}
 
 >> multiverse-cli resyncwallet 1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq
+
 ```
 **Errors:**
 ```
 * {"code":-6,"message":"Invalid address"}
 * {"code":-401,"message":"Failed to resync wallet tx"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### getbalance
-Get balance of address.  
 **Usage:**
 ```
         getbalance (-f="fork") (-a="address")
-```
+
 Get balance of address.
 If (address) is not specified, returns the balance for wallet's each address.
 If (address) is specified, returns the balance in the address.
+
+```
 **Arguments:**
 ```
  -f="fork"                      (string, optional) fork hash
  -a="address"                   (string, optional) wallet address
+
 ```
 **Request:**
 ```
@@ -1384,6 +1666,7 @@ If (address) is specified, returns the balance in the address.
    "fork": "",                  (string, optional) fork hash
    "address": ""                (string, optional) wallet address
  }
+
 ```
 **Response:**
 ```
@@ -1397,6 +1680,7 @@ If (address) is specified, returns the balance in the address.
        "unconfirmed": 0.0       (double, required) unconfirmed amount
      }
    ]
+
 ```
 **Examples:**
 ```
@@ -1411,27 +1695,32 @@ If (address) is specified, returns the balance in the address.
 
 >> curl -d '{"id":20,"method":"getbalance","jsonrpc":"2.0","params":{"address":"20g0944xkyk8ybcmzhpv86vb5777jn1sfrdf3svzqn9phxftqth8116bm"}}' http://127.0.0.1:6812
 << {"id":20,"jsonrpc":"2.0","result":[{"address":"20g0944xkyk8ybcmzhpv86vb5777jn1sfrdf3svzqn9phxftqth8116bm","avail":58.99990000,"locked":0.00000000,"unconfirmed":13.99990000}]}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### listtransaction
-Returns transactions list.  
 **Usage:**
 ```
         listtransaction (-n=count) (-o=offset)
-```
+
 If (offset) < 0,returns last (count) transactions,
 If (offset) >= 0,returns up to (count) most recent transactions skipping the first 
 (offset) transactions.
+
+```
 **Arguments:**
 ```
  -n=count                       (uint, optional) transaction count. If not set, 
                                 return 10 tx
  -o=offset                      (int, optional) query offset. If not set, from 0
+
 ```
 **Request:**
 ```
@@ -1441,6 +1730,7 @@ If (offset) >= 0,returns up to (count) most recent transactions skipping the fir
                                 return 10 tx
    "offset": 0                  (int, optional) query offset. If not set, from 0
  }
+
 ```
 **Response:**
 ```
@@ -1460,6 +1750,7 @@ If (offset) >= 0,returns up to (count) most recent transactions skipping the fir
        "from": ""               (string, optional) from address
      }
    ]
+
 ```
 **Examples:**
 ```
@@ -1476,22 +1767,26 @@ If (offset) >= 0,returns up to (count) most recent transactions skipping the fir
 << {"id":0,"jsonrpc":"2.0","result":[{"txid":"5a1b7bf5e32a77ecb3c53782a8e06f2b12bdcb73b677d6f89b6f82f85f14373a","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","blockheight":32086,"type":"work","send":false,"to":"20g098nza351f53wppg0kfnsbxqf80h3x8fwp9vdmc98fbrgbv6mtjagy","amount":15.00000000,"fee":0.00000000,"lockuntil":0}]}
 
 >> listtransaction -n=1 -o=-1
+
 ```
 **Errors:**
 ```
 * {"code":-6,"message":"Negative, zero or out of range count"}
 * {"code":-401,"message":"Failed to list transactions"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### sendfrom
-Send a transaction.  
 **Usage:**
 ```
         sendfrom <"from"> <"to"> <$amount$> ($txfee$) (-f="fork")
-```
+
 <amount> and <txfee> are real and rounded to the nearest 0.000001
 Returns transaction id
+
+```
 **Arguments:**
 ```
  "from"                         (string, required) from address
@@ -1499,6 +1794,7 @@ Returns transaction id
  $amount$                       (double, required) amount
  $txfee$                        (double, optional) transaction fee
  -f="fork"                      (string, optional) fork hash
+
 ```
 **Request:**
 ```
@@ -1510,10 +1806,12 @@ Returns transaction id
    "txfee": 0.0,                (double, optional) transaction fee
    "fork": ""                   (string, optional) fork hash
  }
+
 ```
 **Response:**
 ```
  "result": "transaction"        (string, required) transaction hash
+
 ```
 **Examples:**
 ```
@@ -1528,6 +1826,7 @@ Returns transaction id
 
 >> curl -d '{"id":53,"method":"sendfrom","jsonrpc":"2.0","params":{"from":"20g0753dp5b817d7v0hbag6a4neetzfdgbcyt2pkx93hrzn97epzbyn26","to":"1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q","amount":1.00000000,"txfee":0.10000000,"fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0"}}' http://127.0.0.1:6812
 << {"id":53,"jsonrpc":"2.0","result":"8f92969642024234481e104481f36145736b465ead2d52a6657cf38bd52bdf59"}
+
 ```
 **Errors:**
 ```
@@ -1536,17 +1835,20 @@ Returns transaction id
 * {"code":-401,"message":"Failed to sign transaction"}
 * {"code":-401,"message":"The signature is not completed"}
 * {"code":-10,"message":"Tx rejected : xxx"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### createtransaction
-Create a transaction.  
 **Usage:**
 ```
         createtransaction <"from"> <"to"> <$amount$> ($txfee$) (-f="fork") (-d="data")
-```
+
 <amount> and <txfee> are real and rounded to the nearest 0.000001.
 Returns serialized tx.
+
+```
 **Arguments:**
 ```
  "from"                         (string, required) from address
@@ -1555,6 +1857,7 @@ Returns serialized tx.
  $txfee$                        (double, optional) transaction fee
  -f="fork"                      (string, optional) fork hash
  -d="data"                      (string, optional) output data
+
 ```
 **Request:**
 ```
@@ -1567,10 +1870,12 @@ Returns serialized tx.
    "fork": "",                  (string, optional) fork hash
    "data": ""                   (string, optional) output data
  }
+
 ```
 **Response:**
 ```
  "result": "transaction"        (string, required) transaction data
+
 ```
 **Examples:**
 ```
@@ -1579,26 +1884,31 @@ Returns serialized tx.
 
 >> curl -d '{"id":59,"method":"createtransaction","jsonrpc":"2.0","params":{"from":"20g0753dp5b817d7v0hbag6a4neetzfdgbcyt2pkx93hrzn97epzbyn26","to":"1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q","amount":1.00000000,"txfee":0.10000000,"fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","data":"12345"}}' http://127.0.0.1:6812
 << {"id":59,"jsonrpc":"2.0","result":"01000000000000002b747e24738befccff4a05c21dba749632cb8eb410233fa110e3f58a779b4325010ef45be50157453a57519929052d0818c269dee60be98958d5ab65bc7e0919810001b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f440420f0000000000a08601000000000002123400"}
+
 ```
 **Errors:**
 ```
 * {"code":-6,"message":"Invalid address"}
 * {"code":-401,"message":"Failed to create transaction"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### signtransaction
-Sign a transaction.  
 **Usage:**
 ```
         signtransaction <"txdata">
-```
+
 Returns json object with keys:
-  hex : raw transaction with signature(s) (hex-encoded string)
-  complete : true if transaction has a complete set of signature (false if not)
+hex : raw transaction with signature(s) (hex-encoded string)
+complete : true if transaction has a complete set of signature (false if not)
+
+```
 **Arguments:**
 ```
  "txdata"                       (string, required) transaction data(hex string)
+
 ```
 **Request:**
 ```
@@ -1606,6 +1916,7 @@ Returns json object with keys:
  {
    "txdata": ""                 (string, required) transaction data(hex string)
  }
+
 ```
 **Response:**
 ```
@@ -1614,6 +1925,7 @@ Returns json object with keys:
    "hex": "",                   (string, required) hex of transaction data
    "complete": true|false       (bool, required) transaction completed or not
  }
+
 ```
 **Examples:**
 ```
@@ -1622,24 +1934,30 @@ Returns json object with keys:
 
 >> curl -d '{"id":62,"method":"signtransaction","jsonrpc":"2.0","params":{"txdata":"01000000000000002b747e24738befccff4a05c21dba749632cb8eb410233fa110e3f58a779b4325010ef45be50157453a57519929052d0818c269dee60be98958d5ab65bc7e0919810001b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f440420f0000000000a08601000000000002123400"}}' http://127.0.0.1:6812
 << {"id":62,"jsonrpc":"2.0","result":{"hex":"01000000000000002b747e24738befccff4a05c21dba749632cb8eb410233fa110e3f58a779b4325010ef45be50157453a57519929052d0818c269dee60be98958d5ab65bc7e0919810001b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f440420f0000000000a0860100000000000212348182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e0182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052ed494d90cd96c252446b4a10459fea8c06186154b2bee2ce2182556e9ba40e7e69ddae2501862e4251bba2abf11c90d6f1fd0dec48a1419e81bb8c7d922cf3e03","complete":true}}
+
 ```
 **Errors:**
 ```
 * {"code":-8,"message":"TX decode failed"}
 * {"code":-401,"message":"Failed to sign transaction"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### signmessage
-Sign a message with the private key of an pubkey  
 **Usage:**
 ```
         signmessage <"pubkey"> <"message">
+
+Sign a message with the private key of an pubkey
+
 ```
 **Arguments:**
 ```
  "pubkey"                       (string, required) public key
  "message"                      (string, required) message to be signed
+
 ```
 **Request:**
 ```
@@ -1648,10 +1966,12 @@ Sign a message with the private key of an pubkey
    "pubkey": "",                (string, required) public key
    "message": ""                (string, required) message to be signed
  }
+
 ```
 **Response:**
 ```
  "result": "signature"          (string, required) signature of message
+
 ```
 **Examples:**
 ```
@@ -1660,28 +1980,35 @@ Sign a message with the private key of an pubkey
 
 >> curl -d '{"id":4,"method":"signmessage","jsonrpc":"2.0","params":{"pubkey":"2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882","message":"123456"}}' http://127.0.0.1:6812
 << {"id":4,"jsonrpc":"2.0","result":"045977f8c07e6d846d6055357f36a70c16c071cb85115e3ffb498e171a9ac3f4aed1292203a0c8e42c4becafad3ced0d9874abd2a8b788fda9f07099a1e71707"}
+
 ```
 **Errors:**
 ```
 * {"code":-4,"message":"Unknown key"}
 * {"code":-405,"message":"Key is locked"}
 * {"code":-401,"message":"Failed to sign message"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### listaddress
-List all of addresses from pub keys and template ids  
 **Usage:**
 ```
         listaddress
+
+List all of addresses from pub keys and template ids
+
 ```
 **Arguments:**
 ```
 	none
+
 ```
 **Request:**
 ```
  "param" : {}
+
 ```
 **Response:**
 ```
@@ -1690,9 +2017,12 @@ List all of addresses from pub keys and template ids
      "addressdata":             (object, required) address data
      {
        "type": "",              (string, required) type, pubkey or template
-       "address": "",           (string, required) public key or template address
        (if "type" is "pubkey")
-       "pubkey": "",            (string, required) public key
+       "pubkey":                (object, required) public key
+       {
+         "key": "",             (string, required) public key
+         "address": ""          (string, required) public key address
+       }
        (if "type" is "template")
        "template": "",          (string, required) template type name
        (if "type" is "template")
@@ -1741,30 +2071,37 @@ List all of addresses from pub keys and template ids
        }
      }
    ]
+
 ```
 **Examples:**
 ```
 >> multiverse-cli listaddress
-<< [{"type":"pubkey","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","pubkey":"182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e"},{"type":"template","address":"208043ht3c51qztrdfa0f3349pe2m8ajjw1mdb2py68fbckaa2s24tq55","template":"multisig","templatedata":{"type":"multisig","hex":"0200010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052eb9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f4","multisig":{"sigsrequired":1,"addresses":["1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q"]}}},{"type":"template","address":"20g0b87qxcd52ceh9zmpzx0hy46pjfzdnqbkh8f4tqs4y0r6sxyzyny25","template":"mint","templatedata":{"type":"mint","hex":"0400f9b4af95bec6c5d504366245e0420bc3c5c78cd05ea68e4ad85a4d770e77e3e801f9b4af95bec6c5d504366245e0420bc3c5c78cd05ea68e4ad85a4d770e77e3e8","mint":{"mint":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1","spent":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1"}}}]
+<< [{"type":"pubkey","pubkey":{"key":"182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq"}},{"type":"pubkey","pubkey":{"key":"1051ac9b153196c736adf61ad71b51fe9659f8770df643af4d27616ca85c0b365","address":"10mdckcak35p76tpzc6pq3d8zx5jsz1vgvxj3nx6jerbcn1e0pdjjfcr6"}}]
 
 >> curl -d '{"id":1,"method":"listaddress","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
-<< {"id":0,"jsonrpc":"2.0","result":[{"type":"pubkey","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","pubkey":"182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e"},{"type":"template","address":"208043ht3c51qztrdfa0f3349pe2m8ajjw1mdb2py68fbckaa2s24tq55","template":"multisig","templatedata":{"type":"multisig","hex":"0200010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052eb9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f4","multisig":{"sigsrequired":1,"addresses":["1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q"]}}},{"type":"template","address":"20g0b87qxcd52ceh9zmpzx0hy46pjfzdnqbkh8f4tqs4y0r6sxyzyny25","template":"mint","templatedata":{"type":"mint","hex":"0400f9b4af95bec6c5d504366245e0420bc3c5c78cd05ea68e4ad85a4d770e77e3e801f9b4af95bec6c5d504366245e0420bc3c5c78cd05ea68e4ad85a4d770e77e3e8","mint":{"mint":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1","spent":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1"}}}]}
+<< {"id":1,"jsonrpc":"2.0","result":[{"type":"pubkey","pubkey":{"key":"182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq"}},{"type":"pubkey","pubkey":{"key":"1051ac9b153196c736adf61ad71b51fe9659f8770df643af4d27616ca85c0b365","address":"10mdckcak35p76tpzc6pq3d8zx5jsz1vgvxj3nx6jerbcn1e0pdjjfcr6"}}]}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### exportwallet
-Export all of keys and templates from wallet to a specified file in json format.  
 **Usage:**
 ```
         exportwallet <"path">
+
+Export all of keys and templates from wallet to a specified file in json format.
+
 ```
 **Arguments:**
 ```
  "path"                         (string, required) save file path
+
 ```
 **Request:**
 ```
@@ -1772,10 +2109,12 @@ Export all of keys and templates from wallet to a specified file in json format.
  {
    "path": ""                   (string, required) save file path
  }
+
 ```
 **Response:**
 ```
  "result": "result"             (string, required) export result
+
 ```
 **Examples:**
 ```
@@ -1784,6 +2123,7 @@ Export all of keys and templates from wallet to a specified file in json format.
 
 >> {"id":4,"method":"exportwallet","jsonrpc":"2.0","params":{"path":"/Users/Loading/a.txt"}}
 << {"id":4,"jsonrpc":"2.0","result":"Wallet file has been saved at: /Users/Loading/a.txt"}
+
 ```
 **Errors:**
 ```
@@ -1792,18 +2132,23 @@ Export all of keys and templates from wallet to a specified file in json format.
 * {"code":-401,"message":"File has been existed."}
 * {"code":-401,"message":"Failed to create directories."}
 * {"code":-401,"message":"filesystem_error"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### importwallet
-Import keys and templates from archived file in json format to wallet.  
 **Usage:**
 ```
         importwallet <"path">
+
+Import keys and templates from archived file in json format to wallet.
+
 ```
 **Arguments:**
 ```
  "path"                         (string, required) save file path
+
 ```
 **Request:**
 ```
@@ -1811,10 +2156,12 @@ Import keys and templates from archived file in json format to wallet.
  {
    "path": ""                   (string, required) save file path
  }
+
 ```
 **Response:**
 ```
  "result": "result"             (string, required) export result
+
 ```
 **Examples:**
 ```
@@ -1823,6 +2170,7 @@ Import keys and templates from archived file in json format to wallet.
 
 >> {"id":5,"method":"importwallet","jsonrpc":"2.0","params":{"path":"/Users/Loading/a.txt"}}
 << {"id":5,"jsonrpc":"2.0","result":"Imported 0 keys and 0 templates."}
+
 ```
 **Errors:**
 ```
@@ -1835,20 +2183,90 @@ Import keys and templates from archived file in json format to wallet.
 * {"code":-401,"message":"Failed to sync wallet tx"}
 * {"code":-401,"message":"Invalid parameters,failed to make template"}
 * {"code":-401,"message":"Failed to add template"}
+
+
+```
+##### [Back to top](#commands)
+---
+### makeorigin
+**Usage:**
+```
+        makeorigin <"prev"> <"owner"> <$amount$> <"name"> <"symbol"> <$reward$> 
+        (-i|-noi*isolated*) (-p|-nop*private*) (-e|-noe*enclosed*)
+
+Return hex-encoded block.
+
+```
+**Arguments:**
+```
+ "prev"                         (string, required) prev block hash
+ "owner"                        (string, required) owner address
+ $amount$                       (double, required) amount
+ "name"                         (string, required) unique fork name
+ "symbol"                       (string, required) fork symbol
+ $reward$                       (double, required) mint reward
+ -i|-noi*isolated*              (bool, optional, default=true) is isolated
+ -p|-nop*private*               (bool, optional, default=false) is private
+ -e|-noe*enclosed*              (bool, optional, default=false) is enclosed
+
+```
+**Request:**
+```
+ "param" :
+ {
+   "prev": "",                  (string, required) prev block hash
+   "owner": "",                 (string, required) owner address
+   "amount": 0.0,               (double, required) amount
+   "name": "",                  (string, required) unique fork name
+   "symbol": "",                (string, required) fork symbol
+   "reward": 0.0,               (double, required) mint reward
+   "isolated": true|false,      (bool, optional, default=true) is isolated
+   "private": true|false,       (bool, optional, default=false) is private
+   "enclosed": true|false       (bool, optional, default=false) is enclosed
+ }
+
+```
+**Response:**
+```
+ "result" :
+ {
+   "hash": "",                  (string, required) block hash
+   "hex": ""                    (string, required) block data hex
+ }
+
+```
+**Examples:**
+```
+>> multiverse-cli makeorigin a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0 1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq 1 POW
+<< {"hash":"c80cad6f2e8c0b0cee5182fcb70e0da40149b5740223ea17814d70bf8740fdab","hex":"010000ffc06f585ac0afdc176980a0a1ebe849d09b51e4b4c1dd46fb939579d71bdc55809d6f3da6000000000000000000000000000000000000000000000000000000000000000003504f5701000001000000000000000000000000000000000000000000000000000000000000000000000000000182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e40420f0000000000000000000000000000000000"}
+
+>> curl -d '{"id":7,"method":"makeorigin","jsonrpc":"2.0","params":{"prev":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","amount":1,"ident":"POW"}}' http://127.0.0.1:6812
+<< {"id":7,"jsonrpc":"2.0","result":{"hash":"c80cad6f2e8c0b0cee5182fcb70e0da40149b5740223ea17814d70bf8740fdab","hex":"010000ffc06f585ac0afdc176980a0a1ebe849d09b51e4b4c1dd46fb939579d71bdc55809d6f3da6000000000000000000000000000000000000000000000000000000000000000003504f5701000001000000000000000000000000000000000000000000000000000000000000000000000000000182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e40420f0000000000000000000000000000000000"}}
+
+```
+**Errors:**
+```
+* {"code":-8,"message":"TX decode failed"}
+* {"code":-6,"message":"Unknown anchor block"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### verifymessage
-Verify a signed message  
 **Usage:**
 ```
         verifymessage <"pubkey"> <"message"> <"sig">
+
+Verify a signed message
+
 ```
 **Arguments:**
 ```
  "pubkey"                       (string, required) public key
  "message"                      (string, required) message to be verified
  "sig"                          (string, required) sign
+
 ```
 **Request:**
 ```
@@ -1858,10 +2276,12 @@ Verify a signed message
    "message": "",               (string, required) message to be verified
    "sig": ""                    (string, required) sign
  }
+
 ```
 **Response:**
 ```
  "result": result               (bool, required) message verified result.
+
 ```
 **Examples:**
 ```
@@ -1876,26 +2296,33 @@ Verify a signed message
 
 >> curl -d '{"id":6,"method":"verifymessage","jsonrpc":"2.0","params":{"pubkey":"2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882","message":"12345","sig":"045977f8c07e6d846d6055357f36a70c16c071cb85115e3ffb498e171a9ac3f4aed1292203a0c8e42c4becafad3ced0d9874abd2a8b788fda9f07099a1e71707"}}' http://127.0.0.1:6812
 << {"id":6,"jsonrpc":"2.0","result":false}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### makekeypair
-Make a public/private key pair.  
 **Usage:**
 ```
         makekeypair
+
+Make a public/private key pair.
+
 ```
 **Arguments:**
 ```
 	none
+
 ```
 **Request:**
 ```
  "param" : {}
+
 ```
 **Response:**
 ```
@@ -1904,6 +2331,7 @@ Make a public/private key pair.
    "privkey": "",               (string, required) private key
    "pubkey": ""                 (string, required) public key
  }
+
 ```
 **Examples:**
 ```
@@ -1912,22 +2340,28 @@ Make a public/private key pair.
 
 >> curl -d '{"id":42,"method":"makekeypair","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
 << {"id":42,"jsonrpc":"2.0","result":{"privkey":"833a5d51d2db84debc0eb3a40d7d41b2723452d211d7e81ce489a95ef48b2324","pubkey":"e8e3770e774d5ad84a8ea65ed08cc7c5c30b42e045623604d5c5c6be95afb4f9"}}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### getpubkeyaddress
-Returns encoded address for the given pubkey.  
 **Usage:**
 ```
         getpubkeyaddress <"pubkey">
+
+Returns encoded address for the given pubkey.
+
 ```
 **Arguments:**
 ```
  "pubkey"                       (string, required) public key
+
 ```
 **Request:**
 ```
@@ -1935,10 +2369,12 @@ Returns encoded address for the given pubkey.
  {
    "pubkey": ""                 (string, required) public key
  }
+
 ```
 **Response:**
 ```
  "result": "address"            (string, required) address of public key
+
 ```
 **Examples:**
 ```
@@ -1947,22 +2383,28 @@ Returns encoded address for the given pubkey.
 
 >> curl -d '{"id":44,"method":"getpubkeyaddress","jsonrpc":"2.0","params":{"pubkey":"e8e3770e774d5ad84a8ea65ed08cc7c5c30b42e045623604d5c5c6be95afb4f9"}}' http://127.0.0.1:6812
 << {"id":44,"jsonrpc":"2.0","result":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1"}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### gettemplateaddress
-Returns encoded address for the given template id.  
 **Usage:**
 ```
         gettemplateaddress <"tid">
+
+Returns encoded address for the given template id.
+
 ```
 **Arguments:**
 ```
  "tid"                          (string, required) template id
+
 ```
 **Request:**
 ```
@@ -1970,10 +2412,12 @@ Returns encoded address for the given template id.
  {
    "tid": ""                    (string, required) template id
  }
+
 ```
 **Response:**
 ```
  "result": "address"            (string, required) address of template
+
 ```
 **Examples:**
 ```
@@ -1982,18 +2426,23 @@ Returns encoded address for the given template id.
 
 >> curl -d '{"id":53,"method":"gettemplateaddress","jsonrpc":"2.0","params":{"tid":"2040fpytdr4k5h8tk0nferr7zb51tkccrkgqf341s6tg05q9xe6hth1m4"}}' http://127.0.0.1:6812
 << {"id":53,"jsonrpc":"2.0","result":"21w2040000000000000000000000000000000000000000000000epcek"}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### maketemplate
-Returns encoded address for the given template id.  
 **Usage:**
 ```
         maketemplate <"type"> <{delegate}>|<{fork}>|<{mint}>|<{multisig}>|<{weighted}>
+
+Returns encoded address for the given template id.
+
 ```
 **Arguments:**
 ```
@@ -2008,6 +2457,7 @@ Returns encoded address for the given template id.
  {multisig}                     (object, required) a multiple sign template
   (if type is "weighted")
  {weighted}                     (object, required) a weighted multiple sign template
+
 ```
 **Request:**
 ```
@@ -2053,6 +2503,7 @@ Returns encoded address for the given template id.
      ]
    }
  }
+
 ```
 **Response:**
 ```
@@ -2061,6 +2512,7 @@ Returns encoded address for the given template id.
    "address": "",               (string, required) address of template
    "hex": ""                    (string, required) template data hex string
  }
+
 ```
 **Examples:**
 ```
@@ -2069,6 +2521,7 @@ Returns encoded address for the given template id.
 
 >> curl -d '{"id":54,"method":"maketemplate","jsonrpc":"2.0","params":{"type":"multisig","multisig":{"required":1,"pubkeys":["2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882","f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9"]}}}' http://127.0.0.1:6812
 << {"id":54,"jsonrpc":"2.0","result":{"address":"208043ht3c51qztrdfa0f3349pe2m8ajjw1mdb2py68fbckaa2s24tq55","hex":"0200010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052eb9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f4"}}
+
 ```
 **Errors:**
 ```
@@ -2078,18 +2531,23 @@ Returns encoded address for the given template id.
 * {"code":-6,"message":"Invalid parameter, missing spent address"}
 * {"code":-6,"message":"Invalid parameter, missing owner address"}
 * {"code":-6,"message":"template type error. type: xxx"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### decodetransaction
-Return a JSON object representing the serialized, hex-encoded transaction.  
 **Usage:**
 ```
         decodetransaction <"txdata">
+
+Return a JSON object representing the serialized, hex-encoded transaction.
+
 ```
 **Arguments:**
 ```
  "txdata"                       (string, required) transaction raw data
+
 ```
 **Request:**
 ```
@@ -2097,6 +2555,7 @@ Return a JSON object representing the serialized, hex-encoded transaction.
  {
    "txdata": ""                 (string, required) transaction raw data
  }
+
 ```
 **Response:**
 ```
@@ -2122,6 +2581,7 @@ Return a JSON object representing the serialized, hex-encoded transaction.
    "fork": "",                  (string, required) fork hash
    "confirmations": 0           (int, optional) confirmations
  }
+
 ```
 **Examples:**
 ```
@@ -2130,77 +2590,36 @@ Return a JSON object representing the serialized, hex-encoded transaction.
 
 >> curl -d '{"id":1,"method":"decodetransaction","jsonrpc":"2.0","params":{"txdata":"01000000000000002b747e24738befccff4a05c21dba749632cb8eb410233fa110e3f58a779b4325010ef45be50157453a57519929052d0818c269dee60be98958d5ab65bc7e0919810001b9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f440420f0000000000a08601000000000002123400"}}' http://127.0.0.1:6812
 << {"id":1,"jsonrpc":"2.0","result":{"txid":"b492ea1de2d540288f6e45fd21bc4ac2cd2fcfeb63ec43c50acdb69debfad10a","version":1,"type":"token","lockuntil":0,"anchor":"25439b778af5e310a13f2310b48ecb329674ba1dc2054affccef8b73247e742b","vin":[{"txid":"8119097ebc65abd55889e90be6de69c218082d05299951573a455701e55bf40e","vout":0}],"sendto":"1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q","amount":1.00000000,"txfee":0.10000000,"data":"1234","sig":"","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0"}}
-```
-**Errors:**
-```
-* {"code":-8,"message":"TX decode failed"}
-* {"code":-6,"message":"Unknown anchor block"}
-```
-##### [Back to top](#commands)
----
-### makeorigin
-Return hex-encoded block.  
-**Usage:**
-```
-        makeorigin <"prev"> <"address"> <$amount$> <"ident">
-```
-**Arguments:**
-```
- "prev"                         (string, required) prev block hash
- "address"                      (string, required) address
- $amount$                       (double, required) amount
- "ident"                        (string, required) indent
-```
-**Request:**
-```
- "param" :
- {
-   "prev": "",                  (string, required) prev block hash
-   "address": "",               (string, required) address
-   "amount": 0.0,               (double, required) amount
-   "ident": ""                  (string, required) indent
- }
-```
-**Response:**
-```
- "result" :
- {
-   "hash": "",                  (string, required) block hash
-   "hex": ""                    (string, required) block data hex
- }
-```
-**Examples:**
-```
->> multiverse-cli makeorigin a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0 1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq 1 POW
-<< {"hash":"c80cad6f2e8c0b0cee5182fcb70e0da40149b5740223ea17814d70bf8740fdab","hex":"010000ffc06f585ac0afdc176980a0a1ebe849d09b51e4b4c1dd46fb939579d71bdc55809d6f3da6000000000000000000000000000000000000000000000000000000000000000003504f5701000001000000000000000000000000000000000000000000000000000000000000000000000000000182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e40420f0000000000000000000000000000000000"}
 
->> curl -d '{"id":7,"method":"makeorigin","jsonrpc":"2.0","params":{"prev":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","amount":1,"ident":"POW"}}' http://127.0.0.1:6812
-<< {"id":7,"jsonrpc":"2.0","result":{"hash":"c80cad6f2e8c0b0cee5182fcb70e0da40149b5740223ea17814d70bf8740fdab","hex":"010000ffc06f585ac0afdc176980a0a1ebe849d09b51e4b4c1dd46fb939579d71bdc55809d6f3da6000000000000000000000000000000000000000000000000000000000000000003504f5701000001000000000000000000000000000000000000000000000000000000000000000000000000000182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e40420f0000000000000000000000000000000000"}}
 ```
 **Errors:**
 ```
 * {"code":-8,"message":"TX decode failed"}
 * {"code":-6,"message":"Unknown anchor block"}
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### getwork
-Get mint work  
 **Usage:**
 ```
         getwork ("prev")
-```
+
 If (prev hash) is matched with the current primary chain,returns true
 If next block is not generated by proof-of-work,return false
 Otherwise, returns formatted proof-of-work parameters to work on:
-  "prevblockhash" : prevblock hash
-  "prevblocktime" : prevblock timestamp
-  "algo" : proof-of-work algorithm: blake2b=1,...
-  "bits" : proof-of-work difficulty nbits
-  "data" : work data
+"prevblockhash" : prevblock hash
+"prevblocktime" : prevblock timestamp
+"algo" : proof-of-work algorithm: blake2b=1,...
+"bits" : proof-of-work difficulty nbits
+"data" : work data
+
+```
 **Arguments:**
 ```
  "prev"                         (string, optional) prev block hash
+
 ```
 **Request:**
 ```
@@ -2208,6 +2627,7 @@ Otherwise, returns formatted proof-of-work parameters to work on:
  {
    "prev": ""                   (string, optional) prev block hash
  }
+
 ```
 **Response:**
 ```
@@ -2225,6 +2645,7 @@ Otherwise, returns formatted proof-of-work parameters to work on:
      "data": ""                 (string, required) work data
    }
  }
+
 ```
 **Examples:**
 ```
@@ -2233,26 +2654,31 @@ Otherwise, returns formatted proof-of-work parameters to work on:
 
 >> curl -d '{"id":1,"method":"getwork","jsonrpc":"2.0","params":{"prev":"7ee748e9a827d476d1b4ddb77dc8f9bad779f7b71593d5c5bf73b535e1cc2446"}}' http://127.0.0.1:6812
 << {"id":1,"jsonrpc":"2.0","result":{"work":{"prevblockhash":"f734bb6bc12ab4058532113cfe6a3412d1036eae25f60a97ee1b17effc6e74de","prevblocktime":1538142032,"algo":1,"bits":25,"data":"01000100822fae5bde746efcef171bee970af625ae6e03d112346afe3c11328505b42ac16bbb34f74300000000000000000000000000000000000000000000000000000000000000000001190000000000000000000000000000000000000000000000000000000000000000"}}}
+
 ```
 **Errors:**
 ```
 	none
+
+
 ```
 ##### [Back to top](#commands)
 ---
 ### submitwork
-Submit mint work  
 **Usage:**
 ```
         submitwork <"data"> <"spent"> <"privkey">
-```
+
 Attempts to construct and submit new block to network
 Return hash of new block.
+
+```
 **Arguments:**
 ```
  "data"                         (string, required) work data
  "spent"                        (string, required) spent address
  "privkey"                      (string, required) private key
+
 ```
 **Request:**
 ```
@@ -2262,10 +2688,12 @@ Return hash of new block.
    "spent": "",                 (string, required) spent address
    "privkey": ""                (string, required) private key
  }
+
 ```
 **Response:**
 ```
  "result": "hash"               (string, required) block hash
+
 ```
 **Examples:**
 ```
@@ -2274,18 +2702,22 @@ Return hash of new block.
 
 >> curl -d '{"id":2,"method":"submitwork","jsonrpc":"2.0","params":{"data":"01000100502fae5b4624cce135b573bfc5d59315b7f779d7baf9c87db7ddb4d176d427a8e948e77e43000000000000000000000000000000000000000000000000000000000000000000011acfff020000000000000000000000000000000000000000000000000000000000","spent":"1dj5qcjst7eh4tems36n1m500hhyba3vx436t4a8hgdm7r7jrdbf2yqp9","privkey":"41a9f94395ced97d5066e2d099df4f1e2bd96057f9c38e8ea3f8a02eccd0a98e"}}' http://127.0.0.1:6812
 << {"id":2,"jsonrpc":"2.0","result":"f734bb6bc12ab4058532113cfe6a3412d1036eae25f60a97ee1b17effc6e74de"}
+
 ```
 **Errors:**
 ```
 	none
+
 ```
 ##### [Back to top](#commands)
 ---
+
+
 ## Command Line
 ### command line format:
 ```
 Usage:
-        multiverse-cli (OPTIONS) COMMAND (param)
+        multiverse-cli (OPTIONS) COMMAND
 
 Run multiverse RPC client
 
@@ -2296,18 +2728,23 @@ Options:
   -datadir                      Root directory of resources
   -conf                         Configuration file name
   -testnet                      Use the test network
-  -rpcport=port                 Listen for JSON-RPC connections on <port> (default:6802)
+  -rpcport=port                 Listen for JSON-RPC connections on <port> (default:
+                                6802)
   -rpcuser=<user>               <user> name for JSON-RPC connections
   -rpcpassword=<password>       <password> for JSON-RPC connections
-  -rpcssl                       Use OpenSSL (https) for JSON-RPC connections or not (default false)
+  -rpcssl                       Use OpenSSL (https) for JSON-RPC connections or 
+                                not (default false)
   -norpcsslverify               Verify SSL or not (default yes)
   -rpccafile=<file.cert>        SSL CA file name (default ca.crt)
   -rpccertfile=<file.cert>      Server certificate file (default: server.cert)
   -rpcpkfile=<file.pem>         Server private key (default: server.pem)
-  -rpcciphers=<ciphers>         Acceptable ciphers (default: TLSv1+HIGH:!SSLv2:!aNULL:!eNULL:!AH:!3DES:@STRENGTH)
-  -rpchost=<ip>                 Send commands to node running on <ip> (default: 127.0.0.1)
+  -rpcciphers=<ciphers>         Acceptable ciphers (default: TLSv1+HIGH:!SSLv2:!aNULL:
+                                !eNULL:!AH:!3DES:@STRENGTH)
+  -rpchost=<ip>                 Send commands to node running on <ip> (default: 
+                                127.0.0.1)
   -rpctimeout=<time>            Connection timeout <time> seconds (default: 120)
-  -rpcwallet=<wallet>           Set <wallet> name for connect
+
+
 ```
 
 ### command param format rule
