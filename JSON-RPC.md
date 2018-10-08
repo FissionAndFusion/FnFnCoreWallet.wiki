@@ -37,7 +37,7 @@ This is the detailed FnFn JSON-RPC commands document, includes format, params, e
  - [addnewtemplate](#addnewtemplate): Returns encoded address for the given template id.
  - [importtemplate](#importtemplate): Returns encoded address for the given template.
  - [exporttemplate](#exporttemplate): Returns encoded address for the given template.
- - [validateaddress](#validateaddress): Return information about <address>.
+ - [validateaddress](#validateaddress): Return information about address.
  - [resyncwallet](#resyncwallet): Resync wallet's transactions.
  - [getbalance](#getbalance): Get balance of address.
  - [listtransaction](#listtransaction): Returns transactions list.
