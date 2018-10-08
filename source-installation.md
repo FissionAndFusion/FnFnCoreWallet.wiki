@@ -20,6 +20,14 @@ sudo apt install -y g++ libboost-all-dev cmake openssl libreadline-dev pkg-confi
 sudo apt install -y libssl-dev
 # ubuntu18.04
 sudo apt install -y libssl1.0-dev
+
+# ubuntu16.04 download protobuf 3.3.0 and build it
+wget https://github.com/protocolbuffers/protobuf/releases/download/v3.3.0/protobuf-cpp-3.3.0.tar.gz
+tar -xzvf protobuf-cpp-3.3.0.tar.gz
+cd protobuf-cpp-3.3.0
+./configure --prefix=/usr
+make
+sudo make install
 ```
 
 ### Ubuntu Build
