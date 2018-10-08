@@ -1686,43 +1686,41 @@ List all of addresses from pub keys and template ids
 **Response:**
 ```
  "result" :
+ "result" :
    [
      "addressdata":             (object, required) address data
      {
        "type": "",              (string, required) type, pubkey or template
+       "address": "",           (string, required) public key or template address
        (if "type" is "pubkey")
-       "pubkey":                (object, required) public key
-       {
-         "key": "",             (string, required) public key
-         "address": ""          (string, required) public key address
-       }
+       "pubkey": "",            (string, required) public key
        (if "type" is "template")
        "template": "",          (string, required) template type name
        (if "type" is "template")
-       "templatedata":          (object, optional) template data
+       "templatedata":          (object, required) template data
        {
          "type": "",            (string, required) template type
          "hex": "",             (string, required) temtplate data
          (if "type" is "delegate")
-         "delegate":            (object, required) a delegate template
+         "delegate":            (object, required) delegate template struct
          {
            "delegate": "",      (string, required) delegate public key
            "owner": ""          (string, required) owner address
          }
          (if "type" is "fork")
-         "fork":                (object, required) a new fork template
+         "fork":                (object, required) fork template struct
          {
            "redeem": "",        (string, required) redeem address
            "fork": ""           (string, required) fork hash
          }
          (if "type" is "mint")
-         "mint":                (object, required) a mint template
+         "mint":                (object, required) mint template struct
          {
            "mint": "",          (string, required) mint public key
            "spent": ""          (string, required) spent address
          }
          (if "type" is "multisig")
-         "multisig":            (object, required) a multiple sign template
+         "multisig":            (object, required) multisig template struct
          {
            "sigsrequired": 0,   (int, required) required weight
            [
@@ -1730,7 +1728,7 @@ List all of addresses from pub keys and template ids
            ]
          }
          (if "type" is "weighted")
-         "weighted":            (object, required) a weighted multiple sign template
+         "weighted":            (object, required) weighted template struct
          {
            "sigsrequired": 0,   (int, required) required weight
            [
@@ -1748,10 +1746,10 @@ List all of addresses from pub keys and template ids
 **Examples:**
 ```
 >> multiverse-cli listaddress
-<< [{"type":"pubkey","pubkey":{"key":"182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq"}},{"type":"pubkey","pubkey":{"key":"1051ac9b153196c736adf61ad71b51fe9659f8770df643af4d27616ca85c0b365","address":"10mdckcak35p76tpzc6pq3d8zx5jsz1vgvxj3nx6jerbcn1e0pdjjfcr6"}}]
+<< [{"type":"pubkey","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","pubkey":"182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e"},{"type":"template","address":"208043ht3c51qztrdfa0f3349pe2m8ajjw1mdb2py68fbckaa2s24tq55","template":"multisig","templatedata":{"type":"multisig","hex":"0200010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052eb9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f4","multisig":{"sigsrequired":1,"addresses":["1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q"]}}},{"type":"template","address":"20g0b87qxcd52ceh9zmpzx0hy46pjfzdnqbkh8f4tqs4y0r6sxyzyny25","template":"mint","templatedata":{"type":"mint","hex":"0400f9b4af95bec6c5d504366245e0420bc3c5c78cd05ea68e4ad85a4d770e77e3e801f9b4af95bec6c5d504366245e0420bc3c5c78cd05ea68e4ad85a4d770e77e3e8","mint":{"mint":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1","spent":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1"}}}]
 
 >> curl -d '{"id":1,"method":"listaddress","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
-<< {"id":1,"jsonrpc":"2.0","result":[{"type":"pubkey","pubkey":{"key":"182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq"}},{"type":"pubkey","pubkey":{"key":"1051ac9b153196c736adf61ad71b51fe9659f8770df643af4d27616ca85c0b365","address":"10mdckcak35p76tpzc6pq3d8zx5jsz1vgvxj3nx6jerbcn1e0pdjjfcr6"}}]}
+<< {"id":0,"jsonrpc":"2.0","result":[{"type":"pubkey","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","pubkey":"182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e"},{"type":"template","address":"208043ht3c51qztrdfa0f3349pe2m8ajjw1mdb2py68fbckaa2s24tq55","template":"multisig","templatedata":{"type":"multisig","hex":"0200010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052eb9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f4","multisig":{"sigsrequired":1,"addresses":["1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q"]}}},{"type":"template","address":"20g0b87qxcd52ceh9zmpzx0hy46pjfzdnqbkh8f4tqs4y0r6sxyzyny25","template":"mint","templatedata":{"type":"mint","hex":"0400f9b4af95bec6c5d504366245e0420bc3c5c78cd05ea68e4ad85a4d770e77e3e801f9b4af95bec6c5d504366245e0420bc3c5c78cd05ea68e4ad85a4d770e77e3e8","mint":{"mint":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1","spent":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1"}}}]}
 ```
 **Errors:**
 ```
