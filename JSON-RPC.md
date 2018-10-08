@@ -1686,7 +1686,6 @@ List all of addresses from pub keys and template ids
 **Response:**
 ```
  "result" :
- "result" :
    [
      "addressdata":             (object, required) address data
      {
