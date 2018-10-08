@@ -2335,48 +2335,48 @@ Options:
 ---
 ## Error Code
 **Standard JSON-RPC 2.0 errors**
- - `-32600: Invalid request
- - `-32601: Method not found
- - `-32602: Invalid params
- - `-32603: Internal error
- - `-32700: Parse error
+ - `-32600`: Invalid request
+ - `-32601`: Method not found
+ - `-32602`: Invalid params
+ - `-32603`: Internal error
+ - `-32700`: Parse error
 
 **General application defined errors**
- - `-1: std::exception thrown in command handling
- - `-2: Server is in safe mode, and command
+ - `-1`: std::exception thrown in command handling
+ - `-2`: Server is in safe mode, and command
                                         //!< is not allowed in safe mode
- - `-3: Unexpected type was passed as parameter
- - `-4: Invalid address or key
- - `-5: Ran out of memory during operation
- - `-6: Invalid, missing or duplicate parameter
- - `-7: Database error
- - `-8: Error parsing or validating structure in raw format
- - `-9: General error during transaction or block submission
- - `-10: Transaction or block was rejected by network rules
- - `-11: Transaction already in chain
- - `-12: Client still warming up
- - `-13: Request id is missing when get response
+ - `-3`: Unexpected type was passed as parameter
+ - `-4`: Invalid address or key
+ - `-5`: Ran out of memory during operation
+ - `-6`: Invalid, missing or duplicate parameter
+ - `-7`: Database error
+ - `-8`: Error parsing or validating structure in raw format
+ - `-9`: General error during transaction or block submission
+ - `-10`: Transaction or block was rejected by network rules
+ - `-11`: Transaction already in chain
+ - `-12`: Client still warming up
+ - `-13`: Request id is missing when get response
 
 **P2P client errors**
- - `-201: Bitcoin is not connected
- - `-202: Still downloading initial blocks
- - `-203: Node is already added
- - `-204: Node has not been added before
- - `-205: Node to disconnect not found in connected nodes
- - `-206: Invalid IP/Subnet
- - `-207: No valid connection manager instance found
+ - `-201`: Bitcoin is not connected
+ - `-202`: Still downloading initial blocks
+ - `-203`: Node is already added
+ - `-204`: Node has not been added before
+ - `-205`: Node to disconnect not found in connected nodes
+ - `-206`: Invalid IP/Subnet
+ - `-207`: No valid connection manager instance found
 
 **Wallet errors**
- - `-401: Unspecified problem with wallet (key not found etc.)
- - `-402: Not enough funds in wallet or account
- - `-403: Invalid account name
- - `-404: Keypool ran out, call keypoolrefill first
- - `-405: Enter the wallet passphrase with walletpassphrase first
- - `-406: The wallet passphrase entered was incorrect
- - `-407: Command given in wrong wallet encryption state (encrypting an //!< encrypted wallet etc.)
- - `-408: Failed to encrypt the wallet
- - `-409: Wallet is already unlocked
- - `-410: Invalid label name
- - `-411   //!< Invalid passphrase
+ - `-401`: Unspecified problem with wallet (key not found etc.)
+ - `-402`: Not enough funds in wallet or account
+ - `-403`: Invalid account name
+ - `-404`: Keypool ran out, call keypoolrefill first
+ - `-405`: Enter the wallet passphrase with walletpassphrase first
+ - `-406`: The wallet passphrase entered was incorrect
+ - `-407`: Command given in wrong wallet encryption state (encrypting an //!< encrypted wallet etc.)
+ - `-408`: Failed to encrypt the wallet
+ - `-409`: Wallet is already unlocked
+ - `-410`: Invalid label name
+ - `-411`: Invalid passphrase
 
 ##### [Back to top](#introduction)
