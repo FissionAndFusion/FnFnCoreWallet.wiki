@@ -26,7 +26,7 @@ wget https://github.com/protocolbuffers/protobuf/releases/download/v3.3.0/protob
 tar -xzvf protobuf-cpp-3.3.0.tar.gz
 cd protobuf-3.3.0
 ./configure --prefix=/usr
-make
+make -j4
 sudo make install
 ```
 
