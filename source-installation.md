@@ -6,7 +6,7 @@
 - [Ubuntu16.04/18.04](#ubuntu16041804)
 - [CentOS 7](#centOS-7)
 - [MacOSX](#macosx)
-- [Windows 10 (mingw-w64)](#windows-10-mingw-w64)
+- ~~[Windows 10 (mingw-w64)](#windows-10-mingw-w64)~~(Not support now)
 
 ==========================================================
 
@@ -137,7 +137,7 @@ cd FnFnCoreWallet
 multiverse -help
 ```
 
-## Windows 10 (mingw-w64)
+## ~~Windows 10 (mingw-w64)~~(Not support now)
 
 ### Required tools and libraries
 
