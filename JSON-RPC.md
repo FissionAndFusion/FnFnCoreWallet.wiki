@@ -29,7 +29,7 @@ This is the detailed FnFn JSON-RPC commands document, includes format, params, e
 ### Wallet
  - [listkey](#listkey): Returns Object that has pubkey as keys, associated status as values.
  - [getnewkey](#getnewkey): Returns a new pubkey for receiving payments.
- - [encryptkey](#encryptkey): Encrypts the key.
+ - [encryptkey](#encryptkey): Changes the passphrase for <oldpassphrase> to <passphrase>
  - [lockkey](#lockkey): Removes the encryption key from memory, locking the key.
  - [unlockkey](#unlockkey): Unlock the key.
  - [importprivkey](#importprivkey): Adds a private key (as returned by dumpprivkey) to your wallet.
@@ -86,7 +86,9 @@ List commands, or get help for a command.
 ```
 **Examples:**
 ```
-	none
+>> multiverse-cli help
+
+>> multiverse-cli help getpeercount
 ```
 **Errors:**
 ```
@@ -844,20 +846,19 @@ Returns Object that has pubkey as keys, associated status as values.
 ### getnewkey
 **Usage:**
 ```
-        getnewkey ("passphrase")
+        getnewkey <"passphrase">
 
-Returns a new pubkey for receiving payments.  
-If (passphrase) is specified, the key will be encrypted with (passphrase).
+Returns a new pubkey for receiving payments.
 ```
 **Arguments:**
 ```
- "passphrase"                   (string, optional) passphrase
+ "passphrase"                   (string, required) passphrase
 ```
 **Request:**
 ```
  "param" :
  {
-   "passphrase": ""             (string, optional) passphrase
+   "passphrase": ""             (string, required) passphrase
  }
 ```
 **Response:**
@@ -874,23 +875,23 @@ If (passphrase) is specified, the key will be encrypted with (passphrase).
 ```
 **Errors:**
 ```
-	none
+* {"code":-6,"message":"Passphrase must be nonempty"}
+* {"code":-401,"message":"Failed add new key."}
 ```
 ##### [Back to top](#commands)
 ---
 ### encryptkey
 **Usage:**
 ```
-        encryptkey <"pubkey"> <"passphrase"> ("oldpassphrase")
+        encryptkey <"pubkey"> <-new="passphrase"> <-old="oldpassphrase">
 
-Encrypts the key assoiciated with <passphrase>.  
-For encrypted key, changes the passphrase for (oldpassphrase) to <passphrase>
+Changes the passphrase for <oldpassphrase> to <passphrase>
 ```
 **Arguments:**
 ```
  "pubkey"                       (string, required) public key
- "passphrase"                   (string, required) passphrase of key
- "oldpassphrase"                (string, optional) old passphrase of key
+ -new="passphrase"              (string, required) passphrase of key
+ -old="oldpassphrase"           (string, required) old passphrase of key
 ```
 **Request:**
 ```
@@ -898,7 +899,7 @@ For encrypted key, changes the passphrase for (oldpassphrase) to <passphrase>
  {
    "pubkey": "",                (string, required) public key
    "passphrase": "",            (string, required) passphrase of key
-   "oldpassphrase": ""          (string, optional) old passphrase of key
+   "oldpassphrase": ""          (string, required) old passphrase of key
  }
 ```
 **Response:**
@@ -907,14 +908,17 @@ For encrypted key, changes the passphrase for (oldpassphrase) to <passphrase>
 ```
 **Examples:**
 ```
->> multiverse-cli encryptkey 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882 123
-<< Encrypt key successfully: 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882
+>> encryptkey f4c3babec11363be80e7b6aa1d803d63206a11f36fc99b874b63a262110a0add -new=456 -old=123
+<< Encrypt key successfully: f4c3babec11363be80e7b6aa1d803d63206a11f36fc99b874b63a262110a0add
 
->> curl -d '{"id":64,"method":"encryptkey","jsonrpc":"2.0","params":{"pubkey":"2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882","passphrase":"123"}}' http://127.0.0.1:6812
-<< {"id":64,"jsonrpc":"2.0","result":"Encrypt key successfully: 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882"}
+>> curl -d '{"id":5,"method":"encryptkey","jsonrpc":"2.0","params":{"pubkey":"f4c3babec11363be80e7b6aa1d803d63206a11f36fc99b874b63a262110a0add","passphrase":"456","oldpassphrase":"123"}}' http://127.0.0.1:6812
+<< {"id":5,"jsonrpc":"2.0","result":"Encrypt key successfully: f4c3babec11363be80e7b6aa1d803d63206a11f36fc99b874b63a262110a0add"}
+
+>> multiverse-cli encryptkey f4c3babec11363be80e7b6aa1d803d63206a11f36fc99b874b63a262110a0add 456 123
 ```
 **Errors:**
 ```
+* {"code":-6,"message":"Passphrase must be nonempty"}
 * {"code":-4,"message":"Unknown key"}
 * {"code":-406,"message":"The passphrase entered was incorrect."}
 ```
@@ -951,6 +955,8 @@ before being able to call any methods which require the key to be unlocked.
 
 >> curl -d '{"id":1,"method":"lockkey","jsonrpc":"2.0","params":{"pubkey":"2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882"}}' http://127.0.0.1:6812
 << {"id":1,"jsonrpc":"2.0","result":"Lock key successfully: 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882"}
+
+>> multiverse-cli encryptkey 2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882 456 123
 ```
 **Errors:**
 ```
@@ -1003,6 +1009,7 @@ being able to call any methods which require the key to be locked.
 ```
 **Errors:**
 ```
+* {"code":-6,"message":"Passphrase must be nonempty"}
 * {"code":-4,"message":"Unknown key"}
 * {"code":-409,"message":"Key is already unlocked"}
 * {"code":-406,"message":"The passphrase entered was incorrect."}
@@ -1012,22 +1019,21 @@ being able to call any methods which require the key to be locked.
 ### importprivkey
 **Usage:**
 ```
-        importprivkey <"privkey"> (-p="passphrase")
+        importprivkey <"privkey"> <"passphrase">
 
 Adds a private key (as returned by dumpprivkey) to your wallet.
-If (passphrase) is specified, the key will be encrypted with (passphrase).
 ```
 **Arguments:**
 ```
  "privkey"                      (string, required) private key
- -p="passphrase"                (string, optional) passphrase
+ "passphrase"                   (string, required) passphrase
 ```
 **Request:**
 ```
  "param" :
  {
    "privkey": "",               (string, required) private key
-   "passphrase": ""             (string, optional) passphrase
+   "passphrase": ""             (string, required) passphrase
  }
 ```
 **Response:**
@@ -1036,14 +1042,15 @@ If (passphrase) is specified, the key will be encrypted with (passphrase).
 ```
 **Examples:**
 ```
->> multiverse-cli importprivkey feb51e048380c0ade1cdb60b25e9f3e05cd4507553a97faadc8a94771fcb1a5b
+>> multiverse-cli importprivkey feb51e048380c0ade1cdb60b25e9f3e05cd4507553a97faadc8a94771fcb1a5b 123
 << d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07
 
->> curl -d '{"id":9,"method":"importprivkey","jsonrpc":"2.0","params":{"privkey":"feb51e048380c0ade1cdb60b25e9f3e05cd4507553a97faadc8a94771fcb1a5b"}}' http://127.0.0.1:6812
+>> curl -d '{"id":9,"method":"importprivkey","jsonrpc":"2.0","params":{"privkey":"feb51e048380c0ade1cdb60b25e9f3e05cd4507553a97faadc8a94771fcb1a5b","passphrase":"123"}}' http://127.0.0.1:6812
 << {"id":9,"jsonrpc":"2.0","result":"d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07"}
 ```
 **Errors:**
 ```
+* {"code":-6,"message":"Passphrase must be nonempty"}
 * {"code":-4,"message":"Invalid private key"}
 * {"code":-401,"message":"Already have key"}
 * {"code":-401,"message":"Failed to add key"}
@@ -1084,6 +1091,7 @@ Reveals the serialized key corresponding to <pubkey>.
 **Errors:**
 ```
 * {"code":-32602,"message":"Failed to verify serialized key"}
+* {"code":-32602,"message":"Can't import the key with empty passphrase"}
 * {"code":-401,"message":"Already have key"}
 * {"code":-401,"message":"Failed to add key"}
 * {"code":-401,"message":"Failed to sync wallet tx"}
@@ -1204,6 +1212,14 @@ Returns encoded address for the given template id.
 
 >> curl -d '{"id":1,"method":"addnewtemplate","jsonrpc":"2.0","params":{"type":"mint","mint":{"mint":"e8e3770e774d5ad84a8ea65ed08cc7c5c30b42e045623604d5c5c6be95afb4f9","spent":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1"}}}' http://127.0.0.1:6812
 << {"id":1,"jsonrpc":"2.0","result":"20g0b87qxcd52ceh9zmpzx0hy46pjfzdnqbkh8f4tqs4y0r6sxyzyny25"}
+
+>> multiverse-cli addnewtemplate delegate '{"delegate":"2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882","owner":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq"}'
+
+>> multiverse-cli addnewtemplate fork '{"redeem":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0"}'
+
+>> multiverse-cli addnewtemplate multisig '{"required": 1, "pubkeys": ["2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882", "f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9"]}'
+
+>> multiverse-cli addnewtemplate weighted '{"required": 1, "pubkeys": [{"key":"2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882", "weight": 1},{"key": "f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9", "weight": 2}]}'
 ```
 **Errors:**
 ```
@@ -1762,12 +1778,9 @@ List all of addresses from pub keys and template ids
      "addressdata":             (object, required) address data
      {
        "type": "",              (string, required) type, pubkey or template
+       "address": "",           (string, required) public key or template address
        (if "type" is "pubkey")
-       "pubkey":                (object, required) public key
-       {
-         "key": "",             (string, required) public key
-         "address": ""          (string, required) public key address
-       }
+       "pubkey": "",            (string, required) public key
        (if "type" is "template")
        "template": "",          (string, required) template type name
        (if "type" is "template")
@@ -1820,10 +1833,10 @@ List all of addresses from pub keys and template ids
 **Examples:**
 ```
 >> multiverse-cli listaddress
-<< [{"type":"pubkey","pubkey":{"key":"182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq"}},{"type":"pubkey","pubkey":{"key":"1051ac9b153196c736adf61ad71b51fe9659f8770df643af4d27616ca85c0b365","address":"10mdckcak35p76tpzc6pq3d8zx5jsz1vgvxj3nx6jerbcn1e0pdjjfcr6"}}]
+<< [{"type":"pubkey","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","pubkey":"182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e"},{"type":"template","address":"208043ht3c51qztrdfa0f3349pe2m8ajjw1mdb2py68fbckaa2s24tq55","template":"multisig","templatedata":{"type":"multisig","hex":"0200010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052eb9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f4","multisig":{"sigsrequired":1,"addresses":["1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q"]}}},{"type":"template","address":"20g0b87qxcd52ceh9zmpzx0hy46pjfzdnqbkh8f4tqs4y0r6sxyzyny25","template":"mint","templatedata":{"type":"mint","hex":"0400f9b4af95bec6c5d504366245e0420bc3c5c78cd05ea68e4ad85a4d770e77e3e801f9b4af95bec6c5d504366245e0420bc3c5c78cd05ea68e4ad85a4d770e77e3e8","mint":{"mint":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1","spent":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1"}}}]
 
 >> curl -d '{"id":1,"method":"listaddress","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
-<< {"id":1,"jsonrpc":"2.0","result":[{"type":"pubkey","pubkey":{"key":"182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq"}},{"type":"pubkey","pubkey":{"key":"1051ac9b153196c736adf61ad71b51fe9659f8770df643af4d27616ca85c0b365","address":"10mdckcak35p76tpzc6pq3d8zx5jsz1vgvxj3nx6jerbcn1e0pdjjfcr6"}}]}
+<< {"id":0,"jsonrpc":"2.0","result":[{"type":"pubkey","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","pubkey":"182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e"},{"type":"template","address":"208043ht3c51qztrdfa0f3349pe2m8ajjw1mdb2py68fbckaa2s24tq55","template":"multisig","templatedata":{"type":"multisig","hex":"0200010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052eb9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f4","multisig":{"sigsrequired":1,"addresses":["1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","1q71vfagprv5hqwckzbvhep0d0ct72j5j2heak2sgp4vptrtc2btdje3q"]}}},{"type":"template","address":"20g0b87qxcd52ceh9zmpzx0hy46pjfzdnqbkh8f4tqs4y0r6sxyzyny25","template":"mint","templatedata":{"type":"mint","hex":"0400f9b4af95bec6c5d504366245e0420bc3c5c78cd05ea68e4ad85a4d770e77e3e801f9b4af95bec6c5d504366245e0420bc3c5c78cd05ea68e4ad85a4d770e77e3e8","mint":{"mint":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1","spent":"1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1"}}}]}
 ```
 **Errors:**
 ```
@@ -1907,7 +1920,8 @@ Import keys and templates from archived file in json format to wallet.
 * {"code":-401,"message":"File name is invalid."}
 * {"code":-401,"message":"Filesystem_error - failed to read."}
 * {"code":-401,"message":"Data format is not correct, check it and try again."}
-* {"code":-401,"message":"Failed to verify serialized key"}
+* {"code":-32602,"message":"Failed to verify serialized key"}
+* {"code":-32602,"message":"Can't import the key with empty passphrase"}
 * {"code":-401,"message":"Failed to add key"}
 * {"code":-401,"message":"Failed to sync wallet tx"}
 * {"code":-401,"message":"Invalid parameters,failed to make template"}
@@ -1960,16 +1974,25 @@ Return hex-encoded block.
 ```
 **Examples:**
 ```
->> multiverse-cli makeorigin a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0 1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq 1 POW
-<< {"hash":"c80cad6f2e8c0b0cee5182fcb70e0da40149b5740223ea17814d70bf8740fdab","hex":"010000ffc06f585ac0afdc176980a0a1ebe849d09b51e4b4c1dd46fb939579d71bdc55809d6f3da6000000000000000000000000000000000000000000000000000000000000000003504f5701000001000000000000000000000000000000000000000000000000000000000000000000000000000182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e40420f0000000000000000000000000000000000"}
+>> multiverse-cli makeorigin a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0 1p2e0yjz5y1ga705csrzpsp1wre1vjqepkbwnpchyx2vay86wf01pz3qs 1500 test-fork POW 1.0
+<< {"hash" : "327ec1ffabeae75295401ec69591f845e6025c24d31ae07d9f6e9dec3462bd7a","hex" : "010000ffc06f585ac0afdc176980a0a1ebe849d09b51e4b4c1dd46fb939579d71bdc55809d6f3da600000000000000000000000000000000000000000000000000000000000000004c8001000000e109746573742d666f726be203504f574301a46400000000000000a540420f0000000000e62101b09c0f4be5f060a380acce3f6cd83cc383b95dd69af95b323ee8b6af20dc7803010000010000000000000000000000000000000000000000000000000000000000000000000000000001b09c0f4be5f060a380acce3f6cd83cc383b95dd69af95b323ee8b6af20dc7803002f685900000000000000000000000009746573742d666f726b000040f253de866a5357b5a11e493162885f4b8a34e94279e29b8354b237aaec650af420b61d24721b4e5e3a4096e9370c77f7dad6c05ced6eedcb2229958671620c05"}
 
->> curl -d '{"id":7,"method":"makeorigin","jsonrpc":"2.0","params":{"prev":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","address":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","amount":1,"ident":"POW"}}' http://127.0.0.1:6812
-<< {"id":7,"jsonrpc":"2.0","result":{"hash":"c80cad6f2e8c0b0cee5182fcb70e0da40149b5740223ea17814d70bf8740fdab","hex":"010000ffc06f585ac0afdc176980a0a1ebe849d09b51e4b4c1dd46fb939579d71bdc55809d6f3da6000000000000000000000000000000000000000000000000000000000000000003504f5701000001000000000000000000000000000000000000000000000000000000000000000000000000000182e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052e40420f0000000000000000000000000000000000"}}
+>> curl -d '{"id":4,"method":"makeorigin","jsonrpc":"2.0","params":{"prev":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","owner":"1p2e0yjz5y1ga705csrzpsp1wre1vjqepkbwnpchyx2vay86wf01pz3qs","amount":1500,"name":"test-fork","symbol":"POW","reward":1,"isolated":true,"private":false,"enclosed":false}}' http://127.0.0.1:6812
+<< {"id":4,"jsonrpc":"2.0","result":{"hash":"327ec1ffabeae75295401ec69591f845e6025c24d31ae07d9f6e9dec3462bd7a","hex":"010000ffc06f585ac0afdc176980a0a1ebe849d09b51e4b4c1dd46fb939579d71bdc55809d6f3da600000000000000000000000000000000000000000000000000000000000000004c8001000000e109746573742d666f726be203504f574301a46400000000000000a540420f0000000000e62101b09c0f4be5f060a380acce3f6cd83cc383b95dd69af95b323ee8b6af20dc7803010000010000000000000000000000000000000000000000000000000000000000000000000000000001b09c0f4be5f060a380acce3f6cd83cc383b95dd69af95b323ee8b6af20dc7803002f685900000000000000000000000009746573742d666f726b000040f253de866a5357b5a11e493162885f4b8a34e94279e29b8354b237aaec650af420b61d24721b4e5e3a4096e9370c77f7dad6c05ced6eedcb2229958671620c05"}}
+
+>> multiverse-cli makeorigin a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0 1p2e0yjz5y1ga705csrzpsp1wre1vjqepkbwnpchyx2vay86wf01pz3qs 1500 test-fork POW 1.0 -i -nop -e
+<< {"hash":"ade2a8f61082cc0b8e98581e013c52126989d5c15e5c4c6b882f76c98bc68025","hex":"010000ffc06f585ac0afdc176980a0a1ebe849d09b51e4b4c1dd46fb939579d71bdc55809d6f3da600000000000000000000000000000000000000000000000000000000000000004c8001000000e109746573742d666f726be203504f574305a46400000000000000a540420f0000000000e62101b09c0f4be5f060a380acce3f6cd83cc383b95dd69af95b323ee8b6af20dc7803010000010000000000000000000000000000000000000000000000000000000000000000000000000001b09c0f4be5f060a380acce3f6cd83cc383b95dd69af95b323ee8b6af20dc7803002f685900000000000000000000000009746573742d666f726b00004078bbc21e237d727a58de54e14a19d0244e9dd27ce7d55dfca891158913068185f3dc5b98d4e11500b7512bc8d0e8aa136b34f22f16c16be45e9650e15253980e"}
+
+>> {"id":2,"method":"makeorigin","jsonrpc":"2.0","params":{"prev":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0","owner":"1p2e0yjz5y1ga705csrzpsp1wre1vjqepkbwnpchyx2vay86wf01pz3qs","amount":1500,"name":"test-fork","symbol":"POW","reward":1,"isolated":true,"private":false,"enclosed":true}}
+<< {"id":2,"jsonrpc":"2.0","result":{"hash":"ade2a8f61082cc0b8e98581e013c52126989d5c15e5c4c6b882f76c98bc68025","hex":"010000ffc06f585ac0afdc176980a0a1ebe849d09b51e4b4c1dd46fb939579d71bdc55809d6f3da600000000000000000000000000000000000000000000000000000000000000004c8001000000e109746573742d666f726be203504f574305a46400000000000000a540420f0000000000e62101b09c0f4be5f060a380acce3f6cd83cc383b95dd69af95b323ee8b6af20dc7803010000010000000000000000000000000000000000000000000000000000000000000000000000000001b09c0f4be5f060a380acce3f6cd83cc383b95dd69af95b323ee8b6af20dc7803002f685900000000000000000000000009746573742d666f726b00004078bbc21e237d727a58de54e14a19d0244e9dd27ce7d55dfca891158913068185f3dc5b98d4e11500b7512bc8d0e8aa136b34f22f16c16be45e9650e15253980e"}}
 ```
 **Errors:**
 ```
-* {"code":-8,"message":"TX decode failed"}
-* {"code":-6,"message":"Unknown anchor block"}
+* {"code":-6,"message":"Unknown prev block"}
+* {"code":-4,"message":"Owner' address should be pubkey address"}
+* {"code":-4,"message":"Unknown key"}
+* {"code":-405,"message":"Key is locked"}
+* {"code":-401,"message":"Failed to sign message"}
 ```
 ##### [Back to top](#commands)
 ---
@@ -2209,6 +2232,14 @@ Returns encoded address for the given template id.
 
 >> curl -d '{"id":54,"method":"maketemplate","jsonrpc":"2.0","params":{"type":"multisig","multisig":{"required":1,"pubkeys":["2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882","f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9"]}}}' http://127.0.0.1:6812
 << {"id":54,"jsonrpc":"2.0","result":{"address":"208043ht3c51qztrdfa0f3349pe2m8ajjw1mdb2py68fbckaa2s24tq55","hex":"0200010282e8a36441d116ce7a97f9a216d43a3dfc4280295874007b8ff5fd45eec9052eb9c3b7aa16c6cb1bf193faf717580d03347148b2145ca98b30b1376d634c12f4"}}
+
+>> multiverse-cli maketemplate delegate '{"delegate":"2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882","owner":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq"}'
+
+>> multiverse-cli maketemplate fork '{"redeem":"1gbma6s21t4bcwymqz6h1dn1t7qy45019b1t00ywfyqymbvp90mqc1wmq","fork":"a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0"}'
+
+>> multiverse-cli maketemplate mint '{"mint": "e8e3770e774d5ad84a8ea65ed08cc7c5c30b42e045623604d5c5c6be95afb4f9", "spent": "1z6taz5dyrv2xa11pc92y0ggbrf2wf36gbtk8wjprb96qe3kqwfm3ayc1"}'
+
+>> multiverse-cli maketemplate weighted '{"required": 1, "pubkeys": [{"key":"2e05c9ee45fdf58f7b007458298042fc3d3ad416a2f9977ace16d14164a3e882", "weight": 1},{"key": "f4124c636d37b1308ba95c14b2487134030d5817f7fa93f11bcbc616aab7c3b9", "weight": 2}]}'
 ```
 **Errors:**
 ```
