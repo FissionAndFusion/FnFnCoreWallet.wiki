@@ -35,7 +35,7 @@ sudo make install
 cd FnFnCoreWallet
 ./INSTALL.sh
 # test
-multiverse -help
+./multiverse -help
 ```
 
 ## CentOS 7
@@ -73,7 +73,7 @@ sudo ./b2 install
 cd FnFnCoreWallet
 ./INSTALL.sh
 # test
-multiverse -help
+./multiverse -help
 ```
 
 ## MacOSX
@@ -142,7 +142,7 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
 cd FnFnCoreWallet
 ./INSTALL.sh
 # test
-multiverse -help
+./multiverse -help
 ```
 
 ## ~~Windows 10 (mingw-w64)~~(Not support now)
