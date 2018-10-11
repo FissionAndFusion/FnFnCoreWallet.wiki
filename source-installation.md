@@ -34,7 +34,6 @@ sudo make install
 ```shell
 cd FnFnCoreWallet
 ./INSTALL.sh
-# test
 ./multiverse -help
 ```
 
@@ -72,7 +71,6 @@ sudo ./b2 install
 ```shell
 cd FnFnCoreWallet
 ./INSTALL.sh
-# test
 ./multiverse -help
 ```
 
@@ -141,7 +139,6 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
 ```shell
 cd FnFnCoreWallet
 ./INSTALL.sh
-# test
 ./multiverse -help
 ```
 
@@ -185,7 +182,6 @@ cd FnFnCoreWallet
 ```bat
 cd FnFnCoreWallet
 INSTALL.bat
-; test
 multiverse.exe -help
 ```
 #### Visual Studio 2017 (cmake tools installed)
@@ -199,6 +195,5 @@ multiverse.exe -help
 "buildRoot": "${workspaceRoot}\\build",
 "installRoot": "${workspaceRoot}",
 "buildCommandArgs": "",
-; test
 build\src\multiverse.exe -help
 ```
