@@ -34,7 +34,7 @@ sudo make install
 ```shell
 cd FnFnCoreWallet
 ./INSTALL.sh
-; test
+# test
 multiverse -help
 ```
 
@@ -72,7 +72,7 @@ sudo ./b2 install
 ```shell
 cd FnFnCoreWallet
 ./INSTALL.sh
-; test
+# test
 multiverse -help
 ```
 
@@ -141,7 +141,7 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
 ```shell
 cd FnFnCoreWallet
 ./INSTALL.sh
-; test
+# test
 multiverse -help
 ```
 
