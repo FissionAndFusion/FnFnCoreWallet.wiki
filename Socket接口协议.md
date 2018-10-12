@@ -454,13 +454,13 @@ message Error
 
 
 
-## 附录一
+## 附录一 Light Wallet Service
 
-### LWS协议连接扩展数据（udata）：
+### CONNECT扩展数据（udata）：
 
-| 名称   | 类型   | 说明                              |
-| ------ | ------ | --------------------------------- |
-| forkid | ForkID | 以字符串列表的形式存储0-n个分支id |
+| 名称（key） | 类型（value） | 说明                              |
+| ----------- | ------------- | --------------------------------- |
+| forkid      | ForkID        | 以字符串列表的形式存储0-n个分支id |
 
 #### ForkID
 
@@ -653,13 +653,182 @@ message SendTxRet
 
 
 
-## 附录二
+## 附录二 超级节点
 
-### 超级节点协议连接扩展数据（udata）：
+### 结构说明
 
-| 名称   | 类型   | 说明                              |
-| ------ | ------ | --------------------------------- |
-| forkid | ForkID | 以字符串列表的形式存储0-n个分支id |
+超级节点的定义：由DPOS Node和Fork Nodes所构成的集群。DPOS Node与FnFn Nodes之间不采用DBP协议通讯，DBP协议通讯仅发生在DPOS Node与Fork Nodes之间以及上下级Fork Nodes之间。
+
+| 序号 | 发送方           | 接收方           | 数据类别  | 传输方式              |
+| ---- | ---------------- | ---------------- | --------- | --------------------- |
+| 1    | FnFn Nodes       | DPOS Node        | Block、Tx | PeerNet               |
+| 2    | DPOS Node        | FnFn Nodes       | Block     | PeerNet               |
+| 3    | DPOS Node        | Fork Nodes       | Tx        | Socket（DBP发布订阅） |
+| 4    | Fork Nodes       | DPOS Node        | Block     | Socket（DBP过程调用） |
+| 5    | Fork Node-Master | Fork Node-Slave  | Tx        | Socket（DBP发布订阅） |
+| 6    | Fork Node-Slave  | Fork Node-Master | Block     | Socket（DBP过程调用） |
+
+本节内容将只讨论涉及Socket API（DBP）的部分（上表中的3至6行）。
+
+### CONNECT扩展数据（udata）：
+
+| 名称（key） | 类型（value） | 说明                                                        |
+| ----------- | ------------- | ----------------------------------------------------------- |
+| forkid      | ForkID        | 以字符串列表的形式存储0-n个分支id，包括所有下级节点的分支id |
+
+在超级节点构架中，Fork Nodes发送`connect`消息与上级节点进行协议连接时，必须携带自己所处理的分支forkid以及所有下级节点所处理的分支forkid。这样可以保证最终Fork Nodes接入DPOS Node之后后者可以获得完整的分支列表。
+
+#### ForkID
+
+`sn.udata.forkid.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+message ForkID 
+{
+    repeated string ids = 1;
+}
+```
+
+### 超级节点主题与业务对象说明：
+
+| 订阅主题 | 数据消息 | 业务对象    | 发布者           | 订阅者          |
+| -------- | -------- | ----------- | ---------------- | --------------- |
+| all-tx   | ADDED    | Transaction | DPOS Node        | Fork Node       |
+| all-tx   | ADDED    | Transaction | Fork Node-Master | Fork Node-Slave |
+
+#### Transaction
+
+`sn.data.transaction.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+message Transaction 
+{
+	uint32 nVersion = 1; //版本号,目前交易版本为 0x0001
+    uint32 nType = 2; //类型, 区分公钥地址交易、模板地址交易、即时业务交易和跨分支交易
+    uint32 nLockUntil = 3; //交易冻结至高度为 nLockUntil 区块
+    bytes hashAnchor = 4; //交易有效起始区块 HASH
+    message CTxIn
+    {
+        bytes hash = 1;
+        uint32 n = 2;
+    }
+    repeated CTxIn vInput = 5; //前序交易输出列表,包含前序交易 ID 和输出点序号
+    message CDestination
+    {
+        enum PREFIX
+        {
+            PREFIX_NULL = 0;
+            PREFIX_PUBKEY = 1;
+            PREFIX_TEMPLATE = 2;
+            PREFIX_MAX = 3;
+        }
+        uint32 prefix = 1;
+        bytes data = 2;
+        uint32 size = 3; //设置为33
+    }
+    CDestination cDestination = 6; //输出地址
+    int64 nAmount = 7; //输出金额
+    int64 nTxFee = 8; //网络交易费 
+    bytes vchData = 9; //输出参数(模板地址参数、跨分支交易共轭交易)
+    bytes vchSig = 10; //交易签名
+}
+```
+
+#### Block
+
+`sn.data.block.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+import "sn.data.transaction.proto";
+message Block
+{
+    uint32 nVersion = 1; //版本号，目前区块版本为 0x0001
+    uint32 nType = 2; // 类型,区分创世纪块、主链区块、业务区块和业务子区块
+    uint32  nTimeStamp = 3; //时间戳，采用UTC秒单位
+    bytes hashPrev = 4; //前一区块的hash
+    bytes hashMerkle = 5; //Merkle tree的根
+    bytes vchProof = 6;  //用于校验共识合法性数据
+    Transaction txMint = 7; // 出块奖励交易
+    repeated Transaction vtx = 8; //区块打包的所有交易
+    bytes vchSig = 9; //区块签名
+}
+```
+
+### 超级节点远程过程调用说明：
+
+| 远程函数       | 参数对象          | 返回值对象        | 实现者           | 调用者          |
+| -------------- | ----------------- | ----------------- | ---------------- | --------------- |
+| sendblock      | SendBlockArg      | SendBlockRet      | DPOS Node        | Fork Node       |
+| registerforkid | RegisterForkIDArg | RegisterForkIDRet | DPOS Node        | Fork Node       |
+| sendblock      | SendBlockArg      | SentBlockRet      | Fork Node-Master | Fork Node-Slave |
+| registerforkid | RegisterForkIDArg | RegisterForkIDRet | Fork Node-Master | Fork Node-Slave |
+
+#### SendBlocksArg
+
+`sn.data.sendblock.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+import "sn.data.block.proto";
+message SendBlockArg 
+{
+    Block = 1;
+}
+```
+
+#### SendBlockRet
+
+`sn.data.sendblock.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+message SendBlockRet
+{
+    bytes hash = 1;
+}
+```
+
+#### RegisterForkIDArg
+
+`sn.data.registerforkid.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+import "sn.udata.forkid.proto";
+message RegisterForkIDArg 
+{
+    string id = 1;
+}
+```
+
+#### RegisterForkIDRet
+
+`sn.data.registerforkid.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+message RegisterForkIDRet
+{
+    string id = 1;
+}
+```
 
 
 
