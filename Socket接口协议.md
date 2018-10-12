@@ -569,7 +569,7 @@ message Block
 ```protobuf
 syntax = "proto3";
 
-package dbp;
+package lws;
 message GetBlocksArg 
 {
     bytes hash = 1; //起始块hash
@@ -584,7 +584,7 @@ message GetBlocksArg
 ```protobuf
 syntax = "proto3";
 
-package dbp;
+package lws;
 message GetTxArg
 {
     bytes hash = 1; //txid
@@ -598,7 +598,7 @@ message GetTxArg
 ```protobuf
 syntax = "proto3";
 
-package dbp;
+package lws;
 message SendTxArg
 {
     bytes data = 1; //上链的tx数据
@@ -642,7 +642,7 @@ message SendTxArg
 ```protobuf
 syntax = "proto3";
 
-package dbp;
+package lws;
 message SendTxRet
 {
     bytes hash = 1; //上链数据的hash
