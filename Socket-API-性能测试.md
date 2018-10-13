@@ -22,7 +22,9 @@
 
 5. 使用jmeter打开DBPMsg中的dbp-lws.jmx。
 
-6. 使用JetBrians IDEA打开DBPMsg/DbpLws下的工程，单击菜单Build>Build Artifacts生成DbpLws.jar。![](img/jmeter0.png)
+6. 使用JetBrians IDEA打开DBPMsg/DbpLws下的工程，单击菜单Build>Build Artifacts生成DbpLws.jar，或者直接下载在java11环境下编译的jar包。
+
+   ![](img/jmeter0.png)
 
 7. 在Test Plan中设置jmeter加载DbpLws.jar的路径，如图：![](img/jmeter1.png)
 
