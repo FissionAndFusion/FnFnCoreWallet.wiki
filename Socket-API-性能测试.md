@@ -24,7 +24,7 @@
 
 6. 使用JetBrians IDEA打开DBPMsg/DbpLws下的工程，单击菜单Build>Build Artifacts生成DbpLws.jar。![](img/jmeter0.png)
 
-7. 设置jmeter加载DbpLws.jar，如图：![](img/jmeter1.png)
+7. 在Test Plan中设置jmeter加载DbpLws.jar的路径，如图：![](img/jmeter1.png)
 
 ## 测试过程
 
@@ -39,7 +39,7 @@
 
 2. 重新编译FnFnCoreWallet，并运行multiverse进程。
 
-3. 在jmeter中设置multiverse的测试地址和端口：![](img/jmeter3.png)
+3. 在Test Plan中设置multiverse的测试地址和端口：![](img/jmeter3.png)
 
 4. 设置启动线程数目，jmeter中每用户将单独使用一线程，并在该线程中循环收发数据：![](img/jmeter4.png)
 
