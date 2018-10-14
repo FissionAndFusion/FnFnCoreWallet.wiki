@@ -22,7 +22,7 @@
 
 5. 使用jmeter打开DBPMsg中的dbp-lws.jmx。
 
-6. 使用JetBrians IDEA打开DBPMsg/DbpLws下的工程，单击菜单Build>Build Artifacts生成DbpLws.jar，或者直接[下载](https://github.com/FissionAndFusion/DBPMsg/releases/download/0.01/DbpLws_jar.zip)在java11环境下编译的jar包。
+6. 使用JetBrians IDEA打开DBPMsg/DbpLws下的工程，单击菜单Build>Build Artifacts生成DbpLws.jar，或者直接[下载](https://github.com/FissionAndFusion/DBPMsg/releases)在jdk1.8.0_192环境下编译的jar包。
 
    ![](img/jmeter0.png)
 
