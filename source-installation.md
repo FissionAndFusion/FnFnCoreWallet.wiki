@@ -127,12 +127,11 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
 #### readline (version >= 6.0)
  - Test readline version :
   ```
-  echo ${Readline_ROOT_DIR}
-  grep "#define RL_READLINE_VERSION" ${Readline_ROOT_DIR}/include/readline/readline.h
+  grep "#define RL_READLINE_VERSION" `brew --prefix readline`/include/readline/readline.h
   ```
- - If "no Readline_ROOT_DIR", set enviroment variable :
+ - If occured error about "rl_xxxx", try :
   ```
-  echo "export Readline_ROOT_DIR=`brew --prefix readline`" >> ~/.bash_profile && . ~/.bash_profile
+  brew link --force readline
   ```
 
 ### MacOSX Build
