@@ -129,7 +129,7 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
   ```
   grep "#define RL_READLINE_VERSION" `brew --prefix readline`/include/readline/readline.h
   ```
- - If occured error about "rl_xxxx", try :
+ - If occured error "rl_xxxx", try :
   ```
   brew link --force readline
   ```
