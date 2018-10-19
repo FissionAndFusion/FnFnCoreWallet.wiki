@@ -4,6 +4,7 @@ This is the detailed FnFn JSON-RPC commands document, includes format, params, e
  - [Command line explanation](#command-line)
  - [Detail Commands](#commands)
  - [Error code](#error-code)
+ - [Workflow](#workflow)
 
 ## commands
 ### System
@@ -2482,20 +2483,18 @@ Options:
   -datadir                      Root directory of resources
   -conf                         Configuration file name
   -testnet                      Use the test network
-  -rpcport=port                 Listen for JSON-RPC connections on <port> (default:
-                                6802)
+  -nowallet                     Launch server without wallet
+  -version                      Get multiverse version
+  -rpcport=port                 Listen for JSON-RPC connections on <port> (default: 6812 or testnet: 6814))
   -rpcuser=<user>               <user> name for JSON-RPC connections
   -rpcpassword=<password>       <password> for JSON-RPC connections
-  -rpcssl                       Use OpenSSL (https) for JSON-RPC connections or 
-                                not (default false)
+  -rpcssl                       Use OpenSSL (https) for JSON-RPC connections or not (default false)
   -norpcsslverify               Verify SSL or not (default yes)
   -rpccafile=<file.cert>        SSL CA file name (default ca.crt)
   -rpccertfile=<file.cert>      Server certificate file (default: server.cert)
   -rpcpkfile=<file.pem>         Server private key (default: server.pem)
-  -rpcciphers=<ciphers>         Acceptable ciphers (default: TLSv1+HIGH:!SSLv2:!aNULL:
-                                !eNULL:!AH:!3DES:@STRENGTH)
-  -rpchost=<ip>                 Send commands to node running on <ip> (default: 
-                                127.0.0.1)
+  -rpcciphers=<ciphers>         Acceptable ciphers (default: TLSv1+HIGH:!SSLv2:!aNULL:!eNULL:!AH:!3DES:@STRENGTH)
+  -rpchost=<ip>                 Send commands to node running on <ip> (default: 127.0.0.1)
   -rpctimeout=<time>            Connection timeout <time> seconds (default: 120)
 ```
 
@@ -2564,5 +2563,43 @@ Options:
  - `-409`: Wallet is already unlocked
  - `-410`: Invalid label name
  - `-411`: Invalid passphrase
+
+##### [Back to top](#introduction)
+
+## Workflow
+### Create Key
+ - One key create
+   1. [getnewkey](#getnewkey)
+ - Step by step create(Could receive private key)
+   1. [makekeypair](#makekeypair)
+   2. [importprivkey](#importprivkey)
+
+### Create Transaction
+1. If no key, [Create Key](#create-key)
+2. If key is locked, [unlockkey](#unlockkey)
+3. If no public key address, [getpubkeyaddress](#getpubkeyaddress)
+4. Create transaction:
+ - One key create
+   1. [sendfrom](#sendfrom)
+ - Step by step create(could take custom data)
+   1. [createtransaction](#createtransaction)
+   2. [signtransaction](#signtransaction)
+   3. [sendtransaction](#sendtransaction)
+
+### Create template
+ - One key create
+   1. [addnewtemplate](#addnewtemplate)
+ - Step by step create
+   1. [maketemplate](#maketemplate)
+   2. [importtemplate](#importtemplate)
+
+### Create fork
+1. If no key, [Create Key](#create-key)
+2. If key is locked, [unlockkey](#unlockkey)
+3. If no public key address, [getpubkeyaddress](#getpubkeyaddress)
+4. Create fork data [makeorigin](#makeorigin), will return a **new fork origin block hash** and a **data**
+5. Create fork template: [Create template](#create-template), **type = "fork"**, **fork = block hash from step 4**, will return a **template id**
+6. Get fork template address: [gettemplateaddress](#gettemplateaddress), **tid = template id from step 5**, will return a **template address**
+7. Create transaction: [Create Transaction](#create-transaction)(Step by step mode), **to = template address in step 6**, **data = data from step 4**
 
 ##### [Back to top](#introduction)
