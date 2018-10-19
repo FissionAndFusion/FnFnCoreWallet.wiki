@@ -2569,37 +2569,37 @@ Options:
 ## Workflow
 ### Create Key
  - One key create
-   + [getnewkey](#getnewkey)
+   1. [getnewkey](#getnewkey)
  - Step by step create(Could receive private key)
-   + [makekeypair](#makekeypair)
-   + [importprivkey](#importprivkey)
+   1. [makekeypair](#makekeypair)
+   2. [importprivkey](#importprivkey)
 
 ### Create Transaction
- - If no key, [Create Key](#create-key)
- - If key is locked, [unlockkey](#unlockkey)
- - If no public key address, [getpubkeyaddress](#getpubkeyaddress)
- - Create transaction:
-   + One key create
-     * [sendfrom](#sendfrom)
-   + Step by step create(could take custom data)
-     * [createtransaction](#createtransaction)
-     * [signtransaction](#signtransaction)
-     * [sendtransaction](#sendtransaction)
+ 1. If no key, [Create Key](#create-key)
+ 2. If key is locked, [unlockkey](#unlockkey)
+ 3. If no public key address, [getpubkeyaddress](#getpubkeyaddress)
+ 4. Create transaction:
+   - One key create
+     1. [sendfrom](#sendfrom)
+   - Step by step create(could take custom data)
+     1. [createtransaction](#createtransaction)
+     2. [signtransaction](#signtransaction)
+     3. [sendtransaction](#sendtransaction)
 
 ### Create template
  - One key create
-   + [addnewtemplate](#addnewtemplate)
+   1. [addnewtemplate](#addnewtemplate)
  - Step by step create
-   + [maketemplate](#maketemplate)
-   + [importtemplate](#importtemplate)
+   1. [maketemplate](#maketemplate)
+   2. [importtemplate](#importtemplate)
 
 ### Create fork
- - If no key, [Create Key](#create-key)
- - If key is locked, [unlockkey](#unlockkey)
- - If no public key address, [getpubkeyaddress](#getpubkeyaddress)
- - Create fork data： [makeorigin](#makeorigin), will return a new fork origin `block hash` and a `data`
- - Create fork template: [Create template](#create-template)(*type* = "fork", *fork* = `block hash` from step 4), will return a `template id`
- - Get fork template address: [gettemplateaddress](#gettemplateaddress)(*tid* = `template id` from step 5), will return a **template address**
- - Create transaction: [Create Transaction](#create-transaction) by Step by step mode(*to* = `template address` in step 6, *data* = `data` from step 4)
+ 1. If no key, [Create Key](#create-key)
+ 2. If key is locked, [unlockkey](#unlockkey)
+ 3. If no public key address, [getpubkeyaddress](#getpubkeyaddress)
+ 4. Create fork data： [makeorigin](#makeorigin), will return a new fork origin `block hash` and a `data`
+ 5. Create fork template: [Create template](#create-template)(*type* = "fork", *fork* = `block hash` from step 4), will return a `template id`
+ 6. Get fork template address: [gettemplateaddress](#gettemplateaddress)(*tid* = `template id` from step 5), will return a **template address**
+ 7. Create transaction: [Create Transaction](#create-transaction) by Step by step mode(*to* = `template address` in step 6, *data* = `data` from step 4)
 
 ##### [Back to top](#introduction)
