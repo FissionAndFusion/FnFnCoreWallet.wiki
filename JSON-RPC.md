@@ -9,6 +9,7 @@ This is the detailed FnFn JSON-RPC commands document, includes format, params, e
 ### System
  - [help](#help): List commands, or get help for a command.
  - [stop](#stop): Stop multiverse server.
+ - [version](#version): Get multiverse server version.
 ### Network
  - [getpeercount](#getpeercount): Returns the number of connections to other nodes.
  - [listpeer](#listpeer): Returns data about each connected network node.
@@ -19,13 +20,14 @@ This is the detailed FnFn JSON-RPC commands document, includes format, params, e
  - [listfork](#listfork): Returns the list of forks.
  - [getgenealogy](#getgenealogy): Returns the list of ancestry and subline.
  - [getblocklocation](#getblocklocation): Returns the location with given block.
- - [getblockcount](#getblockcount): Returns the number of blocks in the given fork.
- - [getblockhash](#getblockhash): Returns hash of block in fork at <index>.
+ - [getblockcount](#getblockcount): Returns the number of blocks in the given fork, includes extended block and vacant block
+ - [getblockhash](#getblockhash): Returns a list of block hash in fork at specific height.
  - [getblock](#getblock): Returns details of a block with given block-hash.
  - [gettxpool](#gettxpool): Get transaction pool info
  - [removependingtx](#removependingtx): Removes tx whose id is <txid> from txpool.
  - [gettransaction](#gettransaction): Get transaction info
  - [sendtransaction](#sendtransaction): Submits raw transaction (serialized, hex-encoded) to local node and network.
+ - [getforkheight](#getforkheight): Returns the number of height in the given fork.
 ### Wallet
  - [listkey](#listkey): Returns Object that has pubkey as keys, associated status as values.
  - [getnewkey](#getnewkey): Returns a new pubkey for receiving payments.
@@ -129,6 +131,39 @@ Stop multiverse server.
 ```
 ##### [Back to top](#commands)
 ---
+### version
+**Usage:**
+```
+        version
+
+Get multiverse server version.
+```
+**Arguments:**
+```
+	none
+```
+**Request:**
+```
+ "param" : {}
+```
+**Response:**
+```
+ "result": "version"            (string, required) multiverse version
+```
+**Examples:**
+```
+>> multiverse-cli version
+<< multiverse server stopping
+
+>> curl -d '{"id":1,"method":"stop","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":1,"jsonrpc":"2.0","result":"multiverse server stopping"}
+```
+**Errors:**
+```
+	none
+```
+##### [Back to top](#commands)
+---
 ### getpeercount
 **Usage:**
 ```
@@ -192,7 +227,7 @@ Returns data about each connected network node.
        "subver": "",            (string, required) sub version
        "inbound": true|false,   (bool, required) accept multiple connection or not
        "height": 0,             (int, required) starting height
-       "banscore": true|false   (bool, required) ban score
+       "banscore": 0            (int, required) ban score
      }
    ]
 ```
@@ -463,7 +498,7 @@ Returns the location with given block.
 ```
         getblockcount (-f="fork")
 
-Returns the number of blocks in the given fork.
+Returns the number of blocks in the given fork, includes extended block and vacant block
 ```
 **Arguments:**
 ```
@@ -488,7 +523,7 @@ Returns the number of blocks in the given fork.
 >> curl -d '{"id":4,"method":"getblockcount","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
 << {"id":4,"jsonrpc":"2.0","result":32081}
 
->> multiverse-cli getblockcount 0
+>> multiverse-cli getblockcount -f=a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0
 << 32081
 
 >> curl -d '{"id":5,"method":"getblockcount","jsonrpc":"2.0","params":{"fork":"0"}}' http://127.0.0.1:6812
@@ -505,7 +540,8 @@ Returns the number of blocks in the given fork.
 ```
         getblockhash <height> (-f="fork")
 
-Returns hash of block in fork at <index>.
+Returns a list of block hash in fork at specific height.
+First of the list is the main block hash, others are extended blocks hash in order.
 ```
 **Arguments:**
 ```
@@ -522,24 +558,20 @@ Returns hash of block in fork at <index>.
 ```
 **Response:**
 ```
- "result": "hash"               (string, required) block hash
+ "result" :
+   [
+     "hash": ""                 (string, required) one block hash
+   ]
 ```
 **Examples:**
 ```
->> multiverse-cli getblockhash 1
-<< 609a797ca28042d562b11355038c516d65ba30b91c7033d83c61b81aa8c538e3
+>> multiverse-cli getblockhash 0
+<< ["a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0"]
 
->> curl -d '{"id":2,"method":"getblockhash","jsonrpc":"2.0","params":{"height":1}}' http://127.0.0.1:6812
-<< {"id":2,"jsonrpc":"2.0","result":"609a797ca28042d562b11355038c516d65ba30b91c7033d83c61b81aa8c538e3"}
+>> curl -d '{"id":37,"method":"getblockhash","jsonrpc":"2.0","params":{"height":0}}' http://127.0.0.1:6812
+<< {"id":37,"jsonrpc":"2.0","result":["a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0"]}
 
->> multiverse-cli getblockhash 1 0
-<< 609a797ca28042d562b11355038c516d65ba30b91c7033d83c61b81aa8c538e3
-
->> curl -d '{"id":3,"method":"getblockhash","jsonrpc":"2.0","params":{"height":1,"fork":"0"}}' http://127.0.0.1:6812
-<< {"id":3,"jsonrpc":"2.0","result":"609a797ca28042d562b11355038c516d65ba30b91c7033d83c61b81aa8c538e3"}
-
->> multiverse-cli getblockhash 1 -f=0
-<< 609a797ca28042d562b11355038c516d65ba30b91c7033d83c61b81aa8c538e3
+>> multiverse-cli getblockhash 0 -f=a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0
 ```
 **Errors:**
 ```
@@ -695,24 +727,18 @@ Get transaction info
 **Arguments:**
 ```
  "txid"                         (string, required) transaction hash
- -s|-nos*serialized*            (bool, optional, default=false) If serialized=0,
-                                returns an Object with information about <txid>.
-If 
-                                serialized is non-zero, returns a string that is
-serialized,
-                                hex-encoded data for <txid>.
+ -s|-nos*serialized*            (bool, optional, default=false) If serialized=0, returns an Object with information about <txid>.
+                                If serialized is non-zero, returns a string that is
+                                serialized, hex-encoded data for <txid>.
 ```
 **Request:**
 ```
  "param" :
  {
    "txid": "",                  (string, required) transaction hash
-   "serialized": true|false     (bool, optional, default=false) If serialized=0,
-                                returns an Object with information about <txid>.
-If 
-                                serialized is non-zero, returns a string that is
-serialized,
-                                hex-encoded data for <txid>.
+   "serialized": true|false     (bool, optional, default=false) If serialized=0, returns an Object with information about <txid>.
+                                If serialized is non-zero, returns a string that is
+                                serialized, hex-encoded data for <txid>.
  }
 ```
 **Response:**
@@ -800,6 +826,44 @@ Submits raw transaction (serialized, hex-encoded) to local node and network.
 ```
 * {"code":-8,"message":"TX decode failed"}
 * {"code":-10,"message":"Tx rejected : xxx"}
+```
+##### [Back to top](#commands)
+---
+### getforkheight
+**Usage:**
+```
+        getforkheight (-f="fork")
+
+Returns the number of height in the given fork.
+```
+**Arguments:**
+```
+ -f="fork"                      (string, optional) fork hash
+```
+**Request:**
+```
+ "param" :
+ {
+   "fork": ""                   (string, optional) fork hash
+ }
+```
+**Response:**
+```
+ "result": height               (int, required) fork height
+```
+**Examples:**
+```
+>> multiverse-cli getblockcount
+<< 32081
+
+>> curl -d '{"id":4,"method":"getblockcount","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":4,"jsonrpc":"2.0","result":32081}
+
+>> multiverse-cli getblockcount -f=a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0
+```
+**Errors:**
+```
+	none
 ```
 ##### [Back to top](#commands)
 ---
@@ -971,8 +1035,7 @@ before being able to call any methods which require the key to be unlocked.
         unlockkey <"pubkey"> <"passphrase"> (-t=timeout)
 
 If (timeout) > 0,stores the wallet decryption key in memory for (timeout) seconds.
-before 
-being able to call any methods which require the key to be locked.
+before being able to call any methods which require the key to be locked.
 ```
 **Arguments:**
 ```
@@ -1082,11 +1145,11 @@ Reveals the serialized key corresponding to <pubkey>.
 ```
 **Examples:**
 ```
->> multiverse-cli importkey 071c39eccba20183ae693ada9724525b327e70a75147d5579a648ee52ce716d700000000346783653e9035de91d5ac79545e17911e5825b50d60a2e04ac8451aa83c4ae4f0ea063a5917b68256a3bd391966b30f5660e7d5d1777ae996a49f4f
-<< d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07
+>> multiverse-cli importkey 642e19a647f9f2b795b8edf97c849ab1866855c9ac6b59d4cf2d9e63d23639de010000002f63a31bed90496a03bb58269e77b98751aa902be47ecbf9ac3adef221cbdcf6ecfba5a9c86e92323fb5af7a2df3f805caaf5dd80caf630e5eb206f0
+<< de3936d2639e2dcfd4596bacc9556886b19a847cf9edb895b7f2f947a6192e64
 
->> curl -d '{"id":14,"method":"importkey","jsonrpc":"2.0","params":{"pubkey":"071c39eccba20183ae693ada9724525b327e70a75147d5579a648ee52ce716d700000000346783653e9035de91d5ac79545e17911e5825b50d60a2e04ac8451aa83c4ae4f0ea063a5917b68256a3bd391966b30f5660e7d5d1777ae996a49f4f"}}' http://127.0.0.1:6812
-<< {"id":14,"jsonrpc":"2.0","result":"d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07"}
+>> curl -d '{"id":3,"method":"importkey","jsonrpc":"2.0","params":{"pubkey":"642e19a647f9f2b795b8edf97c849ab1866855c9ac6b59d4cf2d9e63d23639de010000002f63a31bed90496a03bb58269e77b98751aa902be47ecbf9ac3adef221cbdcf6ecfba5a9c86e92323fb5af7a2df3f805caaf5dd80caf630e5eb206f0"}}' http://127.0.0.1:6812
+<< {"id":3,"jsonrpc":"2.0","result":"de3936d2639e2dcfd4596bacc9556886b19a847cf9edb895b7f2f947a6192e64"}
 ```
 **Errors:**
 ```
@@ -1122,11 +1185,11 @@ Reveals the serialized key corresponding to <pubkey>.
 ```
 **Examples:**
 ```
->> multiverse-cli exportkey d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07
-<< 071c39eccba20183ae693ada9724525b327e70a75147d5579a648ee52ce716d700000000346783653e9035de91d5ac79545e17911e5825b50d60a2e04ac8451aa83c4ae4f0ea063a5917b68256a3bd391966b30f5660e7d5d1777ae996a49f4f
+>> multiverse-cli exportkey de3936d2639e2dcfd4596bacc9556886b19a847cf9edb895b7f2f947a6192e64
+<< 642e19a647f9f2b795b8edf97c849ab1866855c9ac6b59d4cf2d9e63d23639de010000002f63a31bed90496a03bb58269e77b98751aa902be47ecbf9ac3adef221cbdcf6ecfba5a9c86e92323fb5af7a2df3f805caaf5dd80caf630e5eb206f0
 
->> curl -d '{"id":10,"method":"exportkey","jsonrpc":"2.0","params":{"pubkey":"d716e72ce58e649a57d54751a7707e325b522497da3a69ae8301a2cbec391c07"}}' http://127.0.0.1:6812
-<< {"id":10,"jsonrpc":"2.0","result":"071c39eccba20183ae693ada9724525b327e70a75147d5579a648ee52ce716d700000000346783653e9035de91d5ac79545e17911e5825b50d60a2e04ac8451aa83c4ae4f0ea063a5917b68256a3bd391966b30f5660e7d5d1777ae996a49f4f"}
+>> curl -d '{"id":13,"method":"exportkey","jsonrpc":"2.0","params":{"pubkey":"de3936d2639e2dcfd4596bacc9556886b19a847cf9edb895b7f2f947a6192e64"}}' http://127.0.0.1:6812
+<< {"id":13,"jsonrpc":"2.0","result":"642e19a647f9f2b795b8edf97c849ab1866855c9ac6b59d4cf2d9e63d23639de010000002f63a31bed90496a03bb58269e77b98751aa902be47ecbf9ac3adef221cbdcf6ecfba5a9c86e92323fb5af7a2df3f805caaf5dd80caf630e5eb206f0"}
 ```
 **Errors:**
 ```
@@ -1510,21 +1573,18 @@ If (address) is specified, returns the balance in the address.
         listtransaction (-n=count) (-o=offset)
 
 If (offset) < 0,returns last (count) transactions,
-If (offset) >= 0,returns up to (count) most recent transactions skipping the first 
-(offset) transactions.
+If (offset) >= 0,returns up to (count) most recent transactions skipping the first (offset) transactions.
 ```
 **Arguments:**
 ```
- -n=count                       (uint, optional) transaction count. If not set, 
-                                return 10 tx
+ -n=count                       (uint, optional) transaction count. If not set, return 10 tx
  -o=offset                      (int, optional) query offset. If not set, from 0
 ```
 **Request:**
 ```
  "param" :
  {
-   "count": 0,                  (uint, optional) transaction count. If not set, 
-                                return 10 tx
+   "count": 0,                  (uint, optional) transaction count. If not set, return 10 tx
    "offset": 0                  (int, optional) query offset. If not set, from 0
  }
 ```
@@ -1932,8 +1992,7 @@ Import keys and templates from archived file in json format to wallet.
 ### makeorigin
 **Usage:**
 ```
-        makeorigin <"prev"> <"owner"> <$amount$> <"name"> <"symbol"> <$reward$> 
-        (-i|-noi*isolated*) (-p|-nop*private*) (-e|-noe*enclosed*)
+        makeorigin <"prev"> <"owner"> <$amount$> <"name"> <"symbol"> <$reward$> (-i|-noi*isolated*) (-p|-nop*private*) (-e|-noe*enclosed*)
 
 Return hex-encoded block.
 ```
