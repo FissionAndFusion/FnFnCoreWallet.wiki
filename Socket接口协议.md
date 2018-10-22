@@ -842,4 +842,4 @@ message RegisterForkIDRet
 | 2018-10-11 | 1    | 完整支持LWS                            | Gao Chun |
 | 2018-10-11 | 1.1  | pre1 添加超级节点socket api            | Gao Chun |
 
-*说明：实际的协议实现过程中应采用整数协议版本。*
+*说明：实际的协议实现过程中应采用协议的整数版本。*
