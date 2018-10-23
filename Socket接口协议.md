@@ -609,27 +609,26 @@ message SendTxArg
 
 上链数据项目与**Transaction**对象字段相一致。
 
-| 序号 | 数据项     | 类型          | 传输大小         | 说明                                       |
-| ---- | ---------- | ------------- | ---------------- | ------------------------------------------ |
-| 1    | nVersion   | uint16        | 2 byte           | 版本号                                     |
-| 2    | nType      | uint16        | 2 byte           | 类型                                       |
-| 3    | nLockUntil | uint32        | 4 byte           | 冻结高度                                   |
-| 4    | hashAnchor | uint256       | 32 byte          | 有效交易起始hash                           |
-| 5**  | size0      | uint8         | 1 byte           | 序列长度，第6项数据为序列                  |
-| ...  |            | uint8         | 0~8 byte         |                                            |
-| 6    | hash + n   | uint256 uint8 | size0 * (32 + 1) | 序列中单项的分布，包括前序输入的hash和索引 |
-| 7    | prefix     | uint8         | 1 byte           | 目标地址的前缀，标识地址类型               |
-| 8    | data       | uint256       | 32 byte          | 地址                                       |
-| 9    | nAmount    | int64         | 8 byte           | 交易金额                                   |
-| 10   | nTxFee     | int64         | 8 byte           | 交易费                                     |
-| 11** | size1      | uint8         | 1 byte           | 序列长度，第12项数据为序列                 |
-| ...  |            | uint8         | 0~8 byte         |                                            |
-| 12   | vchData    | bytes         | size1 * 1 byte   | 交易携带的数据                             |
-| 13** | size2      | uint8         | 1 byte           | 序列长度，第14项数据为序列                 |
-| ...  |            | uint8         | 0~8 byte         |                                            |
-| 14   | vchSig     | bytes         | size2 * 1 byte   | 签名                                       |
+| 序号        | 数据项        | 类型            | 传输大小         | 说明                                        |
+| ----------- | ------------- | --------------- | ---------------- | ------------------------------------------- |
+| 1           | nVersion      | uint16          | 2 byte           | 版本号                                      |
+| 2           | nType         | uint16          | 2 byte           | 类型                                        |
+| 3           | nLockUntil    | uint32          | 4 byte           | 冻结高度                                    |
+| 4           | hashAnchor    | uint256         | 32 byte          | 有效交易起始hash                            |
+| 5`**`       | size0         | uint8           | 1 byte           | 序列长度，第6项数据为序列                   |
+| ...         |               | uint8           | 0~8 byte         |                                             |
+| 6（vInput） | hash + n      | uint256 & uint8 | size0 * (32 + 1) | 序列中单项的分布，包括前序输入的hash和索引n |
+| 7（sendTo） | prefix + data | uint8 & uint256 | 1 + 32 byte      | 目标地址的前缀（标识地址类型） + 地址       |
+| 8           | nAmount       | int64           | 8 byte           | 交易金额                                    |
+| 9           | nTxFee        | int64           | 8 byte           | 交易费                                      |
+| 10`**`      | size1         | uint8           | 1 byte           | 序列长度，第12项数据为序列                  |
+| ...         |               | uint8           | 0~8 byte         |                                             |
+| 11          | vchData       | bytes           | size1 * 1 byte   | 交易携带的数据                              |
+| 12`**`      | size2         | uint8           | 1 byte           | 序列长度，第14项数据为序列                  |
+| ...         |               | uint8           | 0~8 byte         |                                             |
+| 13          | vchSig        | bytes           | size2 * 1 byte   | 签名                                        |
 
-`**`：size标识后续数据序列中的数据项的数目（不是存储字节数）。先读取1 byte，若小于253时 ，则该序列长度即为该值; 若等于253则继续读取后2 byte，将后2 byte的数值与253相加则为该序列的长度;若等于254则继续读取后4 byte，将后4 byte的数值与254相加则为该序列的长度;若等于255则继续读取后8 byte，将后8 byte的数值与255相加则为该序列的长度。
+`**`：size（n）标识相邻后续字段的数据项的数目（size0标识vInput数目，size1、size2分别标识vchData和vchSig的存储字节数），先读取1 byte，若小于253时 ，则该序列长度即为该值; 若等于253则继续读取后2 byte，将后2 byte的数值与253相加则为该序列的长度;若等于254则继续读取后4 byte，将后4 byte的数值与254相加则为该序列的长度;若等于255则继续读取后8 byte，将后8 byte的数值与255相加则为该序列的长度。
 
 字节序列示意：`2 byte "nVersion"|2 byte "nType"|4 byte "nLockUntil"|32 byte "hashAnchor"|1～9 byte "size0"|32 byte "hash"|1 byte "n"|......|1 byte "prefix"|32 byte "data"|8 byte "nAmount"|8 byte "nTxFee"|1～9 byte "size1"|1 byte|......|1～9 byte "size2"|1 byte|......`
 
