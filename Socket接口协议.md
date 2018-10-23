@@ -615,16 +615,16 @@ message SendTxArg
 | 2           | nType         | uint16          | 2 byte           | 类型                                        |
 | 3           | nLockUntil    | uint32          | 4 byte           | 冻结高度                                    |
 | 4           | hashAnchor    | uint256         | 32 byte          | 有效交易起始hash                            |
-| 5`**`       | size0         | uint8           | 1 byte           | 序列长度，第6项数据为序列                   |
+| 5`**`       | size0         | uint8           | 1 byte           | 序列长度，第6项数据为vInput序列             |
 | ...         |               | uint8           | 0~8 byte         |                                             |
 | 6（vInput） | hash + n      | uint256 & uint8 | size0 * (32 + 1) | 序列中单项的分布，包括前序输入的hash和索引n |
 | 7（sendTo） | prefix + data | uint8 & uint256 | 1 + 32 byte      | 目标地址的前缀（标识地址类型） + 地址       |
 | 8           | nAmount       | int64           | 8 byte           | 交易金额                                    |
 | 9           | nTxFee        | int64           | 8 byte           | 交易费                                      |
-| 10`**`      | size1         | uint8           | 1 byte           | 序列长度，第12项数据为序列                  |
+| 10`**`      | size1         | uint8           | 1 byte           | 序列长度，第11项数据为字节序列              |
 | ...         |               | uint8           | 0~8 byte         |                                             |
 | 11          | vchData       | bytes           | size1 * 1 byte   | 交易携带的数据                              |
-| 12`**`      | size2         | uint8           | 1 byte           | 序列长度，第14项数据为序列                  |
+| 12`**`      | size2         | uint8           | 1 byte           | 序列长度，第13项数据为字节序列              |
 | ...         |               | uint8           | 0~8 byte         |                                             |
 | 13          | vchSig        | bytes           | size2 * 1 byte   | 签名                                        |
 
