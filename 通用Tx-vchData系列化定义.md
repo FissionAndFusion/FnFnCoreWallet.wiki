@@ -4,13 +4,14 @@
 3. vchData 不为空
 
 ```
-0               16 17        x                                                 E
-|________________|_|_________|_________________________________________________|
+0               16   20 21        x                                                 E
+|________________|____|_|_________|_________________________________________________|
 ```
 
 * byte0 ~ byte15 ： UUID （RFC 4122)；
-* byte16 : szDesc ， strDescription长度，0表明没有strDescription段；
-* 如果 szDesc 不为0, 从byte17开始为strDescription，长度szDesc；strDescription应经过base64进行编码，编码后长度不超过255字节；
+* byte16 ~ byte19 : timestamp (UTC in second);
+* byte20 : szDesc ， strDescription长度，0表明没有strDescription段；
+* 如果 szDesc 不为0, 从byte21开始为strDescription，长度szDesc；strDescription应经过base64进行编码，编码后长度不超过255字节；
 * 随后是用户定义数据段，建议采用MessagePack/BSON封装。
 
-应用按UUID建立索引，可以通过UUID、timestamp、node进行Tx查询检索。
+应用按UUID建立索引，可以通过UUID、timestamp进行Tx查询检索。
