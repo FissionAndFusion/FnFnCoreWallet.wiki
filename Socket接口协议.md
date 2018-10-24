@@ -767,8 +767,10 @@ message Block
 | 远程函数       | 参数对象          | 返回值对象        | 实现者           | 调用者          |
 | -------------- | ----------------- | ----------------- | ---------------- | --------------- |
 | sendblock      | SendBlockArg      | SendBlockRet      | DPOS Node        | Fork Node       |
+| sendtx         | SendTxArg         | SendTxRet         | DPOS Node        | Fork Node       |
 | registerforkid | RegisterForkIDArg | RegisterForkIDRet | DPOS Node        | Fork Node       |
 | sendblock      | SendBlockArg      | SentBlockRet      | Fork Node-Master | Fork Node-Slave |
+| sendtx         | SendTxArg         | SendTxRet         | Fork Node-Master | Fork Node-Slave |
 | registerforkid | RegisterForkIDArg | RegisterForkIDRet | Fork Node-Master | Fork Node-Slave |
 
 #### SendBlocksArg
@@ -795,6 +797,35 @@ syntax = "proto3";
 
 package sn;
 message SendBlockRet
+{
+    bytes hash = 1;
+}
+```
+
+#### SendTxArg
+
+`sn.data.sendtx.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+import "sn.data.transaction.proto";
+message SendTxArg
+{
+    Transaction tx = 1;
+}
+```
+
+#### SendTxRet
+
+`sn.data.sendtx.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+message SendTxRet
 {
     bytes hash = 1;
 }
