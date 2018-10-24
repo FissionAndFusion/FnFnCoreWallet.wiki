@@ -662,9 +662,9 @@ message SendTxRet
 | ---- | ---------------- | ---------------- | --------- | --------------------- |
 | 1    | FnFn Nodes       | DPOS Node        | Block、Tx | PeerNet               |
 | 2    | DPOS Node        | FnFn Nodes       | Block     | PeerNet               |
-| 3    | DPOS Node        | Fork Nodes       | Tx        | Socket（DBP发布订阅） |
+| 3    | DPOS Node        | Fork Nodes       | Tx、Block | Socket（DBP发布订阅） |
 | 4    | Fork Nodes       | DPOS Node        | Block     | Socket（DBP过程调用） |
-| 5    | Fork Node-Master | Fork Node-Slave  | Tx        | Socket（DBP发布订阅） |
+| 5    | Fork Node-Master | Fork Node-Slave  | Tx、Block | Socket（DBP发布订阅） |
 | 6    | Fork Node-Slave  | Fork Node-Master | Block     | Socket（DBP过程调用） |
 
 本节内容将只讨论涉及Socket API（DBP）的部分（上表中的3至6行）。
@@ -693,10 +693,12 @@ message ForkID
 
 ### 超级节点主题与业务对象说明：
 
-| 订阅主题 | 数据消息 | 业务对象    | 发布者           | 订阅者          |
-| -------- | -------- | ----------- | ---------------- | --------------- |
-| all-tx   | ADDED    | Transaction | DPOS Node        | Fork Node       |
-| all-tx   | ADDED    | Transaction | Fork Node-Master | Fork Node-Slave |
+| 订阅主题      | 数据消息 | 业务对象    | 发布者           | 订阅者          |
+| ------------- | -------- | ----------- | ---------------- | --------------- |
+| all-tx        | ADDED    | Transaction | DPOS Node        | Fork Node       |
+| primary-block | ADDED    | Block       | DPOS Node        | Fork Node       |
+| all-tx        | ADDED    | Transaction | Fork Node-Master | Fork Node-Slave |
+| primary-block | ADDED    | Block       | Fork Node-Master | Fork Node-Slave |
 
 #### Transaction
 
