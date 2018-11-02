@@ -655,13 +655,15 @@ message SendTxRet
 
 ## 附录二 超级节点
 
+**本节内容请结合「FnFn技术白皮书」分布式超级节点部分的内容理解**。
+
 ### 结构说明
 
-**超级节点的定义**：由DPOS Node和Fork Nodes所构成的集群。DPOS Node与FnFn Nodes之间不采用DBP协议通讯，DBP协议通讯仅发生在DPOS Node与Fork Nodes之间以及上下级Fork Nodes之间。
+**超级节点的定义**：由DPOS Node和Fork Nodes所构成的集群。DPOS Node与FnFn Nodes之间不采用DBP协议通讯，DBP协议通讯仅发生在DPOS Node与Fork Nodes之间以及上下级Fork Nodes之间。Fork Nodes同时分担了DPOS节点的计算以及存储压力。
 
-超级节点的网络拓扑采用拓展性较强的树状结构（请结合白皮书理解），同时为了避免超级节点集群内的竞争出块以及Tx竞争验证问题，数据流采用分量路由方式（另一种是全量数据总线方式），即：每个上级节点携带下级的路由表，数据经过每个Fork Node时由该节点处理与之相关的分支业务并将无关分支数据往下级节点路由，从DPOS节点下发的全量数据在经过每个Fork Node之后减量。
+超级节点的网络拓扑采用拓展性较强的树状结构，同时为了避免超级节点集群内的竞争出块以及Tx竞争验证问题，数据流采用分量路由方式（另一种是全量数据总线方式），即：每个上级节点携带下级的路由表，数据经过每个Fork Node时由该节点处理与之相关的分支业务并将无关分支数据往下级节点路由，从DPOS节点下发的全量数据在经过每个Fork Node之后减量。
 
-采用上述结构的优点是：简单；缺点是：存在单点故障的可能性。
+采用树状分量路由方式的优点是：简单；缺点是：存在单点故障的可能性。
 
 | 序号 | 发送方           | 接收方           | 数据类别  | 传输方式              |
 | ---- | ---------------- | ---------------- | --------- | --------------------- |
@@ -674,14 +676,18 @@ message SendTxRet
 
 `本节内容将只讨论涉及Socket API（DBP）的部分（上表中的3至6行）`
 
-#### 功能点
+#### 功能点描述
 
 1. DPOS节点通过PeerNet接收P2P网络数据，并经过虚拟PeerNet桥接DBP协议，将网络数据通路转换到Socket API；
 2. DPOS本身拥有其所有后继节点的路由信息，当P2P网络传来未知分支的数据时，可以动态调用**直接次级Fork Node**处理该未知分支信息；
-3. 当超级节点加入对未知分支进行处理的Fork Node时，需要将该Fork Node作为第2点所述的Fork Node后继节点，一旦接入则可从前序节点获得已有的子链相关数据，并且前序节点会将新收到的数据路由到新加入节点。
+3. 当超级节点加入对未知分支进行专门处理的Fork Node时，需要将该Fork Node作为第2点所述的Fork Node后继节点，一旦接入则可从前序节点获得已有的子链相关数据，并且前序节点会将新收到的数据路由到新加入节点。
 4. 上述从P2P网络获取的信息包括：安全主链Block、业务分支Block、业务分支子Block、已确认Tx、未确认Tx；
-5. 每一个Fork Node拥有直接连接DPOS节点的能力，每一个Fork Node拥有直接连接上级ForkNode的能力。
-6. 每个上级节点均存有完整的下级节点路由表。
+5. 每一个Fork Node拥有直接连接DPOS节点的能力，每一个Fork Node拥有直接连接上级Fork Node的能力。
+6. 每个上级Fork Node均存有完整的下级Fork Nodes的路由表。
+7. DPOS的所有下级节点均会获得DPOS的签名密钥，用于对自己所在分支的出块进行签名。
+8. 每一个Fork Node均能独立对相应分支的Tx完成校验。
+9. 每一个Fork Node均能将自身出块以及自身已验证的Tx，沿网络拓扑向上传递，并能作为中继将下级节点传递而来的Block和Tx传递到DPOS节点。
+10. DPOS通过虚拟PeerNet桥接DBP协议，获取到下级节点传来的Block和Tx，稍作处理里之后通过PeerNet广播到P2P网络中。
 
 ### CONNECT扩展数据（udata）：
 
@@ -707,12 +713,14 @@ message ForkID
 
 ### 超级节点主题与业务对象说明：
 
-| 订阅主题      | 数据消息 | 业务对象    | 发布者           | 订阅者          |
-| ------------- | -------- | ----------- | ---------------- | --------------- |
-| all-tx        | ADDED    | Transaction | DPOS Node        | Fork Node       |
-| primary-block | ADDED    | Block       | DPOS Node        | Fork Node       |
-| all-tx        | ADDED    | Transaction | Fork Node-Master | Fork Node-Slave |
-| primary-block | ADDED    | Block       | Fork Node-Master | Fork Node-Slave |
+| 订阅主题  | 数据消息 | 业务对象    | 发布者           | 订阅者          |
+| --------- | -------- | ----------- | ---------------- | --------------- |
+| all-tx    | ADDED    | Transaction | DPOS Node        | Fork Node       |
+| all-block | ADDED    | Block       | DPOS Node        | Fork Node       |
+| all-cmd   | ADDED    | Cmd         | DPOS Node        | Fork Node       |
+| all-tx    | ADDED    | Transaction | Fork Node-Master | Fork Node-Slave |
+| all-block | ADDED    | Block       | Fork Node-Master | Fork Node-Slave |
+| all-cmd   | ADDED    | Cmd         | Fork Node-Master | Fork Node-Slave |
 
 #### Transaction
 
@@ -785,9 +793,16 @@ message Block
 | sendblock      | SendBlockArg      | SendBlockRet      | DPOS Node        | Fork Node       |
 | sendtx         | SendTxArg         | SendTxRet         | DPOS Node        | Fork Node       |
 | registerforkid | RegisterForkIDArg | RegisterForkIDRet | DPOS Node        | Fork Node       |
+| getblocks      | GetBlocksArg      | GetBlocksRet      | DPOS Node        | Fork Node       |
 | sendblock      | SendBlockArg      | SentBlockRet      | Fork Node-Master | Fork Node-Slave |
 | sendtx         | SendTxArg         | SendTxRet         | Fork Node-Master | Fork Node-Slave |
 | registerforkid | RegisterForkIDArg | RegisterForkIDRet | Fork Node-Master | Fork Node-Slave |
+| getblocks      | GetBlocksArg      | GetBlocksRet      | Fork Node-Master | Fork Node-Slave |
+
+1. **sendblock**：
+2. **sendtx**：
+3. **registerforkid**：当新的Fork Node接入超级节点内部网络时候，通过发送CONNECT消息向上级节点注册其专门处理的forkid，如果上级节点不为DPOS，则需要该上级节点完成forkid的传递，传递的方式为`registerforkid`RPC，每一个Fork Node均需要具备`registerforkid`的调用与实现。
+4. **getblocks**：Fork Node需要维护其专门处理的分支链，当分支链的block有缺失的时候，需要`getblock`RPC从上级节点索取缺失的块，若上级节点不存在需要的块，则该RPC请求立即返回，并由上级节点再一次启动`getblock`RPC向上索取，一旦某一节点能处理该请求，则准备好相应的block通过主题订阅一层一层路由到最初发起`getblock`的Fork Node。
 
 #### SendBlocksArg
 
