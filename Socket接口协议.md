@@ -657,7 +657,11 @@ message SendTxRet
 
 ### 结构说明
 
-超级节点的定义：由DPOS Node和Fork Nodes所构成的集群。DPOS Node与FnFn Nodes之间不采用DBP协议通讯，DBP协议通讯仅发生在DPOS Node与Fork Nodes之间以及上下级Fork Nodes之间。
+**超级节点的定义**：由DPOS Node和Fork Nodes所构成的集群。DPOS Node与FnFn Nodes之间不采用DBP协议通讯，DBP协议通讯仅发生在DPOS Node与Fork Nodes之间以及上下级Fork Nodes之间。
+
+超级节点的网络拓扑采用拓展性较强的树状结构（请结合白皮书理解），同时为了避免超级节点集群内的竞争出块以及Tx竞争验证问题，数据流采用分量路由方式（另一种是全量数据总线方式），即：每个上级节点携带下级的路由表，数据经过每个Fork Node时由该节点处理与之相关的分支业务并将无关分支数据往下级节点路由，从DPOS节点下发的全量数据在经过每个Fork Node之后减量。
+
+采用上述结构的优点是：简单；缺点是：存在单点故障的可能性。
 
 | 序号 | 发送方           | 接收方           | 数据类别  | 传输方式              |
 | ---- | ---------------- | ---------------- | --------- | --------------------- |
@@ -668,7 +672,16 @@ message SendTxRet
 | 5    | Fork Node-Master | Fork Node-Slave  | Tx、Block | Socket（DBP发布订阅） |
 | 6    | Fork Node-Slave  | Fork Node-Master | Block     | Socket（DBP过程调用） |
 
-本节内容将只讨论涉及Socket API（DBP）的部分（上表中的3至6行）。
+`本节内容将只讨论涉及Socket API（DBP）的部分（上表中的3至6行）`
+
+#### 功能点
+
+1. DPOS节点通过PeerNet接收P2P网络数据，并经过虚拟PeerNet桥接DBP协议，将网络数据通路转换到Socket API；
+2. DPOS本身拥有其所有后继节点的路由信息，当P2P网络传来未知分支的数据时，可以动态调用**直接次级Fork Node**处理该未知分支信息；
+3. 当超级节点加入对未知分支进行处理的Fork Node时，需要将该Fork Node作为第2点所述的Fork Node后继节点，一旦接入则可从前序节点获得已有的子链相关数据，并且前序节点会将新收到的数据路由到新加入节点。
+4. 上述从P2P网络获取的信息包括：安全主链Block、业务分支Block、业务分支子Block、已确认Tx、未确认Tx；
+5. 每一个Fork Node拥有直接连接DPOS节点的能力，每一个Fork Node拥有直接连接上级ForkNode的能力。
+6. 每个上级节点均存有完整的下级节点路由表。
 
 ### CONNECT扩展数据（udata）：
 
@@ -874,5 +887,6 @@ message RegisterForkIDRet
 | 2018-08-19 | 0.3  | pre3 更改为proto描述，加入业务对象描述 | Gao Chun |
 | 2018-10-11 | 1    | 完整支持LWS                            | Gao Chun |
 | 2018-10-11 | 1.1  | pre1 添加超级节点socket api            | Gao Chun |
+| 2018-11-01 | 1.2  | pre2 超级节点协议第二种方案            | Gao Chun |
 
 *说明：实际的协议实现过程中应采用协议的整数版本。*
