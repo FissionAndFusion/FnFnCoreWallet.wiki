@@ -686,8 +686,9 @@ message SendTxRet
 6. 每个上级Fork Node均存有完整的下级Fork Nodes的路由表。
 7. DPOS的所有下级节点均会获得DPOS的签名密钥，用于对自己所在分支的出块进行签名。
 8. 每一个Fork Node均能独立对相应分支的Tx完成校验。
-9. 每一个Fork Node均能将自身出块以及自身已验证的Tx，沿网络拓扑向上传递，并能作为中继将下级节点传递而来的Block和Tx传递到DPOS节点。
-10. DPOS通过虚拟PeerNet桥接DBP协议，获取到下级节点传来的Block和Tx，稍作处理里之后通过PeerNet广播到P2P网络中。
+9. 每一个Fork Node均能将自身出块通知以及自身已验证的Tx通知，沿网络拓扑向上传递，并能作为中继将下级节点传递而来的Block通知和Tx通知传递到DPOS节点。
+10. DPOS通过虚拟PeerNet桥接DBP协议，获取到下级节点传来的Block和Tx通知，稍作处理里之后通过PeerNet广播到P2P网络中。
+11. 新出的块以及完成校验的Tx均会存储在处理节点，随时供上级节点取用。
 
 ### CONNECT扩展数据（udata）：
 
@@ -717,10 +718,24 @@ message ForkID
 | --------- | -------- | ----------- | ---------------- | --------------- |
 | all-tx    | ADDED    | Transaction | DPOS Node        | Fork Node       |
 | all-block | ADDED    | Block       | DPOS Node        | Fork Node       |
-| all-cmd   | ADDED    | Cmd         | DPOS Node        | Fork Node       |
+| sys-cmd   | ADDED    | SySCmd      | DPOS Node        | Fork Node       |
+| get-tx    | ADDED    | GetTxCmd    | DPOS Node        | Fork Node       |
+| get-block | ADDED    | GetBlockCmd | DPOS Node        | Fork Node       |
 | all-tx    | ADDED    | Transaction | Fork Node-Master | Fork Node-Slave |
 | all-block | ADDED    | Block       | Fork Node-Master | Fork Node-Slave |
-| all-cmd   | ADDED    | Cmd         | Fork Node-Master | Fork Node-Slave |
+| sys-cmd   | ADDED    | SySCmd      | Fork Node-Master | Fork Node-Slave |
+
+`sn.data.cmd.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+message Cmd 
+{
+	string forkid = 1;
+}
+```
 
 #### Transaction
 
