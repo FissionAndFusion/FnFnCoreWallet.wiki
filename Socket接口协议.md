@@ -719,8 +719,8 @@ message ForkID
 | all-tx    | ADDED    | Transaction | DPOS Node        | Fork Node       |
 | all-block | ADDED    | Block       | DPOS Node        | Fork Node       |
 | sys-cmd   | ADDED    | SySCmd      | DPOS Node        | Fork Node       |
-| get-tx    | ADDED    | GetTxCmd    | DPOS Node        | Fork Node       |
-| get-block | ADDED    | GetBlockCmd | DPOS Node        | Fork Node       |
+| tx-cmd    | ADDED    | TxCmd       | DPOS Node        | Fork Node       |
+| block-cmd | ADDED    | BlockCmd    | DPOS Node        | Fork Node       |
 | all-tx    | ADDED    | Transaction | Fork Node-Master | Fork Node-Slave |
 | all-block | ADDED    | Block       | Fork Node-Master | Fork Node-Slave |
 | sys-cmd   | ADDED    | SySCmd      | Fork Node-Master | Fork Node-Slave |
@@ -731,9 +731,38 @@ message ForkID
 syntax = "proto3";
 
 package sn;
-message Cmd 
+message SysCmd 
 {
-	string forkid = 1;
+	string id = 1; //随机字符串
+	string forkid = 2;
+}
+```
+
+`sn.data.cmd.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+message TxCmd
+{
+	string id = 1; //随机字符串
+	string forkid = 2; //分支id
+	string txid = 3;
+}
+```
+
+`sn.data.cmd.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+message BlockCmd
+{
+	string id = 1;  //随机字符串
+	string forkid = 2; //分支id
+	string hash = 3; //区块hash
 }
 ```
 
@@ -803,21 +832,77 @@ message Block
 
 ### 超级节点远程过程调用说明：
 
-| 远程函数       | 参数对象          | 返回值对象        | 实现者           | 调用者          |
-| -------------- | ----------------- | ----------------- | ---------------- | --------------- |
-| sendblock      | SendBlockArg      | SendBlockRet      | DPOS Node        | Fork Node       |
-| sendtx         | SendTxArg         | SendTxRet         | DPOS Node        | Fork Node       |
-| registerforkid | RegisterForkIDArg | RegisterForkIDRet | DPOS Node        | Fork Node       |
-| getblocks      | GetBlocksArg      | GetBlocksRet      | DPOS Node        | Fork Node       |
-| sendblock      | SendBlockArg      | SentBlockRet      | Fork Node-Master | Fork Node-Slave |
-| sendtx         | SendTxArg         | SendTxRet         | Fork Node-Master | Fork Node-Slave |
-| registerforkid | RegisterForkIDArg | RegisterForkIDRet | Fork Node-Master | Fork Node-Slave |
-| getblocks      | GetBlocksArg      | GetBlocksRet      | Fork Node-Master | Fork Node-Slave |
+| 远程函数        | 参数对象           | 返回值对象         | 实现者           | 调用者          |
+| --------------- | ------------------ | ------------------ | ---------------- | --------------- |
+| sendblocknotice | SendBlockNoticeArg | SendBlockNoticeRet | DPOS Node        | Fork Node       |
+| sendblock       | SendBlockArg       | SendBlockRet       | DPOS Node        | Fork Node       |
+| sendtxnotice    | SendTxNoticeArg    | SendTxNoticeRet    | DPOS Node        | Fork Node       |
+| sendtx          | SendTxArg          | SendTxRet          | DPOS Node        | Fork Node       |
+| registerforkid  | RegisterForkIDArg  | RegisterForkIDRet  | DPOS Node        | Fork Node       |
+| getblocks       | GetBlocksArg       | GetBlocksRet       | DPOS Node        | Fork Node       |
+| sendblock       | SendBlockArg       | SentBlockRet       | Fork Node-Master | Fork Node-Slave |
+| sendtx          | SendTxArg          | SendTxRet          | Fork Node-Master | Fork Node-Slave |
+| registerforkid  | RegisterForkIDArg  | RegisterForkIDRet  | Fork Node-Master | Fork Node-Slave |
+| getblocks       | GetBlocksArg       | GetBlocksRet       | Fork Node-Master | Fork Node-Slave |
 
-1. **sendblock**：
-2. **sendtx**：
-3. **registerforkid**：当新的Fork Node接入超级节点内部网络时候，通过发送CONNECT消息向上级节点注册其专门处理的forkid，如果上级节点不为DPOS，则需要该上级节点完成forkid的传递，传递的方式为`registerforkid`RPC，每一个Fork Node均需要具备`registerforkid`的调用与实现。
-4. **getblocks**：Fork Node需要维护其专门处理的分支链，当分支链的block有缺失的时候，需要`getblock`RPC从上级节点索取缺失的块，若上级节点不存在需要的块，则该RPC请求立即返回，并由上级节点再一次启动`getblock`RPC向上索取，一旦某一节点能处理该请求，则准备好相应的block通过主题订阅一层一层路由到最初发起`getblock`的Fork Node。
+1. **sendblocknotice**：
+2. **sendtxnotice**：
+3. **sendblock**：
+4. **sendtx**：
+5. **registerforkid**：当新的Fork Node接入超级节点内部网络时候，通过发送CONNECT消息向上级节点注册其专门处理的forkid，如果上级节点不为DPOS，则需要该上级节点完成forkid的传递，传递的方式为`registerforkid`RPC，每一个Fork Node均需要具备`registerforkid`的调用与实现。
+6. **getblocks**：Fork Node需要维护其专门处理的分支链，当分支链的block有缺失的时候，需要`getblock`RPC从上级节点索取缺失的块，若上级节点不存在需要的块，则该RPC请求立即返回，并由上级节点再一次启动`getblock`RPC向上索取，一旦某一节点能处理该请求，则准备好相应的block通过主题订阅一层一层路由到最初发起`getblock`的Fork Node。
+
+#### SendBlockNoticeArg
+
+`sn.data.sendblock.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+message SendBlockNoticeArg 
+{
+}
+```
+
+#### SendBlockNoticeRet
+
+`sn.data.sendblock.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+message SendBlockNoticeRet 
+{
+}
+```
+
+#### SendTxNoticeArg
+
+`sn.data.sendtx.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+message SendTxNoticeArg 
+{
+}
+```
+
+#### SendTxNoticeArg
+
+`sn.data.sendtx.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+message SendTxNoticeArg 
+{
+}
+```
 
 #### SendBlocksArg
 
