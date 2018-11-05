@@ -724,6 +724,8 @@ message ForkID
 | all-tx    | ADDED    | Transaction | Fork Node-Master | Fork Node-Slave |
 | all-block | ADDED    | Block       | Fork Node-Master | Fork Node-Slave |
 | sys-cmd   | ADDED    | SySCmd      | Fork Node-Master | Fork Node-Slave |
+| tx-cmd    | ADDED    | TxCmd       | Fork Node-Master | Fork Node-Slave |
+| block-cmd | ADDED    | BlockCmd    | Fork Node-Master | Fork Node-Slave |
 
 `sn.data.cmd.proto`
 
@@ -734,7 +736,9 @@ package sn;
 message SysCmd 
 {
 	string id = 1; //随机字符串
-	string forkid = 2;
+	bytes forkid = 2;
+	int32 cmd = 3;
+	repeated string arg = 4;
 }
 ```
 
@@ -747,8 +751,8 @@ package sn;
 message TxCmd
 {
 	string id = 1; //随机字符串
-	string forkid = 2; //分支id
-	string txid = 3;
+	bytes forkid = 2; //分支id
+	bytes hash = 3; //tx hashid
 }
 ```
 
@@ -761,8 +765,8 @@ package sn;
 message BlockCmd
 {
 	string id = 1;  //随机字符串
-	string forkid = 2; //分支id
-	string hash = 3; //区块hash
+	bytes forkid = 2; //分支id
+	bytes hash = 3; //区块hash id
 }
 ```
 
@@ -840,15 +844,17 @@ message Block
 | sendtx          | SendTxArg          | SendTxRet          | DPOS Node        | Fork Node       |
 | registerforkid  | RegisterForkIDArg  | RegisterForkIDRet  | DPOS Node        | Fork Node       |
 | getblocks       | GetBlocksArg       | GetBlocksRet       | DPOS Node        | Fork Node       |
+| sendblocknotice | SendBlockNoticeArg | SendBlockNoticeRet | Fork Node-Master | Fork Node-Slave |
 | sendblock       | SendBlockArg       | SentBlockRet       | Fork Node-Master | Fork Node-Slave |
+| sendtxnotice    | SendTxNoticeArg    | SendTxNoticeRet    | Fork Node-Master | Fork Node-Slave |
 | sendtx          | SendTxArg          | SendTxRet          | Fork Node-Master | Fork Node-Slave |
 | registerforkid  | RegisterForkIDArg  | RegisterForkIDRet  | Fork Node-Master | Fork Node-Slave |
 | getblocks       | GetBlocksArg       | GetBlocksRet       | Fork Node-Master | Fork Node-Slave |
 
-1. **sendblocknotice**：
-2. **sendtxnotice**：
-3. **sendblock**：
-4. **sendtx**：
+1. **sendblocknotice**：当节点有新块产生时，通过该函数向上传递通知信息到DPOS节点，并由DPOS中的虚拟PeerNet转换后发送到P2P网络。
+2. **sendtxnotice**：当节点有新的Tx被验证，通过该函数向上传递通知信息到DPOS节点，并由DPOS中的虚拟PeerNet转换后发送到P2P网络。
+3. **sendblock**：当其他P2P节点接收到notice时，会要求出块超级节点发送新出的完整块信息，请求被虚拟PeerNet转化后，通过DBP协议路由到实际出块的超级节点子节点，该子节点通过`sendblock`将对应的块逐级上传至DPOS节点后，经由虚拟PeerNet转换后发送到请求节点。
+4. **sendtx**：当其他P2P节点接收到notice时，会要求负责验证Tx的超级节点发送完整的Tx信息，请求被虚拟PeerNet转化后，通过DBP协议路由到实际验证的超级节点子节点，该子节点通过`sendtx`将对应的Tx逐级上传至DPOS节点后，经由虚拟PeerNet转换后发送到请求节点。
 5. **registerforkid**：当新的Fork Node接入超级节点内部网络时候，通过发送CONNECT消息向上级节点注册其专门处理的forkid，如果上级节点不为DPOS，则需要该上级节点完成forkid的传递，传递的方式为`registerforkid`RPC，每一个Fork Node均需要具备`registerforkid`的调用与实现。
 6. **getblocks**：Fork Node需要维护其专门处理的分支链，当分支链的block有缺失的时候，需要`getblock`RPC从上级节点索取缺失的块，若上级节点不存在需要的块，则该RPC请求立即返回，并由上级节点再一次启动`getblock`RPC向上索取，一旦某一节点能处理该请求，则准备好相应的block通过主题订阅一层一层路由到最初发起`getblock`的Fork Node。
 
@@ -862,6 +868,9 @@ syntax = "proto3";
 package sn;
 message SendBlockNoticeArg 
 {
+	bytes forkid = 1; //出块分支
+	string height = 2; //块高度
+	bytes hash = 3; //块hashid
 }
 ```
 
@@ -875,6 +884,7 @@ syntax = "proto3";
 package sn;
 message SendBlockNoticeRet 
 {
+	bytes hash = 1; //块hashid
 }
 ```
 
@@ -888,10 +898,12 @@ syntax = "proto3";
 package sn;
 message SendTxNoticeArg 
 {
+	bytes forkid = 1; //tx分支
+	bytes hash = 2; //tx的hashid
 }
 ```
 
-#### SendTxNoticeArg
+#### SendTxNoticeRet
 
 `sn.data.sendtx.proto`
 
@@ -899,8 +911,9 @@ message SendTxNoticeArg
 syntax = "proto3";
 
 package sn;
-message SendTxNoticeArg 
+message SendTxNoticeRet
 {
+	bytes hash = 1; //tx的hashid
 }
 ```
 
@@ -915,7 +928,8 @@ package sn;
 import "sn.data.block.proto";
 message SendBlockArg 
 {
-    Block = 1;
+	string id = 1; //DPOS生成的随机数
+    Block = 2;
 }
 ```
 
@@ -944,6 +958,7 @@ package sn;
 import "sn.data.transaction.proto";
 message SendTxArg
 {
+	string id = 1; //DPOS生成的随机数
     Transaction tx = 1;
 }
 ```
@@ -970,10 +985,9 @@ message SendTxRet
 syntax = "proto3";
 
 package sn;
-import "sn.udata.forkid.proto";
 message RegisterForkIDArg 
 {
-    string id = 1;
+    bytes forkid = 1;
 }
 ```
 
@@ -987,11 +1001,38 @@ syntax = "proto3";
 package sn;
 message RegisterForkIDRet
 {
-    string id = 1;
+    bytes forkid = 1;
 }
 ```
 
+#### GetBlocksArg
 
+`sn.data.getblocks.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+message GetBlocksArg
+{
+    bytes hash = 1; //起始块hash
+    int32 number = 2; //将要获取的最大块数
+}
+```
+
+#### GetBlocksRet
+
+`sn.data.getblocks.proto`
+
+```protobuf
+syntax = "proto3";
+
+package sn;
+message GetBlocksRet
+{
+    bytes hash = 1;
+}
+```
 
 ## 修改记录
 
