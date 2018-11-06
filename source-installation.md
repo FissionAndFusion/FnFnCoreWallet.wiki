@@ -78,7 +78,7 @@ cd FnFnCoreWallet
 
 ### Required libraries
 ```
-brew install cmake pkg-config openssl boost mysql libsodium readline
+brew install cmake pkg-config openssl boost mysql libsodium readline protobuf
 ```
 
 #### cmake (version >= 3.5.1)
@@ -132,6 +132,12 @@ brew install cmake pkg-config openssl boost mysql libsodium readline
  - If occured error "rl_xxxx", try :
   ```
   brew link --force readline
+  ```
+
+### protobuf (version >= 3.3.0)
+ - Test protobuf version :
+  ```
+  protoc --version
   ```
 
 ### MacOSX Build
