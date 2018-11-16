@@ -2598,8 +2598,7 @@ Options:
  2. If key is locked, [unlockkey](#unlockkey)
  3. If no public key address, [getpubkeyaddress](#getpubkeyaddress)
  4. Create fork data： [makeorigin](#makeorigin), will return a new fork origin `block hash` and a `data`
- 5. Create fork template: [Create template](#create-template)(*type* = "fork", *fork* = `block hash` from step 4), will return a `template id`
- 6. Get fork template address: [gettemplateaddress](#gettemplateaddress)(*tid* = `template id` from step 5), will return a **template address**
+ 5. Create fork template: [Create template](#create-template)(*type* = "fork", *fork* = `block hash` from step 4), will return a `template address`
  7. Create transaction: [Create Transaction](#create-transaction) by Step by step mode(*to* = `template address` in step 6, *data* = `data` from step 4)
 
 ##### [Back to top](#introduction)
