@@ -1634,7 +1634,7 @@ If (offset) >= 0,returns up to (count) most recent transactions skipping the fir
 ### sendfrom
 **Usage:**
 ```
-        sendfrom <"from"> <"to"> <$amount$> ($txfee$) (-f="fork")
+        sendfrom <"from"> <"to"> <$amount$> ($txfee$) (-f="fork") (-d="data")
 
 <amount> and <txfee> are real and rounded to the nearest 0.000001
 Returns transaction id
@@ -1646,6 +1646,7 @@ Returns transaction id
  $amount$                       (double, required) amount
  $txfee$                        (double, optional) transaction fee
  -f="fork"                      (string, optional) fork hash
+ -d="data"                      (string, optional) output data
 ```
 **Request:**
 ```
@@ -1655,7 +1656,8 @@ Returns transaction id
    "to": "",                    (string, required) to address
    "amount": 0.0,               (double, required) amount
    "txfee": 0.0,                (double, optional) transaction fee
-   "fork": ""                   (string, optional) fork hash
+   "fork": "",                  (string, optional) fork hash
+   "data": ""                   (string, optional) output data
  }
 ```
 **Response:**
@@ -2599,6 +2601,6 @@ Options:
  3. If no public key address, [getpubkeyaddress](#getpubkeyaddress)
  4. Create fork data： [makeorigin](#makeorigin), will return a new fork origin `block hash` and a `data`
  5. Create fork template: [Create template](#create-template)(*type* = "fork", *fork* = `block hash` from step 4), will return a `template address`
- 7. Create transaction: [Create Transaction](#create-transaction) by Step by step mode(*to* = `template address` in step 6, *data* = `data` from step 4)
+6. Create transaction: [Create Transaction](#create-transaction)(*to* = `template address` in step 5, *data* = `data` from step 4)
 
 ##### [Back to top](#introduction)
