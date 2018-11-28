@@ -1034,6 +1034,21 @@ message GetBlocksRet
 }
 ```
 
+#### 超级节点的Event定义
+
+- CFkEventUpdateForkState
+- CFkEventSendTxNotice
+- CFkEventSendBlockNotice
+- CFkEventSendTx
+- CFkEventSendBlock
+
+1. CFkEventUpdateForkState对应的是updateforkstate DBP RPC映射到Virtual Peer Net的事件。 事件的payload是（forkhash，lastheight，lastblockhash）
+2. CFkEventSendTxNotice对应的是sendtxnotice DBP RPC映射到Virtual Peer Net的事件。   事件的payload是（forkHash， txHash）
+3. CFkEventSendBlockNotice对应的是sendblocknotice DBP RPC映射到Virtual Peer Net的事件。 事件的payload是（forkHash， height，blockHash）
+4. CFkEventSendTx对应的是sendtx DBP RPC映射到Virtual Peer Net的事件。 事件的payload是（CTransaction）
+5. CFkEventSendBlock对应的是sendblock DBP RPC映射到Virtual Peer Net的事件。事件的payload是（CBlockEx）
+
+
 ## 修改记录
 
 | 日期       | 版本 | 内容                                   | 修改人   |
@@ -1044,5 +1059,6 @@ message GetBlocksRet
 | 2018-10-11 | 1    | 完整支持LWS                            | Gao Chun |
 | 2018-10-11 | 1.1  | pre1 添加超级节点socket api            | Gao Chun |
 | 2018-11-01 | 1.2  | pre2 超级节点协议第二种方案            | Gao Chun |
+| 2018-11-28 | 1.3  | pre3 超级节点虚拟Peernet相关的Event定义            | Shaohan Chen |
 
 *说明：实际的协议实现过程中应采用协议的整数版本。*
