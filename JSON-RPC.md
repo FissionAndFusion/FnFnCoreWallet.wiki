@@ -2600,7 +2600,15 @@ Options:
  2. If key is locked, [unlockkey](#unlockkey)
  3. If no public key address, [getpubkeyaddress](#getpubkeyaddress)
  4. Create fork data： [makeorigin](#makeorigin), will return a new fork origin `block hash` and a `data`
- 5. Create fork template: [Create template](#create-template)(*type* = "fork", *fork* = `block hash` from step 4), will return a `template address`
-6. Create transaction: [Create Transaction](#create-transaction)(*to* = `template address` in step 5, *data* = `data` from step 4)
+ 5. Create fork template: [Create template](#create-template)(*type* = "fork", *fork* = `block hash` in step 4), will return a `template address`
+6. Create transaction: [Create Transaction](#create-transaction)(*to* = `template address` in step 5, *data* = `data` in step 4)
+
+### Create DPOS
+ 1. If no key, [Create Key](#create-key)
+ 2. If key is locked, [unlockkey](#unlockkey)
+ 3. If no public key address, [getpubkeyaddress](#getpubkeyaddress)
+ 4. In `multiverse.conf` or your custom config file, set *mpvsskey* = `private key`, *mpvssaddress* = `pubkey address`
+ 5. Create delegate template: [Create template](#create-template)(*type* = "delegate", *delegate* = `public key` of *mpvsskey* in step 4, *owner* = `pubkey address` of *mpvssaddress* in step 4), will return a `template address`
+6. Create transaction: [Create Transaction](#create-transaction)(*to*=`template address` in step 5, *amount* >= 2% of 745000000)
 
 ##### [Back to top](#introduction)
