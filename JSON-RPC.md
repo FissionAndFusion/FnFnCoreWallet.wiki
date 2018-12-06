@@ -74,18 +74,18 @@ List commands, or get help for a command.
 ```
 **Arguments:**
 ```
- "command"                      (string, optional) command name
+ "command"                              (string, optional) command name
 ```
 **Request:**
 ```
  "param" :
  {
-   "command": ""                (string, optional) command name
+   "command": ""                        (string, optional) command name
  }
 ```
 **Response:**
 ```
- "result": "help"               (string, required) help info
+ "result": "help"                       (string, required) help info
 ```
 **Examples:**
 ```
@@ -116,7 +116,7 @@ Stop multiverse server.
 ```
 **Response:**
 ```
- "result": "result"             (string, required) stop result
+ "result": "result"                     (string, required) stop result
 ```
 **Examples:**
 ```
@@ -149,7 +149,7 @@ Get multiverse server version.
 ```
 **Response:**
 ```
- "result": "version"            (string, required) multiverse version
+ "result": "version"                    (string, required) multiverse version
 ```
 **Examples:**
 ```
@@ -182,7 +182,7 @@ Returns the number of connections to other nodes.
 ```
 **Response:**
 ```
- "result": count                (int, required) peer count
+ "result": count                        (int, required) peer count
 ```
 **Examples:**
 ```
@@ -217,18 +217,18 @@ Returns data about each connected network node.
 ```
  "result" :
    [
-     "peer":                    (object, required) 
+     "peer":                            (object, required) 
      {
-       "address": "",           (string, required) peer address
-       "services": "",          (string, required) service
-       "lastsend": 0,           (int, required) last send time
-       "lastrecv": 0,           (int, required) last receive time
-       "conntime": 0,           (int, required) active time
-       "version": "",           (string, required) version
-       "subver": "",            (string, required) sub version
-       "inbound": true|false,   (bool, required) accept multiple connection or not
-       "height": 0,             (int, required) starting height
-       "banscore": 0            (int, required) ban score
+       "address": "",                   (string, required) peer address
+       "services": "",                  (string, required) service
+       "lastsend": 0,                   (int, required) last send time
+       "lastrecv": 0,                   (int, required) last receive time
+       "conntime": 0,                   (int, required) active time
+       "version": "",                   (string, required) version
+       "subver": "",                    (string, required) sub version
+       "inbound": true|false,           (bool, required) accept multiple connection or not
+       "height": 0,                     (int, required) starting height
+       "banscore": 0                    (int, required) ban score
      }
    ]
 ```
@@ -255,18 +255,18 @@ Attempts add a node into the addnode list.
 ```
 **Arguments:**
 ```
- "node"                         (string, required) node host:port
+ "node"                                 (string, required) node host:port
 ```
 **Request:**
 ```
  "param" :
  {
-   "node": ""                   (string, required) node host:port
+   "node": ""                           (string, required) node host:port
  }
 ```
 **Response:**
 ```
- "result": "result"             (string, required) add node result
+ "result": "result"                     (string, required) add node result
 ```
 **Examples:**
 ```
@@ -278,7 +278,7 @@ Attempts add a node into the addnode list.
 ```
 **Errors:**
 ```
-	none
+* {"code":-206,"message":"Failed to add node."}
 ```
 ##### [Back to top](#commands)
 ---
@@ -291,18 +291,18 @@ Attempts remove a node from the addnode list.
 ```
 **Arguments:**
 ```
- "node"                         (string, required) node host:port
+ "node"                                 (string, required) node host:port
 ```
 **Request:**
 ```
  "param" :
  {
-   "node": ""                   (string, required) node host:port
+   "node": ""                           (string, required) node host:port
  }
 ```
 **Response:**
 ```
- "result": "result"             (string, required) remove node result
+ "result": "result"                     (string, required) remove node result
 ```
 **Examples:**
 ```
@@ -314,7 +314,7 @@ Attempts remove a node from the addnode list.
 ```
 **Errors:**
 ```
-	none
+* {"code":-206,"message":"Failed to remove node."}
 ```
 ##### [Back to top](#commands)
 ---
@@ -335,7 +335,7 @@ Returns the number of forks.
 ```
 **Response:**
 ```
- "result": count                (int, required) fork count
+ "result": count                        (int, required) fork count
 ```
 **Examples:**
 ```
@@ -370,15 +370,15 @@ Returns the list of forks.
 ```
  "result" :
    [
-     "profile":                 (object, required) fork profile info
+     "profile":                         (object, required) fork profile info
      {
-       "fork": "",              (string, required) fork id with hex system
-       "name": "",              (string, required) fork name
-       "symbol": "",            (string, required) fork symbol
-       "isolated": true|false,  (bool, required) is isolated
-       "private": true|false,   (bool, required) is private
-       "enclosed": true|false,  (bool, required) is enclosed
-       "owner": ""              (string, required) owner's address
+       "fork": "",                      (string, required) fork id with hex system
+       "name": "",                      (string, required) fork name
+       "symbol": "",                    (string, required) fork symbol
+       "isolated": true|false,          (bool, required) is isolated
+       "private": true|false,           (bool, required) is private
+       "enclosed": true|false,          (bool, required) is enclosed
+       "owner": ""                      (string, required) owner's address
      }
    ]
 ```
@@ -405,13 +405,13 @@ Returns the list of ancestry and subline.
 ```
 **Arguments:**
 ```
- -f="fork"                      (string, optional) fork hash
+ -f="fork"                              (string, optional) fork hash
 ```
 **Request:**
 ```
  "param" :
  {
-   "fork": ""                   (string, optional) fork hash
+   "fork": ""                           (string, optional) fork hash
  }
 ```
 **Response:**
@@ -419,17 +419,17 @@ Returns the list of ancestry and subline.
  "result" :
  {
    [
-     "ancestry":                (object, required) ancestry
+     "ancestry":                        (object, required) ancestry
      {
-       "parent": "",            (string, required) parent fork hash
-       "height": 0              (int, required) parent origin height
+       "parent": "",                    (string, required) parent fork hash
+       "height": 0                      (int, required) parent origin height
      }
    ]
    [
-     "subline":                 (object, required) subline
+     "subline":                         (object, required) subline
      {
-       "sub": "",               (string, required) sub fork hash
-       "height": 0              (int, required) sub origin height
+       "sub": "",                       (string, required) sub fork hash
+       "height": 0                      (int, required) sub origin height
      }
    ]
  }
@@ -450,7 +450,7 @@ Returns the list of ancestry and subline.
 ```
 **Errors:**
 ```
-	none
+* {"code":-6,"message":"Unknown fork."}
 ```
 ##### [Back to top](#commands)
 ---
@@ -463,21 +463,21 @@ Returns the location with given block.
 ```
 **Arguments:**
 ```
- "block"                        (string, required) block hash
+ "block"                                (string, required) block hash
 ```
 **Request:**
 ```
  "param" :
  {
-   "block": ""                  (string, required) block hash
+   "block": ""                          (string, required) block hash
  }
 ```
 **Response:**
 ```
  "result" :
  {
-   "fork": "",                  (string, required) fork hash
-   "height": 0                  (int, required) block height
+   "fork": "",                          (string, required) fork hash
+   "height": 0                          (int, required) block height
  }
 ```
 **Examples:**
@@ -490,7 +490,7 @@ Returns the location with given block.
 ```
 **Errors:**
 ```
-	none
+* {"code":-6,"message":"Unknown block."}
 ```
 ##### [Back to top](#commands)
 ---
@@ -503,18 +503,18 @@ Returns the number of blocks in the given fork, includes extended block and vaca
 ```
 **Arguments:**
 ```
- -f="fork"                      (string, optional) fork hash
+ -f="fork"                              (string, optional) fork hash
 ```
 **Request:**
 ```
  "param" :
  {
-   "fork": ""                   (string, optional) fork hash
+   "fork": ""                           (string, optional) fork hash
  }
 ```
 **Response:**
 ```
- "result": count                (int, required) block count
+ "result": count                        (int, required) block count
 ```
 **Examples:**
 ```
@@ -546,22 +546,22 @@ First of the list is the main block hash, others are extended blocks hash in ord
 ```
 **Arguments:**
 ```
- height                         (int, required) block height
- -f="fork"                      (string, optional) fork hash
+ height                                 (int, required) block height
+ -f="fork"                              (string, optional) fork hash
 ```
 **Request:**
 ```
  "param" :
  {
-   "height": 0,                 (int, required) block height
-   "fork": ""                   (string, optional) fork hash
+   "height": 0,                         (int, required) block height
+   "fork": ""                           (string, optional) fork hash
  }
 ```
 **Response:**
 ```
  "result" :
    [
-     "hash": ""                 (string, required) one block hash
+     "hash": ""                         (string, required) one block hash
    ]
 ```
 **Examples:**
@@ -576,7 +576,7 @@ First of the list is the main block hash, others are extended blocks hash in ord
 ```
 **Errors:**
 ```
-	none
+* {"code":-6,"message":"Block number out of range."}
 ```
 ##### [Back to top](#commands)
 ---
@@ -589,30 +589,30 @@ Returns details of a block with given block-hash.
 ```
 **Arguments:**
 ```
- "block"                        (string, required) block hash
+ "block"                                (string, required) block hash
 ```
 **Request:**
 ```
  "param" :
  {
-   "block": ""                  (string, required) block hash
+   "block": ""                          (string, required) block hash
  }
 ```
 **Response:**
 ```
  "result" :
  {
-   "hash": "",                  (string, required) block hash
-   "version": 0,                (uint, required) version
-   "type": "",                  (string, required) block type
-   "time": 0,                   (uint, required) block time
-   "fork": "",                  (string, required) fork hash
-   "height": 0,                 (uint, required) block height
-   "txmint": "",                (string, required) transaction mint hash
+   "hash": "",                          (string, required) block hash
+   "version": 0,                        (uint, required) version
+   "type": "",                          (string, required) block type
+   "time": 0,                           (uint, required) block time
+   "fork": "",                          (string, required) fork hash
+   "height": 0,                         (uint, required) block height
+   "txmint": "",                        (string, required) transaction mint hash
    [
-     "tx": ""                   (string, required) transaction hash
+     "tx": ""                           (string, required) transaction hash
    ]
-   "prev": ""                   (string, optional) previous block hash
+   "prev": ""                           (string, optional) previous block hash
  }
 ```
 **Examples:**
@@ -625,7 +625,7 @@ Returns details of a block with given block-hash.
 ```
 **Errors:**
 ```
-	none
+* {"code":-6,"message":"Unknown block."}
 ```
 ##### [Back to top](#commands)
 ---
@@ -639,15 +639,15 @@ Otherwise,returns all transaction ids and sizes in memory pool for given fork.
 ```
 **Arguments:**
 ```
- -f="fork"                      (string, optional) fork hash
- -d|-nod*detail*                (bool, optional, default=false) get detail or not
+ -f="fork"                              (string, optional) fork hash
+ -d|-nod*detail*                        (bool, optional, default=false) get detail or not
 ```
 **Request:**
 ```
  "param" :
  {
-   "fork": "",                  (string, optional) fork hash
-   "detail": true|false         (bool, optional, default=false) get detail or not
+   "fork": "",                          (string, optional) fork hash
+   "detail": true|false                 (bool, optional, default=false) get detail or not
  }
 ```
 **Response:**
@@ -655,15 +655,15 @@ Otherwise,returns all transaction ids and sizes in memory pool for given fork.
  "result" :
  {
    (if "detail" is false)
-   "count": 0,                  (uint, optional) transaction pool count
+   "count": 0,                          (uint, optional) transaction pool count
    (if "detail" is false)
-   "size": 0,                   (uint, optional) transaction total size
+   "size": 0,                           (uint, optional) transaction total size
    (if "detail" is true)
    [
-     "pool":                    (object, required) pool struct
+     "pool":                            (object, required) pool struct
      {
-       "hex": "",               (string, required) tx pool hex
-       "size": 0                (uint, required) tx pool size
+       "hex": "",                       (string, required) tx pool hex
+       "size": 0                        (uint, required) tx pool size
      }
    ]
  }
@@ -691,18 +691,18 @@ Removes tx whose id is <txid> from txpool.
 ```
 **Arguments:**
 ```
- "txid"                         (string, required) transaction hash
+ "txid"                                 (string, required) transaction hash
 ```
 **Request:**
 ```
  "param" :
  {
-   "txid": ""                   (string, required) transaction hash
+   "txid": ""                           (string, required) transaction hash
  }
 ```
 **Response:**
 ```
- "result": "result"             (string, required) remove tx result
+ "result": "result"                     (string, required) remove tx result
 ```
 **Examples:**
 ```
@@ -714,7 +714,7 @@ Removes tx whose id is <txid> from txpool.
 ```
 **Errors:**
 ```
-	none
+* {"code":-6,"message":"This transaction is not in tx pool."}
 ```
 ##### [Back to top](#commands)
 ---
@@ -727,19 +727,19 @@ Get transaction info
 ```
 **Arguments:**
 ```
- "txid"                         (string, required) transaction hash
- -s|-nos*serialized*            (bool, optional, default=false) If serialized=0, returns an Object with information about <txid>.
-                                If serialized is non-zero, returns a string that is
-                                serialized, hex-encoded data for <txid>.
+ "txid"                                 (string, required) transaction hash
+ -s|-nos*serialized*                    (bool, optional, default=false) If serialized=0, returns an Object with information about <txid>.
+                                        If serialized is non-zero, returns a string that is
+                                        serialized, hex-encoded data for <txid>.
 ```
 **Request:**
 ```
  "param" :
  {
-   "txid": "",                  (string, required) transaction hash
-   "serialized": true|false     (bool, optional, default=false) If serialized=0, returns an Object with information about <txid>.
-                                If serialized is non-zero, returns a string that is
-                                serialized, hex-encoded data for <txid>.
+   "txid": "",                          (string, required) transaction hash
+   "serialized": true|false             (bool, optional, default=false) If serialized=0, returns an Object with information about <txid>.
+                                        If serialized is non-zero, returns a string that is
+                                        serialized, hex-encoded data for <txid>.
  }
 ```
 **Response:**
@@ -747,29 +747,29 @@ Get transaction info
  "result" :
  {
    (if "serialized" is true)
-   "serialization": "",         (string, optional) transaction hex data
+   "serialization": "",                 (string, optional) transaction hex data
    (if "serialized" is false)
-   "transaction":               (object, optional) transaction data
+   "transaction":                       (object, optional) transaction data
    {
-     "txid": "",                (string, required) transaction hash
-     "version": 0,              (uint, required) version
-     "type": "",                (string, required) transaction type
-     "lockuntil": 0,            (uint, required) unlock time
-     "anchor": "",              (string, required) anchor hash
+     "txid": "",                        (string, required) transaction hash
+     "version": 0,                      (uint, required) version
+     "type": "",                        (string, required) transaction type
+     "lockuntil": 0,                    (uint, required) unlock time
+     "anchor": "",                      (string, required) anchor hash
      [
-       "vin":                   (object, required) vin struct
+       "vin":                           (object, required) vin struct
        {
-         "txid": "",            (string, required) pre-vout transaction hash
-         "vout": 0              (uint, required) pre-vout number
+         "txid": "",                    (string, required) pre-vout transaction hash
+         "vout": 0                      (uint, required) pre-vout number
        }
      ]
-     "sendto": "",              (string, required) send to address
-     "amount": 0.0,             (double, required) amount
-     "txfee": 0.0,              (double, required) transaction fee
-     "data": "",                (string, required) data
-     "sig": "",                 (string, required) sign
-     "fork": "",                (string, required) fork hash
-     "confirmations": 0         (int, optional) confirmations
+     "sendto": "",                      (string, required) send to address
+     "amount": 0.0,                     (double, required) amount
+     "txfee": 0.0,                      (double, required) transaction fee
+     "data": "",                        (string, required) data
+     "sig": "",                         (string, required) sign
+     "fork": "",                        (string, required) fork hash
+     "confirmations": 0                 (int, optional) confirmations
    }
  }
 ```
@@ -789,7 +789,7 @@ Get transaction info
 ```
 **Errors:**
 ```
-	none
+* {"code":-6,"message":"No information available about transaction."}
 ```
 ##### [Back to top](#commands)
 ---
@@ -802,18 +802,18 @@ Submits raw transaction (serialized, hex-encoded) to local node and network.
 ```
 **Arguments:**
 ```
- "txdata"                       (string, required) transaction binary data
+ "txdata"                               (string, required) transaction binary data
 ```
 **Request:**
 ```
  "param" :
  {
-   "txdata": ""                 (string, required) transaction binary data
+   "txdata": ""                         (string, required) transaction binary data
  }
 ```
 **Response:**
 ```
- "result": "data"               (string, required) transaction raw data
+ "result": "data"                       (string, required) transaction raw data
 ```
 **Examples:**
 ```
@@ -839,28 +839,28 @@ Returns the number of height in the given fork.
 ```
 **Arguments:**
 ```
- -f="fork"                      (string, optional) fork hash
+ -f="fork"                              (string, optional) fork hash
 ```
 **Request:**
 ```
  "param" :
  {
-   "fork": ""                   (string, optional) fork hash
+   "fork": ""                           (string, optional) fork hash
  }
 ```
 **Response:**
 ```
- "result": height               (int, required) fork height
+ "result": height                       (int, required) fork height
 ```
 **Examples:**
 ```
->> multiverse-cli getblockcount
+>> multiverse-cli getforkheight
 << 32081
 
->> curl -d '{"id":4,"method":"getblockcount","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+>> curl -d '{"id":4,"method":"getforkheight","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
 << {"id":4,"jsonrpc":"2.0","result":32081}
 
->> multiverse-cli getblockcount -f=a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0
+>> multiverse-cli getforkheight -f=a63d6f9d8055dc1bd7799593fb46ddc1b4e4519bd049e8eba1a0806917dcafc0
 ```
 **Errors:**
 ```
@@ -887,10 +887,10 @@ Returns Object that has pubkey as keys, associated status as values.
 ```
  "result" :
    [
-     "pubkey":                  (object, required) public key info
+     "pubkey":                          (object, required) public key info
      {
-       "key": "",               (string, required) public key with hex system
-       "info": ""               (string, required) key other info
+       "key": "",                       (string, required) public key with hex system
+       "info": ""                       (string, required) key other info
      }
    ]
 ```
@@ -917,18 +917,18 @@ Returns a new pubkey for receiving payments.
 ```
 **Arguments:**
 ```
- "passphrase"                   (string, required) passphrase
+ "passphrase"                           (string, required) passphrase
 ```
 **Request:**
 ```
  "param" :
  {
-   "passphrase": ""             (string, required) passphrase
+   "passphrase": ""                     (string, required) passphrase
  }
 ```
 **Response:**
 ```
- "result": "pubkey"             (string, required) public key
+ "result": "pubkey"                     (string, required) public key
 ```
 **Examples:**
 ```
@@ -954,22 +954,22 @@ Changes the passphrase for <oldpassphrase> to <passphrase>
 ```
 **Arguments:**
 ```
- "pubkey"                       (string, required) public key
- -new="passphrase"              (string, required) passphrase of key
- -old="oldpassphrase"           (string, required) old passphrase of key
+ "pubkey"                               (string, required) public key
+ -new="passphrase"                      (string, required) passphrase of key
+ -old="oldpassphrase"                   (string, required) old passphrase of key
 ```
 **Request:**
 ```
  "param" :
  {
-   "pubkey": "",                (string, required) public key
-   "passphrase": "",            (string, required) passphrase of key
-   "oldpassphrase": ""          (string, required) old passphrase of key
+   "pubkey": "",                        (string, required) public key
+   "passphrase": "",                    (string, required) passphrase of key
+   "oldpassphrase": ""                  (string, required) old passphrase of key
  }
 ```
 **Response:**
 ```
- "result": "result"             (string, required) encrypt key result
+ "result": "result"                     (string, required) encrypt key result
 ```
 **Examples:**
 ```
@@ -1000,18 +1000,18 @@ before being able to call any methods which require the key to be unlocked.
 ```
 **Arguments:**
 ```
- "pubkey"                       (string, required) pubkey or pubkey address
+ "pubkey"                               (string, required) pubkey or pubkey address
 ```
 **Request:**
 ```
  "param" :
  {
-   "pubkey": ""                 (string, required) pubkey or pubkey address
+   "pubkey": ""                         (string, required) pubkey or pubkey address
  }
 ```
 **Response:**
 ```
- "result": "result"             (string, required) lock key result
+ "result": "result"                     (string, required) lock key result
 ```
 **Examples:**
 ```
@@ -1040,22 +1040,22 @@ before being able to call any methods which require the key to be locked.
 ```
 **Arguments:**
 ```
- "pubkey"                       (string, required) pubkey or pubkey address
- "passphrase"                   (string, required) passphrase
- -t=timeout                     (int, optional) auto unlock timeout
+ "pubkey"                               (string, required) pubkey or pubkey address
+ "passphrase"                           (string, required) passphrase
+ -t=timeout                             (int, optional) auto unlock timeout
 ```
 **Request:**
 ```
  "param" :
  {
-   "pubkey": "",                (string, required) pubkey or pubkey address
-   "passphrase": "",            (string, required) passphrase
-   "timeout": 0                 (int, optional) auto unlock timeout
+   "pubkey": "",                        (string, required) pubkey or pubkey address
+   "passphrase": "",                    (string, required) passphrase
+   "timeout": 0                         (int, optional) auto unlock timeout
  }
 ```
 **Response:**
 ```
- "result": "result"             (string, required) unlock key result
+ "result": "result"                     (string, required) unlock key result
 ```
 **Examples:**
 ```
@@ -1089,20 +1089,20 @@ Adds a private key (as returned by dumpprivkey) to your wallet.
 ```
 **Arguments:**
 ```
- "privkey"                      (string, required) private key
- "passphrase"                   (string, required) passphrase
+ "privkey"                              (string, required) private key
+ "passphrase"                           (string, required) passphrase
 ```
 **Request:**
 ```
  "param" :
  {
-   "privkey": "",               (string, required) private key
-   "passphrase": ""             (string, required) passphrase
+   "privkey": "",                       (string, required) private key
+   "passphrase": ""                     (string, required) passphrase
  }
 ```
 **Response:**
 ```
- "result": "pubkey"             (string, required) public key with hex number system
+ "result": "pubkey"                     (string, required) public key with hex number system
 ```
 **Examples:**
 ```
@@ -1131,18 +1131,18 @@ Reveals the serialized key corresponding to <pubkey>.
 ```
 **Arguments:**
 ```
- "pubkey"                       (string, required) public key data
+ "pubkey"                               (string, required) public key data
 ```
 **Request:**
 ```
  "param" :
  {
-   "pubkey": ""                 (string, required) public key data
+   "pubkey": ""                         (string, required) public key data
  }
 ```
 **Response:**
 ```
- "result": "pubkey"             (string, required) public key with hex number system
+ "result": "pubkey"                     (string, required) public key with hex number system
 ```
 **Examples:**
 ```
@@ -1171,18 +1171,18 @@ Reveals the serialized key corresponding to <pubkey>.
 ```
 **Arguments:**
 ```
- "pubkey"                       (string, required) public key
+ "pubkey"                               (string, required) public key
 ```
 **Request:**
 ```
  "param" :
  {
-   "pubkey": ""                 (string, required) public key
+   "pubkey": ""                         (string, required) public key
  }
 ```
 **Response:**
 ```
- "result": "pubkey"             (string, required) public key with binary system
+ "result": "pubkey"                     (string, required) public key with binary system
 ```
 **Examples:**
 ```
@@ -1208,58 +1208,58 @@ Returns encoded address for the given template id.
 ```
 **Arguments:**
 ```
- "type"                         (string, required) template type
-  (if type is "delegate")
- {delegate}                     (object, required) a delegate template
-  (if type is "fork")
- {fork}                         (object, required) a new fork template
-  (if type is "mint")
- {mint}                         (object, required) a mint template
-  (if type is "multisig")
- {multisig}                     (object, required) a multiple sign template
-  (if type is "weighted")
- {weighted}                     (object, required) a weighted multiple sign template
+ "type"                                 (string, required) template type
+  (if "type" is "delegate")
+ {delegate}                             (object, required) a delegate template
+  (if "type" is "fork")
+ {fork}                                 (object, required) a new fork template
+  (if "type" is "mint")
+ {mint}                                 (object, required) a mint template
+  (if "type" is "multisig")
+ {multisig}                             (object, required) a multiple sign template
+  (if "type" is "weighted")
+ {weighted}                             (object, required) a weighted multiple sign template
 ```
 **Request:**
 ```
  "param" :
  {
-   "type": "",                  (string, required) template type
+   "type": "",                          (string, required) template type
    (if "type" is "delegate")
-   "delegate":                  (object, required) a delegate template
+   "delegate":                          (object, required) a delegate template
    {
-     "delegate": "",            (string, required) delegate public key
-     "owner": ""                (string, required) owner address
+     "delegate": "",                    (string, required) delegate public key
+     "owner": ""                        (string, required) owner address
    }
    (if "type" is "fork")
-   "fork":                      (object, required) a new fork template
+   "fork":                              (object, required) a new fork template
    {
-     "redeem": "",              (string, required) redeem address
-     "fork": ""                 (string, required) fork hash
+     "redeem": "",                      (string, required) redeem address
+     "fork": ""                         (string, required) fork hash
    }
    (if "type" is "mint")
-   "mint":                      (object, required) a mint template
+   "mint":                              (object, required) a mint template
    {
-     "mint": "",                (string, required) mint public key
-     "spent": ""                (string, required) spent address
+     "mint": "",                        (string, required) mint public key
+     "spent": ""                        (string, required) spent address
    }
    (if "type" is "multisig")
-   "multisig":                  (object, required) a multiple sign template
+   "multisig":                          (object, required) a multiple sign template
    {
-     "required": 0,             (int, required) required weight > 0
+     "required": 0,                     (int, required) required weight > 0
      [
-       "key": ""                (string, required) public key
+       "key": ""                        (string, required) public key
      ]
    }
    (if "type" is "weighted")
-   "weighted":                  (object, required) a weighted multiple sign template
+   "weighted":                          (object, required) a weighted multiple sign template
    {
-     "required": 0,             (int, required) required weight
+     "required": 0,                     (int, required) required weight
      [
-       "pubkey":                (object, required) public key
+       "pubkey":                        (object, required) public key
        {
-         "key": "",             (string, required) public key
-         "weight": 0            (int, required) weight
+         "key": "",                     (string, required) public key
+         "weight": 0                    (int, required) weight
        }
      ]
    }
@@ -1267,7 +1267,7 @@ Returns encoded address for the given template id.
 ```
 **Response:**
 ```
- "result": "address"            (string, required) address of template
+ "result": "address"                    (string, required) address of template
 ```
 **Examples:**
 ```
@@ -1306,18 +1306,18 @@ Returns encoded address for the given template.
 ```
 **Arguments:**
 ```
- "data"                         (string, required) template data
+ "data"                                 (string, required) template data
 ```
 **Request:**
 ```
  "param" :
  {
-   "data": ""                   (string, required) template data
+   "data": ""                           (string, required) template data
  }
 ```
 **Response:**
 ```
- "result": "address"            (string, required) address of template
+ "result": "address"                    (string, required) address of template
 ```
 **Examples:**
 ```
@@ -1345,18 +1345,18 @@ Returns encoded address for the given template.
 ```
 **Arguments:**
 ```
- "address"                      (string, required) template address
+ "address"                              (string, required) template address
 ```
 **Request:**
 ```
  "param" :
  {
-   "address": ""                (string, required) template address
+   "address": ""                        (string, required) template address
  }
 ```
 **Response:**
 ```
- "result": "data"               (string, required) data of template
+ "result": "data"                       (string, required) data of template
 ```
 **Examples:**
 ```
@@ -1382,70 +1382,70 @@ Return information about <address>.
 ```
 **Arguments:**
 ```
- "address"                      (string, required) wallet address
+ "address"                              (string, required) wallet address
 ```
 **Request:**
 ```
  "param" :
  {
-   "address": ""                (string, required) wallet address
+   "address": ""                        (string, required) wallet address
  }
 ```
 **Response:**
 ```
  "result" :
  {
-   "isvalid": true|false,       (bool, required) is valid
+   "isvalid": true|false,               (bool, required) is valid
    (if "isvalid" is true)
-   "addressdata":               (object, required) address data
+   "addressdata":                       (object, required) address data
    {
-     "address": "",             (string, required) wallet address
-     "ismine": true|false,      (bool, required) is mine
-     "type": "",                (string, required) type, pubkey or template
+     "address": "",                     (string, required) wallet address
+     "ismine": true|false,              (bool, required) is mine
+     "type": "",                        (string, required) type, pubkey or template
      (if "type" is "pubkey")
-     "pubkey": "",              (string, required) public key
+     "pubkey": "",                      (string, required) public key
      (if "type" is "template")
-     "template": "",            (string, required) template type name
-     (if "ismine" is true)
-     "templatedata":            (object, required) template data
+     "template": "",                    (string, required) template type name
+     (if "type" is "template" && "ismine" is true)
+     "templatedata":                    (object, required) template data
      {
-       "type": "",              (string, required) template type
-       "hex": "",               (string, required) temtplate data
+       "type": "",                      (string, required) template type
+       "hex": "",                       (string, required) temtplate data
        (if "type" is "delegate")
-       "delegate":              (object, required) delegate template struct
+       "delegate":                      (object, required) delegate template struct
        {
-         "delegate": "",        (string, required) delegate public key
-         "owner": ""            (string, required) owner address
+         "delegate": "",                (string, required) delegate public key
+         "owner": ""                    (string, required) owner address
        }
        (if "type" is "fork")
-       "fork":                  (object, required) fork template struct
+       "fork":                          (object, required) fork template struct
        {
-         "redeem": "",          (string, required) redeem address
-         "fork": ""             (string, required) fork hash
+         "redeem": "",                  (string, required) redeem address
+         "fork": ""                     (string, required) fork hash
        }
        (if "type" is "mint")
-       "mint":                  (object, required) mint template struct
+       "mint":                          (object, required) mint template struct
        {
-         "mint": "",            (string, required) mint public key
-         "spent": ""            (string, required) spent address
+         "mint": "",                    (string, required) mint public key
+         "spent": ""                    (string, required) spent address
        }
        (if "type" is "multisig")
-       "multisig":              (object, required) multisig template struct
+       "multisig":                      (object, required) multisig template struct
        {
-         "sigsrequired": 0,     (int, required) required weight
+         "sigsrequired": 0,             (int, required) required weight
          [
-           "key": ""            (string, required) public key
+           "key": ""                    (string, required) public key
          ]
        }
        (if "type" is "weighted")
-       "weighted":              (object, required) weighted template struct
+       "weighted":                      (object, required) weighted template struct
        {
-         "sigsrequired": 0,     (int, required) required weight
+         "sigsrequired": 0,             (int, required) required weight
          [
-           "pubkey":            (object, required) public key
+           "pubkey":                    (object, required) public key
            {
-             "key": "",         (string, required) public key
-             "weight": 0        (int, required) weight
+             "key": "",                 (string, required) public key
+             "weight": 0                (int, required) weight
            }
          ]
        }
@@ -1483,18 +1483,18 @@ If (address) is specified, resync wallet's tx for the address.
 ```
 **Arguments:**
 ```
- "address"                      (string, optional) tx address
+ "address"                              (string, optional) tx address
 ```
 **Request:**
 ```
  "param" :
  {
-   "address": ""                (string, optional) tx address
+   "address": ""                        (string, optional) tx address
  }
 ```
 **Response:**
 ```
- "result": "result"             (string, required) resync wallet result
+ "result": "result"                     (string, required) resync wallet result
 ```
 **Examples:**
 ```
@@ -1524,27 +1524,27 @@ If (address) is specified, returns the balance in the address.
 ```
 **Arguments:**
 ```
- -f="fork"                      (string, optional) fork hash
- -a="address"                   (string, optional) wallet address
+ -f="fork"                              (string, optional) fork hash
+ -a="address"                           (string, optional) wallet address
 ```
 **Request:**
 ```
  "param" :
  {
-   "fork": "",                  (string, optional) fork hash
-   "address": ""                (string, optional) wallet address
+   "fork": "",                          (string, optional) fork hash
+   "address": ""                        (string, optional) wallet address
  }
 ```
 **Response:**
 ```
  "result" :
    [
-     "balance":                 (object, required) balance info
+     "balance":                         (object, required) balance info
      {
-       "address": "",           (string, required) wallet address
-       "avail": 0.0,            (double, required) balance available amount
-       "locked": 0.0,           (double, required) locked amount
-       "unconfirmed": 0.0       (double, required) unconfirmed amount
+       "address": "",                   (string, required) wallet address
+       "avail": 0.0,                    (double, required) balance available amount
+       "locked": 0.0,                   (double, required) locked amount
+       "unconfirmed": 0.0               (double, required) unconfirmed amount
      }
    ]
 ```
@@ -1578,33 +1578,33 @@ If (offset) >= 0,returns up to (count) most recent transactions skipping the fir
 ```
 **Arguments:**
 ```
- -n=count                       (uint, optional) transaction count. If not set, return 10 tx
- -o=offset                      (int, optional) query offset. If not set, from 0
+ -n=count                               (uint, optional) transaction count. If not set, return 10 tx
+ -o=offset                              (int, optional) query offset. If not set, from 0
 ```
 **Request:**
 ```
  "param" :
  {
-   "count": 0,                  (uint, optional) transaction count. If not set, return 10 tx
-   "offset": 0                  (int, optional) query offset. If not set, from 0
+   "count": 0,                          (uint, optional) transaction count. If not set, return 10 tx
+   "offset": 0                          (int, optional) query offset. If not set, from 0
  }
 ```
 **Response:**
 ```
  "result" :
    [
-     "transaction":             (object, required) wallet transaction data
+     "transaction":                     (object, required) wallet transaction data
      {
-       "txid": "",              (string, required) transaction hash
-       "fork": "",              (string, required) fork hash
-       "type": "",              (string, required) transaction type
-       "send": true|false,      (bool, required) is from me
-       "to": "",                (string, required) to address
-       "amount": 0.0,           (double, required) transaction amount
-       "fee": 0.0,              (double, required) transaction fee
-       "lockuntil": 0,          (uint, required) lockuntil
-       "blockheight": 0,        (int, optional) block height
-       "from": ""               (string, optional) from address
+       "txid": "",                      (string, required) transaction hash
+       "fork": "",                      (string, required) fork hash
+       "type": "",                      (string, required) transaction type
+       "send": true|false,              (bool, required) is from me
+       "to": "",                        (string, required) to address
+       "amount": 0.0,                   (double, required) transaction amount
+       "fee": 0.0,                      (double, required) transaction fee
+       "lockuntil": 0,                  (uint, required) lockuntil
+       "blockheight": 0,                (int, optional) block height
+       "from": ""                       (string, optional) from address
      }
    ]
 ```
@@ -1641,28 +1641,28 @@ Returns transaction id
 ```
 **Arguments:**
 ```
- "from"                         (string, required) from address
- "to"                           (string, required) to address
- $amount$                       (double, required) amount
- $txfee$                        (double, optional) transaction fee
- -f="fork"                      (string, optional) fork hash
- -d="data"                      (string, optional) output data
+ "from"                                 (string, required) from address
+ "to"                                   (string, required) to address
+ $amount$                               (double, required) amount
+ $txfee$                                (double, optional) transaction fee
+ -f="fork"                              (string, optional) fork hash
+ -d="data"                              (string, optional) output data
 ```
 **Request:**
 ```
  "param" :
  {
-   "from": "",                  (string, required) from address
-   "to": "",                    (string, required) to address
-   "amount": 0.0,               (double, required) amount
-   "txfee": 0.0,                (double, optional) transaction fee
-   "fork": "",                  (string, optional) fork hash
-   "data": ""                   (string, optional) output data
+   "from": "",                          (string, required) from address
+   "to": "",                            (string, required) to address
+   "amount": 0.0,                       (double, required) amount
+   "txfee": 0.0,                        (double, optional) transaction fee
+   "fork": "",                          (string, optional) fork hash
+   "data": ""                           (string, optional) output data
  }
 ```
 **Response:**
 ```
- "result": "transaction"        (string, required) transaction hash
+ "result": "transaction"                (string, required) transaction hash
 ```
 **Examples:**
 ```
@@ -1698,28 +1698,28 @@ Returns serialized tx.
 ```
 **Arguments:**
 ```
- "from"                         (string, required) from address
- "to"                           (string, required) to address
- $amount$                       (double, required) amount
- $txfee$                        (double, optional) transaction fee
- -f="fork"                      (string, optional) fork hash
- -d="data"                      (string, optional) output data
+ "from"                                 (string, required) from address
+ "to"                                   (string, required) to address
+ $amount$                               (double, required) amount
+ $txfee$                                (double, optional) transaction fee
+ -f="fork"                              (string, optional) fork hash
+ -d="data"                              (string, optional) output data
 ```
 **Request:**
 ```
  "param" :
  {
-   "from": "",                  (string, required) from address
-   "to": "",                    (string, required) to address
-   "amount": 0.0,               (double, required) amount
-   "txfee": 0.0,                (double, optional) transaction fee
-   "fork": "",                  (string, optional) fork hash
-   "data": ""                   (string, optional) output data
+   "from": "",                          (string, required) from address
+   "to": "",                            (string, required) to address
+   "amount": 0.0,                       (double, required) amount
+   "txfee": 0.0,                        (double, optional) transaction fee
+   "fork": "",                          (string, optional) fork hash
+   "data": ""                           (string, optional) output data
  }
 ```
 **Response:**
 ```
- "result": "transaction"        (string, required) transaction data
+ "result": "transaction"                (string, required) transaction data
 ```
 **Examples:**
 ```
@@ -1747,21 +1747,21 @@ complete : true if transaction has a complete set of signature (false if not)
 ```
 **Arguments:**
 ```
- "txdata"                       (string, required) transaction data(hex string)
+ "txdata"                               (string, required) transaction data(hex string)
 ```
 **Request:**
 ```
  "param" :
  {
-   "txdata": ""                 (string, required) transaction data(hex string)
+   "txdata": ""                         (string, required) transaction data(hex string)
  }
 ```
 **Response:**
 ```
  "result" :
  {
-   "hex": "",                   (string, required) hex of transaction data
-   "complete": true|false       (bool, required) transaction completed or not
+   "hex": "",                           (string, required) hex of transaction data
+   "complete": true|false               (bool, required) transaction completed or not
  }
 ```
 **Examples:**
@@ -1788,20 +1788,20 @@ Sign a message with the private key of an pubkey
 ```
 **Arguments:**
 ```
- "pubkey"                       (string, required) public key
- "message"                      (string, required) message to be signed
+ "pubkey"                               (string, required) public key
+ "message"                              (string, required) message to be signed
 ```
 **Request:**
 ```
  "param" :
  {
-   "pubkey": "",                (string, required) public key
-   "message": ""                (string, required) message to be signed
+   "pubkey": "",                        (string, required) public key
+   "message": ""                        (string, required) message to be signed
  }
 ```
 **Response:**
 ```
- "result": "signature"          (string, required) signature of message
+ "result": "signature"                  (string, required) signature of message
 ```
 **Examples:**
 ```
@@ -1838,54 +1838,54 @@ List all of addresses from pub keys and template ids
 ```
  "result" :
    [
-     "addressdata":             (object, required) address data
+     "addressdata":                     (object, required) address data
      {
-       "type": "",              (string, required) type, pubkey or template
-       "address": "",           (string, required) public key or template address
+       "type": "",                      (string, required) type, pubkey or template
+       "address": "",                   (string, required) public key or template address
        (if "type" is "pubkey")
-       "pubkey": "",            (string, required) public key
+       "pubkey": "",                    (string, required) public key
        (if "type" is "template")
-       "template": "",          (string, required) template type name
+       "template": "",                  (string, required) template type name
        (if "type" is "template")
-       "templatedata":          (object, required) template data
+       "templatedata":                  (object, required) template data
        {
-         "type": "",            (string, required) template type
-         "hex": "",             (string, required) temtplate data
+         "type": "",                    (string, required) template type
+         "hex": "",                     (string, required) temtplate data
          (if "type" is "delegate")
-         "delegate":            (object, required) delegate template struct
+         "delegate":                    (object, required) delegate template struct
          {
-           "delegate": "",      (string, required) delegate public key
-           "owner": ""          (string, required) owner address
+           "delegate": "",              (string, required) delegate public key
+           "owner": ""                  (string, required) owner address
          }
          (if "type" is "fork")
-         "fork":                (object, required) fork template struct
+         "fork":                        (object, required) fork template struct
          {
-           "redeem": "",        (string, required) redeem address
-           "fork": ""           (string, required) fork hash
+           "redeem": "",                (string, required) redeem address
+           "fork": ""                   (string, required) fork hash
          }
          (if "type" is "mint")
-         "mint":                (object, required) mint template struct
+         "mint":                        (object, required) mint template struct
          {
-           "mint": "",          (string, required) mint public key
-           "spent": ""          (string, required) spent address
+           "mint": "",                  (string, required) mint public key
+           "spent": ""                  (string, required) spent address
          }
          (if "type" is "multisig")
-         "multisig":            (object, required) multisig template struct
+         "multisig":                    (object, required) multisig template struct
          {
-           "sigsrequired": 0,   (int, required) required weight
+           "sigsrequired": 0,           (int, required) required weight
            [
-             "key": ""          (string, required) public key
+             "key": ""                  (string, required) public key
            ]
          }
          (if "type" is "weighted")
-         "weighted":            (object, required) weighted template struct
+         "weighted":                    (object, required) weighted template struct
          {
-           "sigsrequired": 0,   (int, required) required weight
+           "sigsrequired": 0,           (int, required) required weight
            [
-             "pubkey":          (object, required) public key
+             "pubkey":                  (object, required) public key
              {
-               "key": "",       (string, required) public key
-               "weight": 0      (int, required) weight
+               "key": "",               (string, required) public key
+               "weight": 0              (int, required) weight
              }
            ]
          }
@@ -1916,18 +1916,18 @@ Export all of keys and templates from wallet to a specified file in json format.
 ```
 **Arguments:**
 ```
- "path"                         (string, required) save file path
+ "path"                                 (string, required) save file path
 ```
 **Request:**
 ```
  "param" :
  {
-   "path": ""                   (string, required) save file path
+   "path": ""                           (string, required) save file path
  }
 ```
 **Response:**
 ```
- "result": "result"             (string, required) export result
+ "result": "result"                     (string, required) export result
 ```
 **Examples:**
 ```
@@ -1956,18 +1956,18 @@ Import keys and templates from archived file in json format to wallet.
 ```
 **Arguments:**
 ```
- "path"                         (string, required) save file path
+ "path"                                 (string, required) save file path
 ```
 **Request:**
 ```
  "param" :
  {
-   "path": ""                   (string, required) save file path
+   "path": ""                           (string, required) save file path
  }
 ```
 **Response:**
 ```
- "result": "result"             (string, required) export result
+ "result": "result"                     (string, required) export result
 ```
 **Examples:**
 ```
@@ -2001,37 +2001,37 @@ Return hex-encoded block.
 ```
 **Arguments:**
 ```
- "prev"                         (string, required) prev block hash
- "owner"                        (string, required) owner address
- $amount$                       (double, required) amount
- "name"                         (string, required) unique fork name
- "symbol"                       (string, required) fork symbol
- $reward$                       (double, required) mint reward
- -i|-noi*isolated*              (bool, optional, default=true) is isolated
- -p|-nop*private*               (bool, optional, default=false) is private
- -e|-noe*enclosed*              (bool, optional, default=false) is enclosed
+ "prev"                                 (string, required) prev block hash
+ "owner"                                (string, required) owner address
+ $amount$                               (double, required) amount
+ "name"                                 (string, required) unique fork name
+ "symbol"                               (string, required) fork symbol
+ $reward$                               (double, required) mint reward
+ -i|-noi*isolated*                      (bool, optional, default=true) is isolated
+ -p|-nop*private*                       (bool, optional, default=false) is private
+ -e|-noe*enclosed*                      (bool, optional, default=false) is enclosed
 ```
 **Request:**
 ```
  "param" :
  {
-   "prev": "",                  (string, required) prev block hash
-   "owner": "",                 (string, required) owner address
-   "amount": 0.0,               (double, required) amount
-   "name": "",                  (string, required) unique fork name
-   "symbol": "",                (string, required) fork symbol
-   "reward": 0.0,               (double, required) mint reward
-   "isolated": true|false,      (bool, optional, default=true) is isolated
-   "private": true|false,       (bool, optional, default=false) is private
-   "enclosed": true|false       (bool, optional, default=false) is enclosed
+   "prev": "",                          (string, required) prev block hash
+   "owner": "",                         (string, required) owner address
+   "amount": 0.0,                       (double, required) amount
+   "name": "",                          (string, required) unique fork name
+   "symbol": "",                        (string, required) fork symbol
+   "reward": 0.0,                       (double, required) mint reward
+   "isolated": true|false,              (bool, optional, default=true) is isolated
+   "private": true|false,               (bool, optional, default=false) is private
+   "enclosed": true|false               (bool, optional, default=false) is enclosed
  }
 ```
 **Response:**
 ```
  "result" :
  {
-   "hash": "",                  (string, required) block hash
-   "hex": ""                    (string, required) block data hex
+   "hash": "",                          (string, required) block hash
+   "hex": ""                            (string, required) block data hex
  }
 ```
 **Examples:**
@@ -2067,22 +2067,22 @@ Verify a signed message
 ```
 **Arguments:**
 ```
- "pubkey"                       (string, required) public key
- "message"                      (string, required) message to be verified
- "sig"                          (string, required) sign
+ "pubkey"                               (string, required) public key
+ "message"                              (string, required) message to be verified
+ "sig"                                  (string, required) sign
 ```
 **Request:**
 ```
  "param" :
  {
-   "pubkey": "",                (string, required) public key
-   "message": "",               (string, required) message to be verified
-   "sig": ""                    (string, required) sign
+   "pubkey": "",                        (string, required) public key
+   "message": "",                       (string, required) message to be verified
+   "sig": ""                            (string, required) sign
  }
 ```
 **Response:**
 ```
- "result": result               (bool, required) message verified result.
+ "result": result                       (bool, required) message verified result.
 ```
 **Examples:**
 ```
@@ -2123,8 +2123,8 @@ Make a public/private key pair.
 ```
  "result" :
  {
-   "privkey": "",               (string, required) private key
-   "pubkey": ""                 (string, required) public key
+   "privkey": "",                       (string, required) private key
+   "pubkey": ""                         (string, required) public key
  }
 ```
 **Examples:**
@@ -2150,18 +2150,18 @@ Returns encoded address for the given pubkey.
 ```
 **Arguments:**
 ```
- "pubkey"                       (string, required) public key
+ "pubkey"                               (string, required) public key
 ```
 **Request:**
 ```
  "param" :
  {
-   "pubkey": ""                 (string, required) public key
+   "pubkey": ""                         (string, required) public key
  }
 ```
 **Response:**
 ```
- "result": "address"            (string, required) address of public key
+ "result": "address"                    (string, required) address of public key
 ```
 **Examples:**
 ```
@@ -2186,18 +2186,18 @@ Returns encoded address for the given template id.
 ```
 **Arguments:**
 ```
- "tid"                          (string, required) template id
+ "tid"                                  (string, required) template id
 ```
 **Request:**
 ```
  "param" :
  {
-   "tid": ""                    (string, required) template id
+   "tid": ""                            (string, required) template id
  }
 ```
 **Response:**
 ```
- "result": "address"            (string, required) address of template
+ "result": "address"                    (string, required) address of template
 ```
 **Examples:**
 ```
@@ -2222,58 +2222,58 @@ Returns encoded address for the given template id.
 ```
 **Arguments:**
 ```
- "type"                         (string, required) template type
-  (if type is "delegate")
- {delegate}                     (object, required) a delegate template
-  (if type is "fork")
- {fork}                         (object, required) a new fork template
-  (if type is "mint")
- {mint}                         (object, required) a mint template
-  (if type is "multisig")
- {multisig}                     (object, required) a multiple sign template
-  (if type is "weighted")
- {weighted}                     (object, required) a weighted multiple sign template
+ "type"                                 (string, required) template type
+  (if "type" is "delegate")
+ {delegate}                             (object, required) a delegate template
+  (if "type" is "fork")
+ {fork}                                 (object, required) a new fork template
+  (if "type" is "mint")
+ {mint}                                 (object, required) a mint template
+  (if "type" is "multisig")
+ {multisig}                             (object, required) a multiple sign template
+  (if "type" is "weighted")
+ {weighted}                             (object, required) a weighted multiple sign template
 ```
 **Request:**
 ```
  "param" :
  {
-   "type": "",                  (string, required) template type
+   "type": "",                          (string, required) template type
    (if "type" is "delegate")
-   "delegate":                  (object, required) a delegate template
+   "delegate":                          (object, required) a delegate template
    {
-     "delegate": "",            (string, required) delegate public key
-     "owner": ""                (string, required) owner address
+     "delegate": "",                    (string, required) delegate public key
+     "owner": ""                        (string, required) owner address
    }
    (if "type" is "fork")
-   "fork":                      (object, required) a new fork template
+   "fork":                              (object, required) a new fork template
    {
-     "redeem": "",              (string, required) redeem address
-     "fork": ""                 (string, required) fork hash
+     "redeem": "",                      (string, required) redeem address
+     "fork": ""                         (string, required) fork hash
    }
    (if "type" is "mint")
-   "mint":                      (object, required) a mint template
+   "mint":                              (object, required) a mint template
    {
-     "mint": "",                (string, required) mint public key
-     "spent": ""                (string, required) spent address
+     "mint": "",                        (string, required) mint public key
+     "spent": ""                        (string, required) spent address
    }
    (if "type" is "multisig")
-   "multisig":                  (object, required) a multiple sign template
+   "multisig":                          (object, required) a multiple sign template
    {
-     "required": 0,             (int, required) required weight > 0
+     "required": 0,                     (int, required) required weight > 0
      [
-       "key": ""                (string, required) public key
+       "key": ""                        (string, required) public key
      ]
    }
    (if "type" is "weighted")
-   "weighted":                  (object, required) a weighted multiple sign template
+   "weighted":                          (object, required) a weighted multiple sign template
    {
-     "required": 0,             (int, required) required weight
+     "required": 0,                     (int, required) required weight
      [
-       "pubkey":                (object, required) public key
+       "pubkey":                        (object, required) public key
        {
-         "key": "",             (string, required) public key
-         "weight": 0            (int, required) weight
+         "key": "",                     (string, required) public key
+         "weight": 0                    (int, required) weight
        }
      ]
    }
@@ -2283,8 +2283,8 @@ Returns encoded address for the given template id.
 ```
  "result" :
  {
-   "address": "",               (string, required) address of template
-   "hex": ""                    (string, required) template data hex string
+   "address": "",                       (string, required) address of template
+   "hex": ""                            (string, required) template data hex string
  }
 ```
 **Examples:**
@@ -2323,38 +2323,38 @@ Return a JSON object representing the serialized, hex-encoded transaction.
 ```
 **Arguments:**
 ```
- "txdata"                       (string, required) transaction raw data
+ "txdata"                               (string, required) transaction raw data
 ```
 **Request:**
 ```
  "param" :
  {
-   "txdata": ""                 (string, required) transaction raw data
+   "txdata": ""                         (string, required) transaction raw data
  }
 ```
 **Response:**
 ```
  "result" :
  {
-   "txid": "",                  (string, required) transaction hash
-   "version": 0,                (uint, required) version
-   "type": "",                  (string, required) transaction type
-   "lockuntil": 0,              (uint, required) unlock time
-   "anchor": "",                (string, required) anchor hash
+   "txid": "",                          (string, required) transaction hash
+   "version": 0,                        (uint, required) version
+   "type": "",                          (string, required) transaction type
+   "lockuntil": 0,                      (uint, required) unlock time
+   "anchor": "",                        (string, required) anchor hash
    [
-     "vin":                     (object, required) vin struct
+     "vin":                             (object, required) vin struct
      {
-       "txid": "",              (string, required) pre-vout transaction hash
-       "vout": 0                (uint, required) pre-vout number
+       "txid": "",                      (string, required) pre-vout transaction hash
+       "vout": 0                        (uint, required) pre-vout number
      }
    ]
-   "sendto": "",                (string, required) send to address
-   "amount": 0.0,               (double, required) amount
-   "txfee": 0.0,                (double, required) transaction fee
-   "data": "",                  (string, required) data
-   "sig": "",                   (string, required) sign
-   "fork": "",                  (string, required) fork hash
-   "confirmations": 0           (int, optional) confirmations
+   "sendto": "",                        (string, required) send to address
+   "amount": 0.0,                       (double, required) amount
+   "txfee": 0.0,                        (double, required) transaction fee
+   "data": "",                          (string, required) data
+   "sig": "",                           (string, required) sign
+   "fork": "",                          (string, required) fork hash
+   "confirmations": 0                   (int, optional) confirmations
  }
 ```
 **Examples:**
@@ -2388,29 +2388,28 @@ Otherwise, returns formatted proof-of-work parameters to work on:
 ```
 **Arguments:**
 ```
- "prev"                         (string, optional) prev block hash
+ "prev"                                 (string, optional) prev block hash
 ```
 **Request:**
 ```
  "param" :
  {
-   "prev": ""                   (string, optional) prev block hash
+   "prev": ""                           (string, optional) prev block hash
  }
 ```
 **Response:**
 ```
  "result" :
  {
-   (if "prev" is matched or block is not generated by POW)
-   "result": true|false,        (bool, optional) result
-   (if "next block" is generated by POW)
-   "work":                      (object, optional) work data
+   (if "prev" is matched)
+   "result": true|false,                (bool, optional) result
+   "work":                              (object, optional) work data
    {
-     "prevblockhash": "",       (string, required) prev block hash
-     "prevblocktime": 0,        (uint, required) prev block time
-     "algo": 0,                 (int, required) algo
-     "bits": 0,                 (int, required) bits
-     "data": ""                 (string, required) work data
+     "prevblockhash": "",               (string, required) prev block hash
+     "prevblocktime": 0,                (uint, required) prev block time
+     "algo": 0,                         (int, required) algo
+     "bits": 0,                         (int, required) bits
+     "data": ""                         (string, required) work data
    }
  }
 ```
@@ -2438,22 +2437,22 @@ Return hash of new block.
 ```
 **Arguments:**
 ```
- "data"                         (string, required) work data
- "spent"                        (string, required) spent address
- "privkey"                      (string, required) private key
+ "data"                                 (string, required) work data
+ "spent"                                (string, required) spent address
+ "privkey"                              (string, required) private key
 ```
 **Request:**
 ```
  "param" :
  {
-   "data": "",                  (string, required) work data
-   "spent": "",                 (string, required) spent address
-   "privkey": ""                (string, required) private key
+   "data": "",                          (string, required) work data
+   "spent": "",                         (string, required) spent address
+   "privkey": ""                        (string, required) private key
  }
 ```
 **Response:**
 ```
- "result": "hash"               (string, required) block hash
+ "result": "hash"                       (string, required) block hash
 ```
 **Examples:**
 ```
@@ -2479,25 +2478,26 @@ Usage:
 Run multiverse RPC client
 
 Options:
-  -help                         Get more information
-  -daemon                       Run server in background
-  -debug                        Run in debug mode
-  -datadir                      Root directory of resources
-  -conf                         Configuration file name
-  -testnet                      Use the test network
-  -nowallet                     Launch server without wallet
-  -version                      Get multiverse version
-  -rpcport=port                 Listen for JSON-RPC connections on <port> (default: 6812 or testnet: 6814))
-  -rpcuser=<user>               <user> name for JSON-RPC connections
-  -rpcpassword=<password>       <password> for JSON-RPC connections
-  -rpcssl                       Use OpenSSL (https) for JSON-RPC connections or not (default false)
-  -norpcsslverify               Verify SSL or not (default yes)
-  -rpccafile=<file.cert>        SSL CA file name (default ca.crt)
-  -rpccertfile=<file.cert>      Server certificate file (default: server.cert)
-  -rpcpkfile=<file.pem>         Server private key (default: server.pem)
-  -rpcciphers=<ciphers>         Acceptable ciphers (default: TLSv1+HIGH:!SSLv2:!aNULL:!eNULL:!AH:!3DES:@STRENGTH)
-  -rpchost=<ip>                 Send commands to node running on <ip> (default: 127.0.0.1)
-  -rpctimeout=<time>            Connection timeout <time> seconds (default: 120)
+  -help                                 Get more information
+  -daemon                               Run server in background
+  -debug                                Run in debug mode
+  -datadir=<path>                       Root directory of resources
+  -conf=<file>                          Configuration file name
+  -testnet                              Use the test network
+  -nowallet                             Launch server without wallet
+  -version                              Get multiverse version
+  -purge                                Purge database and blockfile
+  -rpcport=port                         Listen for JSON-RPC connections on <port> (default: 6812 or testnet: 6814))
+  -rpcuser=<user>                       <user> name for JSON-RPC connections
+  -rpcpassword=<password>               <password> for JSON-RPC connections
+  -rpcssl                               Use OpenSSL (https) for JSON-RPC connections or not (default false)
+  -norpcsslverify                       Verify SSL or not (default yes)
+  -rpccafile=<file.cert>                SSL CA file name (default ca.crt)
+  -rpccertfile=<file.cert>              Server certificate file (default: server.cert)
+  -rpcpkfile=<file.pem>                 Server private key (default: server.pem)
+  -rpcciphers=<ciphers>                 Acceptable ciphers (default: TLSv1+HIGH:!SSLv2:!aNULL:!eNULL:!AH:!3DES:@STRENGTH)
+  -rpchost=<ip>                         Send commands to node running on <ip> (default: 127.0.0.1)
+  -rpctimeout=<time>                    Connection timeout <time> seconds (default: 120)
 ```
 
 ### command param format rule
