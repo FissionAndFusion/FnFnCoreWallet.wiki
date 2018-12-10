@@ -877,7 +877,7 @@ Returns Object that has pubkey as keys, associated status as values.
 ```
 **Arguments:**
 ```
-	none
+        none
 ```
 **Request:**
 ```
@@ -890,17 +890,19 @@ Returns Object that has pubkey as keys, associated status as values.
      "pubkey":                          (object, required) public key info
      {
        "key": "",                       (string, required) public key with hex system
-       "info": ""                       (string, required) key other info
+       "version": 0,                    (int, required) public key version
+       "locked": true|false,            (bool, required) public key locked
+       "timeout": 0                     (int, optional) public key timeout locked
      }
    ]
 ```
 **Examples:**
 ```
 >> multiverse-cli listkey
-<< [{"key":"3d266a564ec85f3385babf615b1d7eeb01b3e4456d35174732bb9ec0fa8c8f4f","info":"ver=0;locked"},{"key":"58e148d9e8610a6504c26ed346d15920c4d832cf0f03ecb8a016e0d0ec838b1b","info":"ver=0;locked"}]
+<< [{"key":"3d266a564ec85f3385babf615b1d7eeb01b3e4456d35174732bb9ec0fa8c8f4f","version": 1,"locked": true},{"key":"58e148d9e8610a6504c26ed346d15920c4d832cf0f03ecb8a016e0d0ec838b1b","version": 1,"locked": true}]
 
 >> curl -d '{"id":43,"method":"listkey","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
-<< {"id":43,"jsonrpc":"2.0","result":[{"key":"3d266a564ec85f3385babf615b1d7eeb01b3e4456d35174732bb9ec0fa8c8f4f","info":"ver=0;locked"},{"key":"58e148d9e8610a6504c26ed346d15920c4d832cf0f03ecb8a016e0d0ec838b1b","info":"ver=1;unlocked;timeout=5"}]}
+<< {"id":43,"jsonrpc":"2.0","result":[{"key":"3d266a564ec85f3385babf615b1d7eeb01b3e4456d35174732bb9ec0fa8c8f4f","version": 1,"locked": true},{"key":"58e148d9e8610a6504c26ed346d15920c4d832cf0f03ecb8a016e0d0ec838b1b","version": 1,"locked": true}]}
 ```
 **Errors:**
 ```
