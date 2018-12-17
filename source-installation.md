@@ -42,7 +42,7 @@ cd FnFnCoreWallet
 ### Required tools and libraries
 ```
 sudo rpm -Uvh https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
-sudo yum install -y git cmake3 openssl-devel readline-devel libsodium-devel gcc gcc-c++
+sudo yum install -y git cmake3 openssl-devel readline-devel libsodium-devel gcc gcc-c++ mysql-community-server mysql-community-devel
 sudo ln -s /usr/bin/cmake3 /usr/bin/cmake 
 
 # download protobuf 3.3.0 and build it
