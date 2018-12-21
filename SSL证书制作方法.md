@@ -30,8 +30,8 @@
 <br>
 <br>打开openssl.cnf，找到以下配置项：
 <br>[ CA_default ]
-<br>dir = 
-<br>将该参数修改为ca_work的目录，使用绝对路径。
+<br>dir = ./ca_work
+<br>将该参数修改为ca_work的目录，如：./ca_work，也可以使用绝对路径。
 <br>
 <br>
 <br>5）回到上层目录：
