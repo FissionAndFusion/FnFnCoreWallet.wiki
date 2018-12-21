@@ -103,6 +103,7 @@
 <br>Organization Name (eg, company) []:NH------证书持有者所属组织或公司
 <br>
 <br>Common Name：该参数为域名，可以输入为该服务器的域名，如：server.com
+<br>注意：该域名不要与ca的域名相同，必须为不同的域名
 <br>
 <br>
 <br>4）使用根证书和根私钥，签发服务器证书(crt文件)
@@ -140,7 +141,8 @@
 <br>State or Province Name (full name) []:BJ-- 证书持有者所在州或省份（可省略不填）
 <br>Organization Name (eg, company) []:NH------证书持有者所属组织或公司
 <br>
-<br>Common Name：该参数为域名，可以输入为该服务器的域名，如：server.com
+<br>Common Name：该参数为域名，可以输入为该服务器的域名，如：client.com
+<br>注意：该域名不要与ca和server的域名相同，必须为不同的域名
 <br>
 <br>4）使用根证书和根私钥，签发客户端证书(crt文件)
 <br>openssl ca -in client.csr -out client.crt -cert ca.crt -keyfile ca.key -config ./ca_work/openssl.cnf
