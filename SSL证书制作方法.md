@@ -50,9 +50,9 @@
 <br>说明：需要输入生成私钥的密码。
 <br>
 <br>这里必须输入以下几项：
-<br>Country Name (2 letter code) [XX]:CN----------------------------------- 证书持有者所在国家
-<br>State or Province Name (full name) []:BJ------------------------------- 证书持有者所在州或省份（可省略不填）
-<br>Organization Name (eg, company) []:NH---------------------------------- 证书持有者所属组织或公司
+<br>Country Name (2 letter code) [XX]:CN------- 证书持有者所在国家
+<br>State or Province Name (full name) []:BJ----证书持有者所在州或省份（可省略不填）
+<br>Organization Name (eg, company) []:NH-------证书持有者所属组织或公司
 <br>Common Name (eg, your name or your server's hostname) []:ceshi.com----- 域名
 <br>
 <br>说明：
@@ -98,9 +98,9 @@
 <br>
 <br>说明：
 <br>以下参数必须输入，并且与根证书的输入内容相同，参见根证书的说明：
-<br>Country Name (2 letter code) [XX]:CN----------------------------------- 证书持有者所在国家
-<br>State or Province Name (full name) []:BJ------------------------------- 证书持有者所在州或省份（可省略不填）
-<br>Organization Name (eg, company) []:NH---------------------------------- 证书持有者所属组织或公司
+<br>Country Name (2 letter code) [XX]:CN------ 证书持有者所在国家
+<br>State or Province Name (full name) []:BJ-- 证书持有者所在州或省份（可省略不填）
+<br>Organization Name (eg, company) []:NH------证书持有者所属组织或公司
 <br>
 <br>Common Name：该参数为域名，可以输入为该服务器的域名，如：server.com
 <br>
@@ -136,9 +136,9 @@
 <br>说明：
 <br>
 <br>以下参数必须输入，并且与根证书的输入内容相同，参见根证书的说明：
-<br>Country Name (2 letter code) [XX]:CN----------------------------------- 证书持有者所在国家
-<br>State or Province Name (full name) []:BJ------------------------------- 证书持有者所在州或省份（可省略不填）
-<br>Organization Name (eg, company) []:NH---------------------------------- 证书持有者所属组织或公司
+<br>Country Name (2 letter code) [XX]:CN------ 证书持有者所在国家
+<br>State or Province Name (full name) []:BJ-- 证书持有者所在州或省份（可省略不填）
+<br>Organization Name (eg, company) []:NH------证书持有者所属组织或公司
 <br>
 <br>Common Name：该参数为域名，可以输入为该服务器的域名，如：server.com
 <br>
@@ -156,13 +156,13 @@
 <br>五、其它说明：
 <br>
 <br>自定义区域
-<br>Country Name (2 letter code) [XX]:CN----------------------------------- 证书持有者所在国家
-<br>State or Province Name (full name) []:BJ------------------------------- 证书持有者所在州或省份（可省略不填）
-<br>Locality Name (eg, city) []:BJ----------------------------------------- 证书持有者所在城市（可省略不填）
-<br>Organization Name (eg, company) []:NH---------------------------------- 证书持有者所属组织或公司
-<br>Organizational Unit Name (eg, section) []:.---------------------------- 证书持有者所属部门（可省略不填）
+<br>Country Name (2 letter code) [XX]:CN------ 证书持有者所在国家
+<br>State or Province Name (full name) []:BJ-- 证书持有者所在州或省份（可省略不填）
+<br>Locality Name (eg, city) []:BJ-------------证书持有者所在城市（可省略不填）
+<br>Organization Name (eg, company) []:NH------证书持有者所属组织或公司
+<br>Organizational Unit Name (eg, section) []:.证书持有者所属部门（可省略不填）
 <br>Common Name (eg, your name or your server's hostname) []:ceshi.com----- 域名
-<br>Email Address []:------------------------------------------------------ 邮箱（可省略不填）
-<br>challenge password:.....................................................自定义密码
-<br>An optional company name：..............................................可选公司名称
+<br>Email Address []:--------------------------邮箱（可省略不填）
+<br>challenge password:........................自定义密码
+<br>An optional company name：.................可选公司名称
 <br>
