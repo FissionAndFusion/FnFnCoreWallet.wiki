@@ -12,18 +12,18 @@
 <br>
 <br>二、测试方法：
 <br>1）双向认证
-<br>multiverse -rpcssl=1 -rpcsslverify=1 -rpccafile="~/.multiverse/fncert/ca.crt" -rpccertfile="~/.multiverse/fncert/server.crt" -rpcpkfile="~/.multiverse/fncert/server.key" -debug
-<br>multiverse-cli -rpcssl=1 -rpcsslverify=1 -rpccafile="~/.multiverse/fncert/ca.crt" -rpccertfile="~/.multiverse/fncert/client.crt" -rpcpkfile="~/.multiverse/fncert/client.key" -debug
+<br>multiverse -rpcssl=1 -rpcsslverify=1 -rpccafile="fncert/ca.crt" -rpccertfile="fncert/server.crt" -rpcpkfile="fncert/server.key" -debug
+<br>multiverse-cli -rpcssl=1 -rpcsslverify=1 -rpccafile="fncert/ca.crt" -rpccertfile="fncert/client.crt" -rpcpkfile="fncert/client.key" -debug
 <br>
 <br>2）双向都不认证
-<br>multiverse -rpcssl=1 -rpccertfile="~/.multiverse/fncert/server.crt" -rpcpkfile="~/.multiverse/fncert/server.key" -debug
+<br>multiverse -rpcssl=1 -rpccertfile="fncert/server.crt" -rpcpkfile="fncert/server.key" -debug
 <br>multiverse-cli -rpcssl=1 -debug
 <br>
 <br>3）服务器认证客户端，客户端不认证服务器
-<br>multiverse -rpcssl=1 -rpcsslverify=1 -rpccafile="~/.multiverse/fncert/ca.crt" -rpccertfile="~/.multiverse/fncert/server.crt" -rpcpkfile="~/.multiverse/fncert/server.key" -debug
-<br>multiverse-cli -rpcssl=1 -rpccertfile="~/.multiverse/fncert/client.crt" -rpcpkfile="~/.multiverse/fncert/client.key" -debug
+<br>multiverse -rpcssl=1 -rpcsslverify=1 -rpccafile="fncert/ca.crt" -rpccertfile="fncert/server.crt" -rpcpkfile="fncert/server.key" -debug
+<br>multiverse-cli -rpcssl=1 -rpccertfile="fncert/client.crt" -rpcpkfile="fncert/client.key" -debug
 <br>
 <br>4）服务器不认证客户端，客户端认证服务器
-<br>multiverse -rpcssl=1 -rpccertfile="~/.multiverse/fncert/server.crt" -rpcpkfile="~/.multiverse/fncert/server.key" -debug
-<br>multiverse-cli -rpcssl=1 -rpcsslverify=1 -rpccafile="~/.multiverse/fncert/ca.crt" -debug
+<br>multiverse -rpcssl=1 -rpccertfile="fncert/server.crt" -rpcpkfile="fncert/server.key" -debug
+<br>multiverse-cli -rpcssl=1 -rpcsslverify=1 -rpccafile="fncert/ca.crt" -debug
 <br>
