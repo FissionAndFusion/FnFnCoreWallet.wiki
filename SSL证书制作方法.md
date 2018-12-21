@@ -1,6 +1,7 @@
 一、配置环境：
 1）创建证书库工作目录：
-mkdir ca_work
+
+mkdir ca_work 
 cd ca_work
 
 2）生成相关文件：
