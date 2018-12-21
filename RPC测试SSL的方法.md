@@ -12,7 +12,7 @@
 <br>
 <br>二、测试方法：
 <br>1）双向认证
-<br>multiverse -rpcssl=1 -rpcsslverify=1 -rpccafile=~/.multiverse/fncert/ca.crt -rpccertfile=~/.multiverse/fncert/server.crt -rpcpkfile=~/.multiverse/fncert/server.key -debug
+<br>multiverse -rpcssl=1 -rpcsslverify=1 -rpccafile="~/.multiverse/fncert/ca.crt" -rpccertfile="~/.multiverse/fncert/server.crt" -rpcpkfile="~/.multiverse/fncert/server.key" -debug
 <br>multiverse-cli -rpcssl=1 -rpcsslverify=1 -rpccafile=~/.multiverse/fncert/ca.crt -rpccertfile=~/.multiverse/fncert/client.crt -rpcpkfile=~/.multiverse/fncert/client.key -debug
 <br>
 <br>2）双向都不认证
