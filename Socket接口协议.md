@@ -667,12 +667,12 @@ message SendTxRet
 
 | 序号 | 发送方           | 接收方           | 数据类别  | 传输方式              |
 | ---- | ---------------- | ---------------- | --------- | --------------------- |
-| 1    | FnFn Nodes       | DPOS Node        | Block、Tx | PeerNet               |
-| 2    | DPOS Node        | FnFn Nodes       | Block     | PeerNet               |
-| 3    | DPOS Node        | Fork Nodes       | Tx、Block | Socket（DBP发布订阅） |
-| 4    | Fork Nodes       | DPOS Node        | Block     | Socket（DBP过程调用） |
-| 5    | Fork Node-Master | Fork Node-Slave  | Tx、Block | Socket（DBP发布订阅） |
-| 6    | Fork Node-Slave  | Fork Node-Master | Block     | Socket（DBP过程调用） |
+| 1    | FnFn Nodes       | DPOS Node        | Inv，Block，Tx | PeerNet               |
+| 2    | DPOS Node        | FnFn Nodes       | Inv，Block，Tx     | PeerNet               |
+| 3    | DPOS Node        | Fork Nodes       | Inv，Tx，Block | Socket（DBP Added消息） |
+| 4    | Fork Nodes       | DPOS Node        | Inv，Tx，Block     | Socket（DBP过程调用） |
+| 5    | Fork Node-Master | Fork Node-Slave  | Inv，Tx，Block | Socket（DBP Added消息） |
+| 6    | Fork Node-Slave  | Fork Node-Master | Inv，Tx，Block     | Socket（DBP过程调用） |
 
 `本节内容将只讨论涉及Socket API（DBP）的部分（上表中的3至6行）`
 
@@ -683,7 +683,7 @@ message SendTxRet
 3. 当超级节点加入对未知分支进行专门处理的Fork Node时，需要将该Fork Node作为第2点所述的Fork Node后继节点，一旦接入则可从前序节点获得已有的子链相关数据，并且前序节点会将新收到的数据路由到新加入节点。
 4. 上述从P2P网络获取的信息包括：安全主链Block、业务分支Block、业务分支子Block、已确认Tx、未确认Tx；
 5. 每一个Fork Node拥有直接连接DPOS节点的能力，每一个Fork Node拥有直接连接上级Fork Node的能力。
-6. 每个上级Fork Node均存有完整的下级Fork Nodes的路由表。
+6. 每级Fork Node有自己的分支白名单列表。
 7. DPOS的所有下级节点均会获得DPOS的签名密钥，用于对自己所在分支的出块进行签名。
 8. 每一个Fork Node均能独立对相应分支的Tx完成校验。
 9. 每一个Fork Node均能将自身出块通知以及自身已验证的Tx通知，沿网络拓扑向上传递，并能作为中继将下级节点传递而来的Block通知和Tx通知传递到DPOS节点。
@@ -770,283 +770,133 @@ message BlockCmd
 }
 ```
 
-#### Transaction
+### PeerNet的事件对象
 
-`sn.data.transaction.proto`
-
-```protobuf
-syntax = "proto3";
-
-package sn;
-message Transaction 
-{
-	uint32 nVersion = 1; //版本号,目前交易版本为 0x0001
-    uint32 nType = 2; //类型, 区分公钥地址交易、模板地址交易、即时业务交易和跨分支交易
-    uint32 nLockUntil = 3; //交易冻结至高度为 nLockUntil 区块
-    bytes hashAnchor = 4; //交易有效起始区块 HASH
-    message CTxIn
-    {
-        bytes hash = 1;
-        uint32 n = 2;
-    }
-    repeated CTxIn vInput = 5; //前序交易输出列表,包含前序交易 ID 和输出点序号
-    message CDestination
-    {
-        enum PREFIX
-        {
-            PREFIX_NULL = 0;
-            PREFIX_PUBKEY = 1;
-            PREFIX_TEMPLATE = 2;
-            PREFIX_MAX = 3;
-        }
-        uint32 prefix = 1;
-        bytes data = 2;
-        uint32 size = 3; //设置为33
-    }
-    CDestination cDestination = 6; //输出地址
-    int64 nAmount = 7; //输出金额
-    int64 nTxFee = 8; //网络交易费 
-    bytes vchData = 9; //输出参数(模板地址参数、跨分支交易共轭交易)
-    bytes vchSig = 10; //交易签名
-}
-```
-
-#### Block
-
-`sn.data.block.proto`
+`sn.data.event.proto`
 
 ```protobuf
 syntax = "proto3";
 
 package sn;
-import "sn.data.transaction.proto";
-message Block
+message VPeerNetEvent
 {
-    uint32 nVersion = 1; //版本号，目前区块版本为 0x0001
-    uint32 nType = 2; // 类型,区分创世纪块、主链区块、业务区块和业务子区块
-    uint32  nTimeStamp = 3; //时间戳，采用UTC秒单位
-    bytes hashPrev = 4; //前一区块的hash
-    bytes hashMerkle = 5; //Merkle tree的根
-    bytes vchProof = 6;  //用于校验共识合法性数据
-    Transaction txMint = 7; // 出块奖励交易
-    repeated Transaction vtx = 8; //区块打包的所有交易
-    bytes vchSig = 9; //区块签名
+    int32 type = 1; // 事件类型
+    bytes data = 2; // 虚拟PeerNet事件的二进制数据，会携带Block Tx Inv的payload二进制序列
 }
 ```
+
 
 ### 超级节点远程过程调用说明：
 
 | 远程函数        | 参数对象           | 返回值对象         | 实现者           | 调用者          |
 | --------------- | ------------------ | ------------------ | ---------------- | --------------- |
-| sendblocknotice | SendBlockNoticeArg | SendBlockNoticeRet | DPOS Node        | Fork Node       |
-| sendblock       | SendBlockArg       | SendBlockRet       | DPOS Node        | Fork Node       |
-| sendtxnotice    | SendTxNoticeArg    | SendTxNoticeRet    | DPOS Node        | Fork Node       |
-| sendtx          | SendTxArg          | SendTxRet          | DPOS Node        | Fork Node       |
-| registerforkid  | RegisterForkIDArg  | RegisterForkIDRet  | DPOS Node        | Fork Node       |
-| getblocks       | GetBlocksArg       | GetBlocksRet       | DPOS Node        | Fork Node       |
-| sendblocknotice | SendBlockNoticeArg | SendBlockNoticeRet | Fork Node-Master | Fork Node-Slave |
-| sendblock       | SendBlockArg       | SentBlockRet       | Fork Node-Master | Fork Node-Slave |
-| sendtxnotice    | SendTxNoticeArg    | SendTxNoticeRet    | Fork Node-Master | Fork Node-Slave |
-| sendtx          | SendTxArg          | SendTxRet          | Fork Node-Master | Fork Node-Slave |
-| registerforkid  | RegisterForkIDArg  | RegisterForkIDRet  | Fork Node-Master | Fork Node-Slave |
-| getblocks       | GetBlocksArg       | GetBlocksRet       | Fork Node-Master | Fork Node-Slave |
+| sendevent | VPeerNetEvent | null | DPOS Node        | Fork Node       
+| sendevent       | VPeerNetEvent       | null       | Fork Node-Master | Fork Node-Slave |
 
-1. **sendblocknotice**：当节点有新块产生时，通过该函数向上传递通知信息到DPOS节点，并由DPOS中的虚拟PeerNet转换后发送到P2P网络。
-2. **sendtxnotice**：当节点有新的Tx被验证，通过该函数向上传递通知信息到DPOS节点，并由DPOS中的虚拟PeerNet转换后发送到P2P网络。
-3. **sendblock**：当其他P2P节点接收到notice时，会要求出块超级节点发送新出的完整块信息，请求被虚拟PeerNet转化后，通过DBP协议路由到实际出块的超级节点子节点，该子节点通过`sendblock`将对应的块逐级上传至DPOS节点后，经由虚拟PeerNet转换后发送到请求节点。
-4. **sendtx**：当其他P2P节点接收到notice时，会要求负责验证Tx的超级节点发送完整的Tx信息，请求被虚拟PeerNet转化后，通过DBP协议路由到实际验证的超级节点子节点，该子节点通过`sendtx`将对应的Tx逐级上传至DPOS节点后，经由虚拟PeerNet转换后发送到请求节点。
-5. **registerforkid**：当新的Fork Node接入超级节点内部网络时候，通过发送CONNECT消息向上级节点注册其专门处理的forkid，如果上级节点不为DPOS，则需要该上级节点完成forkid的传递，传递的方式为`registerforkid`RPC，每一个Fork Node均需要具备`registerforkid`的调用与实现。
-6. **getblocks**：Fork Node需要维护其专门处理的分支链，当分支链的block有缺失的时候，需要`getblock`RPC从上级节点索取缺失的块，若上级节点不存在需要的块，则该RPC请求立即返回，并由上级节点再一次启动`getblock`RPC向上索取，一旦某一节点能处理该请求，则准备好相应的block通过主题订阅一层一层路由到最初发起`getblock`的Fork Node。
+1. **sendevent**：当节点的虚拟PeerNet产生各种事件，需要通过该函数向上传递通知信息到DPOS节点发送到P2P网络或者如果满足自身节点的分支白名单就给自身的NetChannel进行处理。
 
-#### SendBlockNoticeArg
 
-`sn.data.sendblock.proto`
+### 超级节点的Event定义以及处理方式
 
-```protobuf
-syntax = "proto3";
+#### 基本条件
 
-package sn;
-message SendBlockNoticeArg 
-{
-	bytes forkid = 1; //出块分支
-	string height = 2; //块高度
-	bytes hash = 3; //块hashid
-}
-```
+- 本地分支白名单 </br>
+也就是在multiverse.conf中addfork加入的分支ID
 
-#### SendBlockNoticeRet
+- 本地GetData列表 </br>
+GetData请求向上发送的记录，当收到块时，需要与GetData中的Inv集合进行对比，在集合之外的，Block Tx向下传递。该GetData表是map((forkid, nonce), set)这样的结构，以ForkID和nonce作为Key，以Inv的set作为value
 
-`sn.data.sendblock.proto`
+#### Active & Deactive 事件
 
-```protobuf
-syntax = "proto3";
+- 由根节点的PeerNet产生, 也就是根节点连接或断开P2P网络会产生这两个事件
+- 事件全量下发，不经过分支白名单判断，相当于超级节点的每个Fork Node必须通知到
 
-package sn;
-message SendBlockNoticeRet 
-{
-	bytes hash = 1; //块hashid
-}
-```
+#### Reward & Close 事件
 
-#### SendTxNoticeArg
+- Fork Node的NetChannel产生
+- 全量向上传递到Root Node，由Root Node的Virtual PeerNet传递到P2P网络
 
-`sn.data.sendtx.proto`
+Reward是收到Block保存以后发出的奖励。如果NetChannel收到重复Block或者Tx，就会发送Close事件，Close事件有多种原因，有DDOS，超时，网络错误等几种原因
 
-```protobuf
-syntax = "proto3";
+#### 下行 Subscribe & Unsubscribe 事件
 
-package sn;
-message SendTxNoticeArg 
-{
-	bytes forkid = 1; //tx分支
-	bytes hash = 2; //tx的hashid
-}
-```
+- 由Root Node的PeerNet接收产生
+- 根据每级的Fork Node的分支白名单判断Fork Node是否支持订阅和解订阅的分支，一旦由对应的分支，通过本地的Virtual PeerNet送入本地NetChannel进行处理
 
-#### SendTxNoticeRet
+这两个事件的意义是P2P网络对端节点向超级节点订阅或解订阅对端所关注的分支
 
-`sn.data.sendtx.proto`
+#### 上行 Subscribe & Unsubscribe 事件
 
-```protobuf
-syntax = "proto3";
+- 由Fork Node的NetChannel根据配置文件addfork的分支ID产生
+- 全量发送至Root Node，由Root Node向P2P网络订阅或解订阅
+- 由于是广播消息,要考虑不同 Peer 重复计数，每级节点以计数器方式记录本地和下级节点分支订阅, Subscribe 和 Unsubscribe 分别对应计数器增减。当分支订阅计数器由非 0 减为 0 时,向上级节点构造发送 Unsubscribe ;当分支订阅计数器由 0 增加为 1 时 , 向上级节点构造发送Subscribe
 
-package sn;
-message SendTxNoticeRet
-{
-	bytes hash = 1; //tx的hashid
-}
-```
+这两个事件的意义是超级节点的Fork Node向P2P网络订阅或解订阅自己所关注的分支，与下行的事件是相反的。
 
-#### SendBlocksArg
+#### 下行 GetBlocks 事件
 
-`sn.data.sendblock.proto`
+- 由Root Node的PeerNet 接收,检查是否在顶层节点分支白名单或Fork Node的分支白名单
 
-```protobuf
-syntax = "proto3";
+- Fork Node如果有与之对应的分支就送入本地NetChannel中，如果本地白名单支持对应分支那么禁止往下级节点发送，一旦下级Fork Node也由对应的分支，那么GetBlocks返回的Inv就有冗余。只有在本地没有与之对应的分支才继续往下推送GetBlocks事件
 
-package sn;
-import "sn.data.block.proto";
-message SendBlockArg 
-{
-	string id = 1; //DPOS生成的随机数
-    Block = 2;
-}
-```
+意义是，P2P网络对端节点主动向超级节点获取块的Inv
 
-#### SendBlockRet
+#### 上行 GetBlocks 事件
 
-`sn.data.sendblock.proto`
+- 由Fork Node根据分支白名单在NetChannel产生
+- 收到下级Fork Node 的 GetBlocks ,先检查是否在本地分支白名单内,如在白名单内,以 nNonce 为 0xffffffffffff..ff(max value) 向
+下级Fork Node回应 ; 否则向上级节点传递 GetBlocks，如果Root Node也没有对应的分支，应该向P2P网络GetBlocks
 
-```protobuf
-syntax = "proto3";
+意义是，Fork Node向上级节点，或P2P网络对端节点获取块的Inv
 
-package sn;
-message SendBlockRet
-{
-    bytes hash = 1;
-}
-```
 
-#### SendTxArg
+#### 下行 Inv 事件
 
-`sn.data.sendtx.proto`
+- 由Root Node 的 PeerNet 接收或任何一级Fork Node产生
+- Inv自带分支信息，全量下推，每级Fork Node通过分支白名单检查，送入本地的NetChannel
 
-```protobuf
-syntax = "proto3";
+意义是，下级Fork Node发起的GetBlocks收到的Inv，或者P2P网络的Inv广播
 
-package sn;
-import "sn.data.transaction.proto";
-message SendTxArg
-{
-	string id = 1; //DPOS生成的随机数
-    Transaction tx = 1;
-}
-```
 
-#### SendTxRet
+#### 上行 Inv 事件
 
-`sn.data.sendtx.proto`
+- Fork Node的NetChannel产生
+- 全量上传，直到Root Node向P2P网络发出去
 
-```protobuf
-syntax = "proto3";
+#### 下行 GetData 事件
 
-package sn;
-message SendTxRet
-{
-    bytes hash = 1;
-}
-```
+- 由Root Node 的 PeerNet 接收
+- Fork Node如果有与之对应的分支就送入本地NetChannel中，如果本地白名单支持对应分支那么禁止往下级节点发送，一旦下级Fork Node也由对应的分支，那么GetData返回的Block Tx就有冗余。只有在本地没有与之对应的分支才继续往下推送GetData事件
 
-#### RegisterForkIDArg
+意义是，P2P网络对端节点向超级节点发起GetData请求
 
-`sn.data.registerforkid.proto`
+#### 上行 GetData 事件
 
-```protobuf
-syntax = "proto3";
+- 由Fork Node的NetChannel产生
 
-package sn;
-message RegisterForkIDArg 
-{
-    bytes forkid = 1;
-}
-```
+- 收到下级Fork Node 的 GetData ,先检查是否在本地分支白名单内,如在白名单内,以 nNonce 为 0xffffffffffff..ff(max value) 向
+下级Fork Node回应 ; 否则向上级节点传递 GetData，如果Root Node也没有对应的分支，应该向P2P网络GetData
 
-#### RegisterForkIDRet
+意义是，超级节点的ForkNode向P2P网络对端节点或上级Fork Node发起GetData请求
 
-`sn.data.registerforkid.proto`
+#### 下行 Block & Tx 事件
 
-```protobuf
-syntax = "proto3";
+- 由Root Node或Fork Node产生
+- 检查Fork Node本地否则有对应 GetData 请求发出(包括 nNonce 和
+CInv ),如有由本地 NetChannel 处理。再向下推送一份副本
 
-package sn;
-message RegisterForkIDRet
-{
-    bytes forkid = 1;
-}
-```
+- Fork NOde 的 netChannel schedule 在处理 Block 事件时,应做以下调
+整,如 nNonce=0xfffffffff...fff(max value), 不判断 nNonce 匹配,也不发送Reward/Close
 
-#### GetBlocksArg
 
-`sn.data.getblocks.proto`
+意义是，超级节点的ForkNode向上级ForkNode节点或P2P网络对端节点GetData所返回的数据
 
-```protobuf
-syntax = "proto3";
+#### 上行 Block & Tx 事件
 
-package sn;
-message GetBlocksArg
-{
-    bytes hash = 1; //起始块hash
-    int32 number = 2; //将要获取的最大块数
-}
-```
+- Fork Node的NetChannel产生
+- 全量上传，直至Root Node向P2P网络发送
 
-#### GetBlocksRet
-
-`sn.data.getblocks.proto`
-
-```protobuf
-syntax = "proto3";
-
-package sn;
-message GetBlocksRet
-{
-    bytes hash = 1;
-}
-```
-
-#### 超级节点的Event定义
-
-- CFkEventUpdateForkState
-- CFkEventSendTxNotice
-- CFkEventSendBlockNotice
-- CFkEventSendTx
-- CFkEventSendBlock
-
-1. CFkEventUpdateForkState对应的是updateforkstate DBP RPC映射到Virtual Peer Net的事件。 事件的payload是（forkhash，lastheight，lastblockhash）
-2. CFkEventSendTxNotice对应的是sendtxnotice DBP RPC映射到Virtual Peer Net的事件。   事件的payload是（forkHash， txHash）
-3. CFkEventSendBlockNotice对应的是sendblocknotice DBP RPC映射到Virtual Peer Net的事件。 事件的payload是（forkHash， height，blockHash）
-4. CFkEventSendTx对应的是sendtx DBP RPC映射到Virtual Peer Net的事件。 事件的payload是（CTransaction）
-5. CFkEventSendBlock对应的是sendblock DBP RPC映射到Virtual Peer Net的事件。事件的payload是（CBlockEx）
+意义是，P2P网络对端节点向超级节点GetData所返回的数据
 
 
 ## 修改记录
@@ -1060,5 +910,6 @@ message GetBlocksRet
 | 2018-10-11 | 1.1  | pre1 添加超级节点socket api            | Gao Chun |
 | 2018-11-01 | 1.2  | pre2 超级节点协议第二种方案            | Gao Chun |
 | 2018-11-28 | 1.3  | pre3 超级节点虚拟Peernet相关的Event定义            | Shaohan Chen |
+| 2018-12-25 | 1.4  | pre4 超级节点PeerNet事件处理方式以及定义            | Shaohan Chen |
 
 *说明：实际的协议实现过程中应采用协议的整数版本。*
