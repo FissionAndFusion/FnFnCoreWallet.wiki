@@ -18,14 +18,13 @@ This is the detailed FnFn JSON-RPC commands document, includes format, params, e
  - [removenode](#removenode): Attempts remove a node from the addnode list.
 ### Worldline & TxPool
  - [getforkcount](#getforkcount): Returns the number of forks.
- - [listfork](#listfork): Returns the list of forks.
+ - [listfork](#listfork): If true list of all forks, or subscribed forks
  - [getgenealogy](#getgenealogy): Returns the list of ancestry and subline.
  - [getblocklocation](#getblocklocation): Returns the location with given block.
  - [getblockcount](#getblockcount): Returns the number of blocks in the given fork, includes extended block and vacant block
  - [getblockhash](#getblockhash): Returns a list of block hash in fork at specific height.
  - [getblock](#getblock): Returns details of a block with given block-hash.
  - [gettxpool](#gettxpool): Get transaction pool info
- - [removependingtx](#removependingtx): Removes tx whose id is <txid> from txpool.
  - [gettransaction](#gettransaction): Get transaction info
  - [sendtransaction](#sendtransaction): Submits raw transaction (serialized, hex-encoded) to local node and network.
  - [getforkheight](#getforkheight): Returns the number of height in the given fork.
@@ -154,10 +153,10 @@ Get multiverse server version.
 **Examples:**
 ```
 >> multiverse-cli version
-<< multiverse server stopping
+<< Multiverse server version is v0.1.0
 
->> curl -d '{"id":1,"method":"stop","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
-<< {"id":1,"jsonrpc":"2.0","result":"multiverse server stopping"}
+>> curl -d '{"id":0,"method":"version","jsonrpc":"2.0","params":{}}' http://127.0.0.1:6812
+<< {"id":0,"jsonrpc":"2.0","result":"Multiverse server version is v0.1.0"}
 ```
 **Errors:**
 ```
@@ -354,17 +353,20 @@ Returns the number of forks.
 ### listfork
 **Usage:**
 ```
-        listfork
+        listfork (-a|-noa*all*)
 
-Returns the list of forks.
+If true list of all forks, or subscribed forks
 ```
 **Arguments:**
 ```
-	none
+ -a|-noa*all*                           (bool, optional, default=false) list all forks or not
 ```
 **Request:**
 ```
- "param" : {}
+ "param" :
+ {
+   "all": true|false                    (bool, optional, default=false) list all forks or not
+ }
 ```
 **Response:**
 ```
@@ -450,7 +452,8 @@ Returns the list of ancestry and subline.
 ```
 **Errors:**
 ```
-* {"code":-6,"message":"Unknown fork."}
+* {"code":-6,"message":"Invalid fork"}
+* {"code":-6,"message":"Unknown fork"}
 ```
 ##### [Back to top](#commands)
 ---
@@ -532,7 +535,8 @@ Returns the number of blocks in the given fork, includes extended block and vaca
 ```
 **Errors:**
 ```
-	none
+* {"code":-6,"message":"Invalid fork"}
+* {"code":-6,"message":"Unknown fork"}
 ```
 ##### [Back to top](#commands)
 ---
@@ -576,6 +580,8 @@ First of the list is the main block hash, others are extended blocks hash in ord
 ```
 **Errors:**
 ```
+* {"code":-6,"message":"Invalid fork"}
+* {"code":-6,"message":"Unknown fork"}
 * {"code":-6,"message":"Block number out of range."}
 ```
 ##### [Back to top](#commands)
@@ -654,11 +660,11 @@ Otherwise,returns all transaction ids and sizes in memory pool for given fork.
 ```
  "result" :
  {
-   (if "detail" is false)
+   (if detail=false)
    "count": 0,                          (uint, optional) transaction pool count
-   (if "detail" is false)
+   (if detail=false)
    "size": 0,                           (uint, optional) transaction total size
-   (if "detail" is true)
+   (if detail=true)
    [
      "pool":                            (object, required) pool struct
      {
@@ -678,43 +684,8 @@ Otherwise,returns all transaction ids and sizes in memory pool for given fork.
 ```
 **Errors:**
 ```
-	none
-```
-##### [Back to top](#commands)
----
-### removependingtx
-**Usage:**
-```
-        removependingtx <"txid">
-
-Removes tx whose id is <txid> from txpool.
-```
-**Arguments:**
-```
- "txid"                                 (string, required) transaction hash
-```
-**Request:**
-```
- "param" :
- {
-   "txid": ""                           (string, required) transaction hash
- }
-```
-**Response:**
-```
- "result": "result"                     (string, required) remove tx result
-```
-**Examples:**
-```
->> multiverse-cli removependingtx 01a9f3bb967f24396293903c856e99896a514756a220266afa347a8b8c7f0038
-<< Remove tx successfully: 01a9f3bb967f24396293903c856e99896a514756a220266afa347a8b8c7f0038
-
->> curl -d '{"id":21,"method":"removependingtx","jsonrpc":"2.0","params":{"txid":"01a9f3bb967f24396293903c856e99896a514756a220266afa347a8b8c7f0038"}}' http://127.0.0.1:6812
-<< {"id":21,"jsonrpc":"2.0","result":"Remove tx successfully: 01a9f3bb967f24396293903c856e99896a514756a220266afa347a8b8c7f0038"}
-```
-**Errors:**
-```
-* {"code":-6,"message":"This transaction is not in tx pool."}
+* {"code":-6,"message":"Invalid fork"}
+* {"code":-6,"message":"Unknown fork"}
 ```
 ##### [Back to top](#commands)
 ---
@@ -746,9 +717,9 @@ Get transaction info
 ```
  "result" :
  {
-   (if "serialized" is true)
+   (if serialized=true)
    "serialization": "",                 (string, optional) transaction hex data
-   (if "serialized" is false)
+   (if serialized=false)
    "transaction":                       (object, optional) transaction data
    {
      "txid": "",                        (string, required) transaction hash
@@ -864,7 +835,8 @@ Returns the number of height in the given fork.
 ```
 **Errors:**
 ```
-	none
+* {"code":-6,"message":"Invalid fork"}
+* {"code":-6,"message":"Unknown fork"}
 ```
 ##### [Back to top](#commands)
 ---
@@ -877,7 +849,7 @@ Returns Object that has pubkey as keys, associated status as values.
 ```
 **Arguments:**
 ```
-        none
+	none
 ```
 **Request:**
 ```
@@ -986,6 +958,7 @@ Changes the passphrase for <oldpassphrase> to <passphrase>
 **Errors:**
 ```
 * {"code":-6,"message":"Passphrase must be nonempty"}
+* {"code":-6,"message":"Old passphrase must be nonempty"}
 * {"code":-4,"message":"Unknown key"}
 * {"code":-406,"message":"The passphrase entered was incorrect."}
 ```
@@ -1028,6 +1001,7 @@ before being able to call any methods which require the key to be unlocked.
 **Errors:**
 ```
 * {"code":-4,"message":"Unknown key"}
+* {"code":-6,"message":"This method only accepts pubkey or pubkey address as parameter rather than template address you supplied."}
 * {"code":-401,"message":"Failed to lock key"}
 ```
 ##### [Back to top](#commands)
@@ -1116,6 +1090,7 @@ Adds a private key (as returned by dumpprivkey) to your wallet.
 ```
 **Errors:**
 ```
+* {"code":-6,"message":"Invalid private key"}
 * {"code":-6,"message":"Passphrase must be nonempty"}
 * {"code":-4,"message":"Invalid private key"}
 * {"code":-401,"message":"Already have key"}
@@ -1211,15 +1186,15 @@ Returns encoded address for the given template id.
 **Arguments:**
 ```
  "type"                                 (string, required) template type
-  (if "type" is "delegate")
+  (if type=delegate)
  {delegate}                             (object, required) a delegate template
-  (if "type" is "fork")
+  (if type=fork)
  {fork}                                 (object, required) a new fork template
-  (if "type" is "mint")
+  (if type=mint)
  {mint}                                 (object, required) a mint template
-  (if "type" is "multisig")
+  (if type=multisig)
  {multisig}                             (object, required) a multiple sign template
-  (if "type" is "weighted")
+  (if type=weighted)
  {weighted}                             (object, required) a weighted multiple sign template
 ```
 **Request:**
@@ -1227,25 +1202,25 @@ Returns encoded address for the given template id.
  "param" :
  {
    "type": "",                          (string, required) template type
-   (if "type" is "delegate")
+   (if type=delegate)
    "delegate":                          (object, required) a delegate template
    {
      "delegate": "",                    (string, required) delegate public key
      "owner": ""                        (string, required) owner address
    }
-   (if "type" is "fork")
+   (if type=fork)
    "fork":                              (object, required) a new fork template
    {
      "redeem": "",                      (string, required) redeem address
      "fork": ""                         (string, required) fork hash
    }
-   (if "type" is "mint")
+   (if type=mint)
    "mint":                              (object, required) a mint template
    {
      "mint": "",                        (string, required) mint public key
      "spent": ""                        (string, required) spent address
    }
-   (if "type" is "multisig")
+   (if type=multisig)
    "multisig":                          (object, required) a multiple sign template
    {
      "required": 0,                     (int, required) required weight > 0
@@ -1253,7 +1228,7 @@ Returns encoded address for the given template id.
        "key": ""                        (string, required) public key
      ]
    }
-   (if "type" is "weighted")
+   (if type=weighted)
    "weighted":                          (object, required) a weighted multiple sign template
    {
      "required": 0,                     (int, required) required weight
@@ -1370,6 +1345,7 @@ Returns encoded address for the given template.
 ```
 **Errors:**
 ```
+* {"code":-6,"message":"Invalid address"}
 * {"code":-6,"message":"Invalid address, should be template address"}
 * {"code":-401,"message":"Unkown template"}
 ```
@@ -1398,40 +1374,40 @@ Return information about <address>.
  "result" :
  {
    "isvalid": true|false,               (bool, required) is valid
-   (if "isvalid" is true)
+   (if isvalid=true)
    "addressdata":                       (object, required) address data
    {
      "address": "",                     (string, required) wallet address
      "ismine": true|false,              (bool, required) is mine
      "type": "",                        (string, required) type, pubkey or template
-     (if "type" is "pubkey")
+     (if type=pubkey)
      "pubkey": "",                      (string, required) public key
-     (if "type" is "template")
+     (if type=template)
      "template": "",                    (string, required) template type name
-     (if "type" is "template" && "ismine" is true)
+     (if type=template && ismine=true)
      "templatedata":                    (object, required) template data
      {
        "type": "",                      (string, required) template type
        "hex": "",                       (string, required) temtplate data
-       (if "type" is "delegate")
+       (if type=delegate)
        "delegate":                      (object, required) delegate template struct
        {
          "delegate": "",                (string, required) delegate public key
          "owner": ""                    (string, required) owner address
        }
-       (if "type" is "fork")
+       (if type=fork)
        "fork":                          (object, required) fork template struct
        {
          "redeem": "",                  (string, required) redeem address
          "fork": ""                     (string, required) fork hash
        }
-       (if "type" is "mint")
+       (if type=mint)
        "mint":                          (object, required) mint template struct
        {
          "mint": "",                    (string, required) mint public key
          "spent": ""                    (string, required) spent address
        }
-       (if "type" is "multisig")
+       (if type=multisig)
        "multisig":                      (object, required) multisig template struct
        {
          "sigsrequired": 0,             (int, required) required weight
@@ -1439,7 +1415,7 @@ Return information about <address>.
            "key": ""                    (string, required) public key
          ]
        }
-       (if "type" is "weighted")
+       (if type=weighted)
        "weighted":                      (object, required) weighted template struct
        {
          "sigsrequired": 0,             (int, required) required weight
@@ -1566,7 +1542,9 @@ If (address) is specified, returns the balance in the address.
 ```
 **Errors:**
 ```
-	none
+* {"code":-6,"message":"Invalid fork"}
+* {"code":-6,"message":"Unknown fork"}
+* {"code":-6,"message":"Invalid address"}
 ```
 ##### [Back to top](#commands)
 ---
@@ -1682,7 +1660,10 @@ Returns transaction id
 ```
 **Errors:**
 ```
-* {"code":-6,"message":"Invalid address"}
+* {"code":-6,"message":"Invalid from address"}
+* {"code":-6,"message":"Invalid to address"}
+* {"code":-6,"message":"Invalid fork"}
+* {"code":-6,"message":"Unknown fork"}
 * {"code":-401,"message":"Failed to create transaction"}
 * {"code":-401,"message":"Failed to sign transaction"}
 * {"code":-401,"message":"The signature is not completed"}
@@ -1733,7 +1714,10 @@ Returns serialized tx.
 ```
 **Errors:**
 ```
-* {"code":-6,"message":"Invalid address"}
+* {"code":-6,"message":"Invalid from address"}
+* {"code":-6,"message":"Invalid to address"}
+* {"code":-6,"message":"Invalid fork"}
+* {"code":-6,"message":"Unknown fork"}
 * {"code":-401,"message":"Failed to create transaction"}
 ```
 ##### [Back to top](#commands)
@@ -1844,34 +1828,34 @@ List all of addresses from pub keys and template ids
      {
        "type": "",                      (string, required) type, pubkey or template
        "address": "",                   (string, required) public key or template address
-       (if "type" is "pubkey")
+       (if type=pubkey)
        "pubkey": "",                    (string, required) public key
-       (if "type" is "template")
+       (if type=template)
        "template": "",                  (string, required) template type name
-       (if "type" is "template")
+       (if type=template)
        "templatedata":                  (object, required) template data
        {
          "type": "",                    (string, required) template type
          "hex": "",                     (string, required) temtplate data
-         (if "type" is "delegate")
+         (if type=delegate)
          "delegate":                    (object, required) delegate template struct
          {
            "delegate": "",              (string, required) delegate public key
            "owner": ""                  (string, required) owner address
          }
-         (if "type" is "fork")
+         (if type=fork)
          "fork":                        (object, required) fork template struct
          {
            "redeem": "",                (string, required) redeem address
            "fork": ""                   (string, required) fork hash
          }
-         (if "type" is "mint")
+         (if type=mint)
          "mint":                        (object, required) mint template struct
          {
            "mint": "",                  (string, required) mint public key
            "spent": ""                  (string, required) spent address
          }
-         (if "type" is "multisig")
+         (if type=multisig)
          "multisig":                    (object, required) multisig template struct
          {
            "sigsrequired": 0,           (int, required) required weight
@@ -1879,7 +1863,7 @@ List all of addresses from pub keys and template ids
              "key": ""                  (string, required) public key
            ]
          }
-         (if "type" is "weighted")
+         (if type=weighted)
          "weighted":                    (object, required) weighted template struct
          {
            "sigsrequired": 0,           (int, required) required weight
@@ -1941,10 +1925,13 @@ Export all of keys and templates from wallet to a specified file in json format.
 ```
 **Errors:**
 ```
+* {"code":-6,"message":"Invalid template address"}
 * {"code":-401,"message":"Must be an absolute path."}
 * {"code":-401,"message":"Cannot export to a folder."}
 * {"code":-401,"message":"File has been existed."}
 * {"code":-401,"message":"Failed to create directories."}
+* {"code":-401,"message":"Failed to export key"}
+* {"code":-401,"message":"Unkown template"}
 * {"code":-401,"message":"filesystem_error"}
 ```
 ##### [Back to top](#commands)
@@ -1981,16 +1968,18 @@ Import keys and templates from archived file in json format to wallet.
 ```
 **Errors:**
 ```
+* {"code":-6,"message":"Invalid parameters,failed to make template"}
 * {"code":-401,"message":"Must be an absolute path."}
-* {"code":-401,"message":"File name is invalid."}
+* {"code":-401,"message":"File has been existed."}
 * {"code":-401,"message":"Filesystem_error - failed to read."}
+* {"code":-401,"message":"Wallet file exported is invalid, check it and try again."}
 * {"code":-401,"message":"Data format is not correct, check it and try again."}
-* {"code":-32602,"message":"Failed to verify serialized key"}
-* {"code":-32602,"message":"Can't import the key with empty passphrase"}
 * {"code":-401,"message":"Failed to add key"}
 * {"code":-401,"message":"Failed to sync wallet tx"}
-* {"code":-401,"message":"Invalid parameters,failed to make template"}
 * {"code":-401,"message":"Failed to add template"}
+* {"code":-401,"message":"Failed to sync wallet tx"}
+* {"code":-32602,"message":"Failed to verify serialized key"}
+* {"code":-32602,"message":"Can't import the key with empty passphrase"}
 ```
 ##### [Back to top](#commands)
 ---
@@ -2052,9 +2041,13 @@ Return hex-encoded block.
 ```
 **Errors:**
 ```
-* {"code":-6,"message":"Unknown prev block"}
 * {"code":-4,"message":"Owner' address should be pubkey address"}
 * {"code":-4,"message":"Unknown key"}
+* {"code":-6,"message":"Unknown prev block"}
+* {"code":-6,"message":"Invalid owner"}
+* {"code":-6,"message":"Invalid amount"}
+* {"code":-6,"message":"Invalid name or symbol"}
+* {"code":-6,"message":"Prev block should not be extended/vacant block"}
 * {"code":-405,"message":"Key is locked"}
 * {"code":-401,"message":"Failed to sign message"}
 ```
@@ -2102,7 +2095,9 @@ Verify a signed message
 ```
 **Errors:**
 ```
-	none
+* {"code":-6,"message":"Invalid pubkey"}
+* {"code":-6,"message":"Invalid message"}
+* {"code":-6,"message":"Invalid sig"}
 ```
 ##### [Back to top](#commands)
 ---
@@ -2175,7 +2170,7 @@ Returns encoded address for the given pubkey.
 ```
 **Errors:**
 ```
-	none
+* {"code":-6,"message":"Invalid pubkey"}
 ```
 ##### [Back to top](#commands)
 ---
@@ -2211,7 +2206,7 @@ Returns encoded address for the given template id.
 ```
 **Errors:**
 ```
-	none
+* {"code":-6,"message":"Invalid tid"}
 ```
 ##### [Back to top](#commands)
 ---
@@ -2225,15 +2220,15 @@ Returns encoded address for the given template id.
 **Arguments:**
 ```
  "type"                                 (string, required) template type
-  (if "type" is "delegate")
+  (if type=delegate)
  {delegate}                             (object, required) a delegate template
-  (if "type" is "fork")
+  (if type=fork)
  {fork}                                 (object, required) a new fork template
-  (if "type" is "mint")
+  (if type=mint)
  {mint}                                 (object, required) a mint template
-  (if "type" is "multisig")
+  (if type=multisig)
  {multisig}                             (object, required) a multiple sign template
-  (if "type" is "weighted")
+  (if type=weighted)
  {weighted}                             (object, required) a weighted multiple sign template
 ```
 **Request:**
@@ -2241,25 +2236,25 @@ Returns encoded address for the given template id.
  "param" :
  {
    "type": "",                          (string, required) template type
-   (if "type" is "delegate")
+   (if type=delegate)
    "delegate":                          (object, required) a delegate template
    {
      "delegate": "",                    (string, required) delegate public key
      "owner": ""                        (string, required) owner address
    }
-   (if "type" is "fork")
+   (if type=fork)
    "fork":                              (object, required) a new fork template
    {
      "redeem": "",                      (string, required) redeem address
      "fork": ""                         (string, required) fork hash
    }
-   (if "type" is "mint")
+   (if type=mint)
    "mint":                              (object, required) a mint template
    {
      "mint": "",                        (string, required) mint public key
      "spent": ""                        (string, required) spent address
    }
-   (if "type" is "multisig")
+   (if type=multisig)
    "multisig":                          (object, required) a multiple sign template
    {
      "required": 0,                     (int, required) required weight > 0
@@ -2267,7 +2262,7 @@ Returns encoded address for the given template id.
        "key": ""                        (string, required) public key
      ]
    }
-   (if "type" is "weighted")
+   (if type=weighted)
    "weighted":                          (object, required) a weighted multiple sign template
    {
      "required": 0,                     (int, required) required weight
@@ -2307,7 +2302,7 @@ Returns encoded address for the given template id.
 ```
 **Errors:**
 ```
-* {"code":-6,"message":"Invalid parameters,failed to make template"}
+* {"code":-6,"message":"Invalid parameters, failed to make template"}
 * {"code":-6,"message":"Invalid parameter, missing weight"}
 * {"code":-6,"message":"Invalid parameter, missing redeem address"}
 * {"code":-6,"message":"Invalid parameter, missing spent address"}
@@ -2403,8 +2398,9 @@ Otherwise, returns formatted proof-of-work parameters to work on:
 ```
  "result" :
  {
-   (if "prev" is matched)
+   (if prev is matched or block is not generated by POW)
    "result": true|false,                (bool, optional) result
+   (if next block is generated by POW)
    "work":                              (object, optional) work data
    {
      "prevblockhash": "",               (string, required) prev block hash
@@ -2425,7 +2421,7 @@ Otherwise, returns formatted proof-of-work parameters to work on:
 ```
 **Errors:**
 ```
-	none
+* {"code" : -32603, "message" : "The primary chain is invalid."}
 ```
 ##### [Back to top](#commands)
 ---
@@ -2466,7 +2462,11 @@ Return hash of new block.
 ```
 **Errors:**
 ```
-	none
+* {"code" : -4, "message" : "Invalid spent address"}
+* {"code" : -4, "message" : "Invalid private key"}
+* {"code" : -4, "message" : "Invalid mint template"}
+* {"code" : -6, "message" : "Block rejected : operation failed"}
+* {"code" : -6, "message" : "Block rejected : block proof-of-work is invalid"}
 ```
 ##### [Back to top](#commands)
 ---
