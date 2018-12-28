@@ -7,20 +7,40 @@
 ### 制作镜像
 
 ```sh
-cd $workbench/FnFnCoreWallet/
+cd $workbench/FnFnCoreWallet/docker
 sudo docker build --rm -f "Dockerfile" -t fnfncorewallet:latest .
 ```
 
 ### 启动容器
 
+启动容器但是不起动multiverse应用：
+
 ```sh
-sudo docker run --rm -d -p 4306:3306/tcp -p 43060:33060/tcp -p 7811:6811/tcp -p 7812:6812/tcp -p 7815:6815/tcp fnfncorewallet:latest
+sudo docker run --rm -d --name fnfn -v $(pwd)/fnfn:/home/fnfn -v $(pwd)/data:/var/lib/mysql -p 4306:3306 fnfncorewallet:latest tail -f /dev/null
+```
+
+启动容器并启动multiverse：
+
+```sh
+sudo docker run --rm -d --name fnfn -v $(pwd)/fnfn:/home/fnfn -v $(pwd)/data:/var/lib/mysql -p 4306:3306 fnfncorewallet:latest
+```
+
+启动容器但不手动映射host存储：
+
+```sh
+sudo docker run -d --name fnfn -p 4306:3306 fnfncorewallet:latest tail -f /dev/null
 ```
 
 ### 进入容器
 
 ```sh
-sudo docker exec -it 587eae6c86f1c10953a6208f5da8aa6d52bb0a313a78a18d64c5f8bafc59c257 /bin/sh -c "[ -e /bin/bash ] && /bin/bash || /bin/sh"
+sudo docker exec -it fnfn /bin/sh -c "[ -e /bin/bash ] && /bin/bash || /bin/sh"
+```
+
+### 退出容器
+
+```sh
+sudo docker container stop fnfn
 ```
 
 ## 超级节点测试
