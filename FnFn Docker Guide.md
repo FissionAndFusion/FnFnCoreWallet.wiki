@@ -28,10 +28,16 @@ sudo docker pull fissionandfusion/fnfncorewallet
 sudo docker run --rm -d --name fnfn -v $(pwd)/fnfn:/home/fnfn -v $(pwd)/data:/var/lib/mysql -p 4306:3306 fissionandfusion/fnfncorewallet:latest tail -f /dev/null
 ```
 
-启动容器并启动multiverse：
+启动容器并按默认配置启动multiverse：
 
 ```sh
 sudo docker run --rm -d --name fnfn -v $(pwd)/fnfn:/home/fnfn -v $(pwd)/data:/var/lib/mysql -p 4306:3306 fissionandfusion/fnfncorewallet:latest
+```
+
+启动容器并按命令行启动multiverse：
+
+```sh
+sudo docker run --rm -d --name fnfn -v $(pwd)/fnfn:/home/fnfn -v $(pwd)/data:/var/lib/mysql -p 4306:3306 fissionandfusion/fnfncorewallet:latest multiverse -addnode=192.168.199.50 -port=6811
 ```
 
 启动容器但不手动映射host存储：
