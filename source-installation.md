@@ -4,6 +4,7 @@
 
 # Build
 - [Ubuntu16.04/18.04](#ubuntu16041804)
+- [CentOS 6.5](#centos-65)
 - [CentOS 7](#centos-7)
 - [MacOSX](#macosx)
 - ~~[Windows 10 (mingw-w64)](#windows-10-mingw-w64)~~(Not support now)
@@ -66,6 +67,67 @@ sudo ./b2 install
  - Uninstall older version.
  - rpm -Uvh https://dev.mysql.com/get/mysql80-community-release-el7-1.noarch.rpm
  - yum install -y mysql-community-server mysql-community-devel
+
+### CentOS Build
+```shell
+cd FnFnCoreWallet
+./INSTALL.sh
+./multiverse -help
+```
+
+## CentOS 6.5
+
+### Required tools and libraries
+ - sudo rpm -Uvh https://dl.fedoraproject.org/pub/epel/epel-release-latest-6.noarch.rpm
+ - sudo yum install -y git cmake3 openssl-devel readline-devel 
+ - sudo ln -s /usr/bin/cmake3 /usr/bin/cmake 
+
+#### protobuf (version >= 3.3.0)
+ - wget https://github.com/protocolbuffers/protobuf/releases/download/v3.3.0/protobuf-cpp-3.3.0.tar.gz
+ - tar -xzvf protobuf-cpp-3.3.0.tar.gz
+ - cd protobuf-3.3.0
+ - ./configure --prefix=/usr --libdir=/usr/lib64
+ - make -j8
+ - sudo make install
+
+#### libsodium-devel (version >= 1.0.8)
+ - sudo rpm -Uvh http://repo.iotti.biz/CentOS/6/noarch/lux-release-6-3.noarch.rpm
+ - yum update -y
+ - sudo yum install -y libsodium-devel
+
+#### boost (version >= 1.58.0). If there is no boost or older version, you must download and compile from source ---> [Download](https://www.boost.org/users/download/)
+ - wget https://sourceforge.net/projects/boost/files/boost/1.58.0/boost_1_58_0.tar.gz/download -O boost_1_58_0.tar.gz
+ - tar -xzf boost_1_58_0.tar.gz
+ - cd boost_1_58_0
+ - ./bootstrap.sh
+ - sudo ./b2 install
+
+#### MySQL (version >= 5.7.20). If there is no mysql or older version
+ - sudo yum remove mysql*
+ - wget dev.mysql.com/get/mysql-community-release-el6-5.noarch.rpm
+ - sudo yum install mysql-community-release-el6-5.noarch.rpm
+ - sudo vim /etc/yum.repos.d/mysql-community.repo
+  ```
+  [mysql...]
+  enabled=0
+  [mysql57-community-dmr]
+  enabled=1
+  ```
+ - sudo yum install -y mysql-community-server mysql-community-devel
+ - sudo rm -rf /var/lib/mysql
+ - mysqld --initialize --user=mysql
+ - service mysqld start
+
+#### GCC
+ - sudo yum install centos-release-scl-rh
+ - sudo yum install -y devtoolset-7-gcc devtoolset-7-gcc-c++
+ - echo "source /opt/rh/devtoolset-7/enable" >> /etc/bashrc
+ - source /etc/bashrc
+
+#### python2.7
+ - yum install centos-release-scl-rh
+ - yum install python27-python
+ - echo "source /opt/rh/python27/enable" >> /etc/bashrc
 
 ### CentOS Build
 ```shell
