@@ -2610,7 +2610,7 @@ Options:
  2. If key is locked, [unlockkey](#unlockkey)
  3. If no public key address, [getpubkeyaddress](#getpubkeyaddress)
  4. In `multiverse.conf` or your custom config file, set *mpvsskey* = `private key`, *mpvssaddress* = `pubkey address`(**NOTICE**: *mpvsskey* must ***not*** be the private key of *mpvssaddress*)
- 5. Create delegate template: [Create template](#create-template)(*type* = "delegate", *delegate* = `public key` of *mpvsskey* in step 4, *owner* = `pubkey address` of *mpvssaddress* in step 4), will return a `template address`
+ 5. Create delegate template: [Create template](#create-template)(*type* = "delegate", *delegate* = `public key address` of *mpvsskey* in step 4, *owner* = `pubkey address` of *mpvssaddress* in step 4), will return a `template address`
 6. Create transaction: [Create Transaction](#create-transaction)(*to*=`template address` in step 5, *amount* >= 2% of 745000000)
 
 ##### [Back to top](#introduction)
