@@ -790,7 +790,7 @@ message VPeerNetEvent
 
 | 远程函数        | 参数对象           | 返回值对象         | 实现者           | 调用者          |
 | --------------- | ------------------ | ------------------ | ---------------- | --------------- |
-| sendevent | VPeerNetEvent | null | DPOS Node        | Fork Node       
+| sendevent | VPeerNetEvent | null | DPOS Node        | Fork Node       |
 | sendevent       | VPeerNetEvent       | null       | Fork Node-Master | Fork Node-Slave |
 
 1. **sendevent**：当节点的虚拟PeerNet产生各种事件，需要通过该函数向上传递通知信息到DPOS节点发送到P2P网络或者如果满足自身节点的分支白名单就给自身的NetChannel进行处理。

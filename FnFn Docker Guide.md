@@ -58,35 +58,5 @@ sudo docker exec -it fnfn /bin/sh -c "[ -e /bin/bash ] && /bin/bash || /bin/sh"
 sudo docker container stop fnfn
 ```
 
-## 超级节点测试
 
-超级节点使用docker compose进行编排
-
-### 安装docker-compose
-
-```sh
-sudo pip install -U docker-compose
-```
-
-### 本地生成multiverse镜像
-
-```sh
-cd $workbench/FnFnCoreWallet/docker
-sudo docker-compose build
-```
-
-### 生成mysql镜像并运行db容器
-
-```sh
-cd $workbench/FnFnCoreWallet/docker
-sudo docker-compose up db
-```
-
-该mysql实例的访问地址为：127.0.0.1:13309，root无密码登录。
-
-### 运行节点
-
-```sh
-sudo docker-compose up root
-```
 
