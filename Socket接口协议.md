@@ -515,7 +515,7 @@ message Transaction
             PREFIX_NULL = 0;
             PREFIX_PUBKEY = 1;
             PREFIX_TEMPLATE = 2;
-            PREFIX_MAX = 3;
+            //PREFIX_MAX = 3;
         }
         uint32 prefix = 1;
         bytes data = 2;
