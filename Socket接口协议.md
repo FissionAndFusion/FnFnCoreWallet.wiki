@@ -497,16 +497,17 @@ syntax = "proto3";
 package lws;
 message Transaction 
 {
-	uint32 nVersion = 1; //版本号,目前交易版本为 0x0001
+    uint32 nVersion = 1; //版本号,目前交易版本为 0x0001
     uint32 nType = 2; //类型, 区分公钥地址交易、模板地址交易、即时业务交易和跨分支交易
-    uint32 nLockUntil = 3; //交易冻结至高度为 nLockUntil 区块
-    bytes hashAnchor = 4; //交易有效起始区块 HASH
+    uint32 nTimeStamp = 3; //交易产生时间
+    uint32 nLockUntil = 4; //交易冻结至高度为 nLockUntil 区块
+    bytes hashAnchor = 5; //交易有效起始区块 HASH
     message CTxIn
     {
         bytes hash = 1;
         uint32 n = 2;
     }
-    repeated CTxIn vInput = 5; //前序交易输出列表,包含前序交易 ID 和输出点序号
+    repeated CTxIn vInput = 6; //前序交易输出列表,包含前序交易 ID 和输出点序号
     message CDestination
     {
         enum PREFIX
@@ -520,13 +521,13 @@ message Transaction
         bytes data = 2;
         uint32 size = 3; //设置为33
     }
-    CDestination cDestination = 6; //输出地址
-    int64 nAmount = 7; //输出金额
-    int64 nTxFee = 8; //网络交易费
-    bytes vchData = 9; //输出参数(模板地址参数、跨分支交易共轭交易)
-    bytes vchSig = 10; //交易签名
-    bytes hash = 11; //当前tx hash
-    int64 nChange = 12; //余额 
+    CDestination cDestination = 7; //输出地址
+    int64 nAmount = 8; //输出金额
+    int64 nTxFee = 9; //网络交易费
+    bytes vchData = 10; //输出参数(模板地址参数、跨分支交易共轭交易)
+    bytes vchSig = 11; //交易签名
+    bytes hash = 12; //当前tx hash
+    int64 nChange = 13; //余额 
 }
 ```
 
@@ -614,24 +615,25 @@ message SendTxArg
 | ----------- | ------------- | --------------- | ---------------- | ------------------------------------------- |
 | 1           | nVersion      | uint16          | 2 byte           | 版本号                                      |
 | 2           | nType         | uint16          | 2 byte           | 类型                                        |
-| 3           | nLockUntil    | uint32          | 4 byte           | 冻结高度                                    |
-| 4           | hashAnchor    | uint256         | 32 byte          | 有效交易起始hash                            |
-| 5`**`       | size0         | uint8           | 1 byte           | 序列长度，第6项数据为vInput序列             |
+| 3           | nTimeStamp    | uint32          | 4 byte           | 交易创建时间戳                              |
+| 4           | nLockUntil    | uint32          | 4 byte           | 冻结高度                                    |
+| 5           | hashAnchor    | uint256         | 32 byte          | 有效交易起始hash                            |
+| 6`**`       | size0         | uint8           | 1 byte           | 序列长度，第6项数据为vInput序列             |
 | ...         |               | uint8           | 0~8 byte         |                                             |
-| 6（vInput） | hash + n      | uint256 & uint8 | size0 * (32 + 1) | 序列中单项的分布，包括前序输入的hash和索引n |
-| 7（sendTo） | prefix + data | uint8 & uint256 | 1 + 32 byte      | 目标地址的前缀（标识地址类型） + 地址       |
-| 8           | nAmount       | int64           | 8 byte           | 交易金额                                    |
-| 9           | nTxFee        | int64           | 8 byte           | 交易费                                      |
-| 10`**`      | size1         | uint8           | 1 byte           | 序列长度，第11项数据为字节序列              |
+| 7（vInput） | hash + n      | uint256 & uint8 | size0 * (32 + 1) | 序列中单项的分布，包括前序输入的hash和索引n |
+| 8（sendTo） | prefix + data | uint8 & uint256 | 1 + 32 byte      | 目标地址的前缀（标识地址类型） + 地址       |
+| 9           | nAmount       | int64           | 8 byte           | 交易金额                                    |
+| 10          | nTxFee        | int64           | 8 byte           | 交易费                                      |
+| 11`**`      | size1         | uint8           | 1 byte           | 序列长度，第11项数据为字节序列              |
 | ...         |               | uint8           | 0~8 byte         |                                             |
-| 11          | vchData       | bytes           | size1 * 1 byte   | 交易携带的数据                              |
-| 12`**`      | size2         | uint8           | 1 byte           | 序列长度，第13项数据为字节序列              |
+| 12          | vchData       | bytes           | size1 * 1 byte   | 交易携带的数据                              |
+| 13`**`      | size2         | uint8           | 1 byte           | 序列长度，第13项数据为字节序列              |
 | ...         |               | uint8           | 0~8 byte         |                                             |
-| 13          | vchSig        | bytes           | size2 * 1 byte   | 签名                                        |
+| 14          | vchSig        | bytes           | size2 * 1 byte   | 签名                                        |
 
 `**`：size（n）标识相邻后续字段的数据项的数目（size0标识vInput数目，size1、size2分别标识vchData和vchSig的存储字节数），先读取1 byte，若小于253时 ，则该序列长度即为该值; 若等于253则继续读取后2 byte，将后2 byte的数值与253相加则为该序列的长度;若等于254则继续读取后4 byte，将后4 byte的数值与254相加则为该序列的长度;若等于255则继续读取后8 byte，将后8 byte的数值与255相加则为该序列的长度。
 
-字节序列示意：`2 byte "nVersion"|2 byte "nType"|4 byte "nLockUntil"|32 byte "hashAnchor"|1～9 byte "size0"|32 byte "hash"|1 byte "n"|......|1 byte "prefix"|32 byte "data"|8 byte "nAmount"|8 byte "nTxFee"|1～9 byte "size1"|1 byte|......|1～9 byte "size2"|1 byte|......`
+字节序列示意：`2 byte "nVersion"|2 byte "nType"|4 byte "nTimeStamp"|4 byte "nLockUntil"|32 byte "hashAnchor"|1～9 byte "size0"|32 byte "hash"|1 byte "n"|......|1 byte "prefix"|32 byte "data"|8 byte "nAmount"|8 byte "nTxFee"|1～9 byte "size1"|1 byte|......|1～9 byte "size2"|1 byte|......`
 
 实例，从模板地址`20g0cmxw8jx1yjerwxdcr96awkk5g4rb82secma96dh565xrfrbh35yg5` 发送1个token到钱包地址`1v4zhq1f93kpmgtxsdg2dzk4c7zs33w2j50wfyw5vtpp8mvwbdg4gcq9c`的已签名hex：`01000000000000004cee0137f785fb006e58ff1b9295dc00df21c10686dc25f39076641dacb1158a01fa03c95ed1ff4b3361e1363f86086c4705a29c14b366a6d2b434792bb15020f50101d93f1b85e91ced486bb96c04dfcc8c3ff231f0522838ff70bbd5ac8a6f8b6c0940420f0000000000640000000000000000810eedd2ff9edde5c8317a66817e4c52191cad131f9bd611dd998ea95779d061ac01d93f1b85e91ced486bb96c04dfcc8c3ff231f0522838ff70bbd5ac8a6f8b6c090cacf1b3dc268eb041da1a73d5de5f5c97902cd79723cf8365fd2e7cfdaf6b370fd8ef8ccccf81c2a6124379ca224fbdc56acddd211fcb90b507ed6a6a731c09`
 
