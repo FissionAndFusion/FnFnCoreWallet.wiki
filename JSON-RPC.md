@@ -2598,20 +2598,32 @@ Options:
    2. [importtemplate](#importtemplate)
 
 ### Create fork
- 1. If no key, [Create Key](#create-key)
- 2. If key is locked, [unlockkey](#unlockkey)
- 3. If no public key address, [getpubkeyaddress](#getpubkeyaddress)
- 4. Create fork data： [makeorigin](#makeorigin), will return a new fork origin `block hash` and a `data`
- 5. Create fork template: [Create template](#create-template)(`type` = *"fork"*, `fork` = *the block hash* in step 4), will return a `template address`
-6. Create transaction: [Create Transaction](#create-transaction)(`to` = *the template address* in step 5, `data` = *the data* in step 4)
+ 1. Create fork data： [makeorigin](#makeorigin), will return a new fork origin **BLOCK HASH** and a **DATA**
+ 2. Create fork template: [Create template](#create-template)(`type` = **"fork"**, `fork` = **BLOCK HASH** in step 1), will return a **TEMPLATE ADDRESS**
+ 3. Create transaction: [Create Transaction](#create-transaction)(`to` = **TEMPLATE ADDRESS** in step 2, `data` = **DATA** in step 1)
 
 ### Create DPOS
- 1. Create a new key by [getnewkey](#getnewkey) called *dpos owner key*
- 2. Create a pair of key by [makekeypair](#makekeypair) called *dpos signature key*
- 3. If *dpos owner* is locked, [unlockkey](#unlockkey)
- 4. Get address of *dpos owner* by [getpubkeyaddress](#getpubkeyaddress) called *dpos owner address*
- 5. In `multiverse.conf` or your custom config file, set `mpvsskey` = the private key of *dpos signature key* in step 2, `mpvssaddress` = *dpos owner address* in step 4(**NOTICE**: `mpvsskey` must **not** be the private key of `mpvssaddress`)
- 6. Create delegate template: [Create template](#create-template)(`type` = *"delegate"*, `delegate` = the public key of *dpos signature key* in step 2, `owner` = *dpos owner address* in step 2), will return a `template address`
-6. Create transaction: [Create Transaction](#create-transaction)(`from` = *dpos owner address* in step 2, `to` = *the template address* in step 5, `amount` >= 2% of 745000000)
+ 1. Create a new key by [getnewkey](#getnewkey) called **DPOS OWNER KEY**
+ 2. Create a pair of key by [makekeypair](#makekeypair) called **DPOS SIGNATURE KEY**
+ 3. If **DPOS OWNER KEY** is locked, [unlockkey](#unlockkey)
+ 4. Get address of **DPOS OWNER KEY** by [getpubkeyaddress](#getpubkeyaddress) called **DPOS OWNER ADDRESS**
+ 5. In `multiverse.conf` or your custom config file, set `mpvsskey` = the private key of **DPOS SIGNATURE KEY** in step 2, `mpvssaddress` = **DPOS OWNER ADDRESS** in step 4(**NOTICE**: `mpvsskey` must **not** be the private key of `mpvssaddress`)
+ 6. Create delegate template: [Create template](#create-template)(`type` = **"delegate"**, `delegate` = the public key of **DPOS SIGNATURE KEY** in step 2, `owner` = **DPOS OWNER ADDRESS** in step 4), will return a **TEMPLATE ADDRESS**
+ 7. Create transaction: [Create Transaction](#create-transaction)(`from` = **DPOS OWNER ADDRESS** in step 2, `to` = **TEMPLATE ADDRESS** in step 5, `amount` >= 2% of 745000000)
+
+### Create multisig
+ 1. Prepare at least two public key by [Create Key](create-key) or from other wallet, called *KEY SET*
+ 2. Create multisig template: [Create template](#create-template)(`type` = **"multisig"**, `required` = a number means how many weight of signature at least could send a transaction(the number is between 1 and min(255, the sum of **KEY SET**)), `pubkeys` = array of **KEY SET** in step 1), will return a **TEMPLATE ADDRESS**(**NOTICE**: the weight of every key in **KEY SET** is step 1)
+ 3. Send a transaction to the **TEMPLATE ADDRESS** like common transaction.
+ 4. Send a transaction from the **TEMPLATE ADDRESS**:  
+   4.1 Create a transaction by [createtransaction](#createtransaction)(`from` = **TEMPLATE ADDRESS**), will return a **TRANSACTION RAW DATA**  
+   4.2 Ensure there exists at least one key of **KEY SET** in wallet, and [unlocked](#unlockkey). Sign the transaction by [signtransaction](#signtransaction)(`txdata` = **TRANSACTION RAW DATA**), will return a **SIGNED TRANSACTION RAW DATA** and bool value **COMPLATE** means the sum of signed keys weight is equal or greater than `required` of template.
+   4.3 If **COMPLATE** is `false`, take **SIGNED TRANSACTION RAW DATA** as **TRANSACTION RAW DATA** to another wallet which exists another key of **KEY SET** to repeat from previous step. If **COMPLATE** is `true`, send transaction by [sendtransaction](#sendtransaction)(`txdata` = **SIGNED TRANSACTION RAW DATA**)
+
+### Create weighted-multisig
+ 1. like step 1 of [Create multisig](create-multisig)
+ 2. Create weighed template: [Create template](#create-template)(`type` = **"weighted"**, `required` like the step 2 of [Create multisig](create-multisig), `pubkeys` = array of key and weighted(between [1, 255] in **KEY SET** in step 1), will return a **TEMPLATE ADDRESS**(**NOTICE**: the weight of every key in **KEY SET** is step 1)
+ 3. like step 3 of [Create multisig](create-multisig)
+ 4. like step 4 of [Create multisig](create-multisig)
 
 ##### [Back to top](#introduction)
