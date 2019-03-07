@@ -2606,11 +2606,12 @@ Options:
 6. Create transaction: [Create Transaction](#create-transaction)(`to` = *the template address* in step 5, `data` = *the data* in step 4)
 
 ### Create DPOS
- 1. If no key, [Create Key](#create-key)
- 2. If key is locked, [unlockkey](#unlockkey)
- 3. If no public key address, [getpubkeyaddress](#getpubkeyaddress)
- 4. In `multiverse.conf` or your custom config file, set `mpvsskey` = *a private key*, `mpvssaddress` = *a pubkey address*(**NOTICE**: `mpvsskey` must **not** be the private key of `mpvssaddress`)
- 5. Create delegate template: [Create template](#create-template)(`type` = *"delegate"*, `delegate` = *the public key address* of `mpvsskey` in step 4, `owner` = *the pubkey address* of `mpvssaddress` in step 4), will return a `template address`
-6. Create transaction: [Create Transaction](#create-transaction)(`to` = *the template address* in step 5, `amount` >= 2% of 745000000)
+ 1. Create a new key by [getnewkey](#getnewkey) called *dpos owner key*
+ 2. Create a pair of key by [makekeypair](#makekeypair) called *dpos signature key*
+ 3. If *dpos owner* is locked, [unlockkey](#unlockkey)
+ 4. Get address of *dpos owner* by [getpubkeyaddress](#getpubkeyaddress) called *dpos owner address*
+ 5. In `multiverse.conf` or your custom config file, set `mpvsskey` = the private key of *dpos signature key* in step 2, `mpvssaddress` = *dpos owner address* in step 4(**NOTICE**: `mpvsskey` must **not** be the private key of `mpvssaddress`)
+ 6. Create delegate template: [Create template](#create-template)(`type` = *"delegate"*, `delegate` = the public key of *dpos signature key* in step 2, `owner` = *dpos owner address* in step 2), will return a `template address`
+6. Create transaction: [Create Transaction](#create-transaction)(`from` = *dpos owner address* in step 2, `to` = *the template address* in step 5, `amount` >= 2% of 745000000)
 
 ##### [Back to top](#introduction)
