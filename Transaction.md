@@ -24,11 +24,11 @@ FnFn链采用与比特币一致的 [UTXO 模型](http://8btc.com/article-4381-1.
 ```cpp
     enum 
     {
-        TX_TOKEN    = 0x0000,  // 待定
-        TX_CERT     = 0xff00,  // 待定
-        TX_GENESIS  = 0x0100,  // 创世区块需要打包的交易
-        TX_STAKE    = 0x0200,  // 代表普通的转账交易？  待定
-        TX_WORK     = 0x0300,  // PoW共识算法生成的块打包的交易
+        TX_TOKEN    = 0x0000,  // 常规的代币交易
+        TX_CERT     = 0xff00,  // 委托交易
+        TX_GENESIS  = 0x0100,  // 创世区块的coinbase交易
+        TX_STAKE    = 0x0200,  // DPOS共识出块的coinbase交易
+        TX_WORK     = 0x0300,  // POw共识出块的coinbase交易
     };
 ```
 2. hashAnchor字段，用于指明当前交易适用于特定一个或多个分支。
