@@ -2622,7 +2622,7 @@ Options:
 
 ### Create weighted-multisig
  1. like step 1 of [Create multisig](create-multisig)
- 2. Create weighed template: [Create template](#create-template)(`type` = **"weighted"**, `required` like the step 2 of [Create multisig](create-multisig), `pubkeys` = array of key and weighted(between [1, 255] in **KEY SET** in step 1), will return a **TEMPLATE ADDRESS**(**NOTICE**: the weight of every key in **KEY SET** is step 1)
+ 2. Create weighed template: [Create template](#create-template)(`type` = **"weighted"**, `required` like the step 2 of [Create multisig](create-multisig), `pubkeys` = array of `key`(in **KEY SET** in step 1) and it's `weighted`(between [1, 255]), will return a **TEMPLATE ADDRESS**
  3. like step 3 of [Create multisig](create-multisig)
  4. like step 4 of [Create multisig](create-multisig)
 
