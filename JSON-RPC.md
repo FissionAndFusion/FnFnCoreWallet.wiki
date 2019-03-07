@@ -2612,7 +2612,7 @@ Options:
  7. Create transaction: [Create Transaction](#create-transaction)(`from` = **DPOS OWNER ADDRESS** in step 2, `to` = **TEMPLATE ADDRESS** in step 5, `amount` >= 2% of 745000000)
 
 ### Create multisig
- 1. Prepare at least two public key by [Create Key](create-key) or from other wallet, called *KEY SET*
+ 1. Prepare at least two public key by [Create Key](create-key) or from other wallet, called **KEY SET**
  2. Create multisig template: [Create template](#create-template)(`type` = **"multisig"**, `required` = a number means how many weight of signature at least could send a transaction(the number is between 1 and min(255, the sum of **KEY SET**)), `pubkeys` = array of **KEY SET** in step 1), will return a **TEMPLATE ADDRESS**(**NOTICE**: the weight of every key in **KEY SET** is step 1)
  3. Send a transaction to the **TEMPLATE ADDRESS** like common transaction.
  4. Send a transaction from the **TEMPLATE ADDRESS**:  
