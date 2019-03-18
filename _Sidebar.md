@@ -11,7 +11,7 @@
 * [[系统主要模块说明|系统主要模块说明]]
 * [[Block|Block]]
 * [[Transaction|Transaction]]
-* [通用Tx vchData系列化定义|通用Tx vchData系列化定义]
+* [[通用Tx vchData系列化定义|通用Tx vchData系列化定义]]
 * [[Pow|POW and Minting]]
 * [[Networking|Network]]
 * [[Socket接口协议|Socket接口协议]]
