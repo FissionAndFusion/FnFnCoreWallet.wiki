@@ -3,7 +3,7 @@
 [[User guide|User Guide]]
 
 * [[Source installation|source installation]]
-* [[FnFn Docker Guide|FnFn Docker Guide]]
+* [[Docker Guide|FnFn Docker Guide]]
 * [[Json RPC|JSON RPC]]
 
 Tech stack
