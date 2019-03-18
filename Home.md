@@ -8,8 +8,10 @@ Github:[https://github.com/FissionAndFusion/FnFnCoreWalle](https://github.com/Fi
 
 白皮书下载:[https://github.com/FissionAndFusion/FnFnWhitePaper](https://github.com/FissionAndFusion/FnFnWhitePaper)
 
-## FnFn节点网络拓扑
+## FnFn节点拓扑
 
 ![](img/topoloy1.png)
+
+级联扩展
 
 ![](img/topoloy2.png)
