@@ -4,7 +4,7 @@
 
 官方网站:[https://www.fnfn.io/](https://www.fnfn.io/)
 
-Github:[https://github.com/FissionAndFusion/FnFnCoreWalle](https://github.com/FissionAndFusion/FnFnCoreWalle)
+Github:[https://github.com/FissionAndFusion/FnFnCoreWallet](https://github.com/FissionAndFusion/FnFnCoreWallet)
 
 白皮书下载:[https://github.com/FissionAndFusion/FnFnWhitePaper](https://github.com/FissionAndFusion/FnFnWhitePaper)
 
