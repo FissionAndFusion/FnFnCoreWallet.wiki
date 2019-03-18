@@ -6,7 +6,7 @@
 * [[FnFn Docker Guide|FnFn Docker Guide]]
 * [[Json RPC|JSON RPC]]
 
-[[Tech stack|]]
+Tech stack
 
 * [[系统主要模块说明|系统主要模块说明]]
 * [[Block|Block]]
@@ -16,7 +16,7 @@
 * [[Networking|Network]]
 * [[Socket接口协议|Socket接口协议]]
 
-[[Other]]
+Other
 
 * [[FAQ|FAQ]]
 * [[Socket API 性能测试|Socket API 性能测试]]
