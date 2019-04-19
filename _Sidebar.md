@@ -5,6 +5,7 @@
 * [[Source installation|source installation]]
 * [[Docker Guide|FnFn Docker Guide]]
 * [[Json RPC|JSON RPC]]
+* [[Super Node Guide|super node guide]]
 
 Tech stack
 
