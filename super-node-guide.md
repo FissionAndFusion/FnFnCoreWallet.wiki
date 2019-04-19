@@ -31,6 +31,7 @@ luashell stop 0 0
 这样DPoS节点就停止了。为什么要停止？ 因为默认创建的DPoS节点是没有关于超级节点的相关配置的，我们必须添加超级节点的配置重新启动才能生效。
 
 （2）配置DPoS根节点
+
 把以下配置添加到根节点的datadir目录下的multiverse.conf文件
 ```conf
 enablesupernode
@@ -44,16 +45,19 @@ dbpallowip=*.*.*.*
 - dbpallowip指定dbp允许接入的IP白名单，以模式匹配来指定网段和特定IP
 
 （3） 启动DPoS根节点
+
 添加完毕配置以后，运行以下命令重新启动DPoS节点：
 luashell exec run 0 0
 
 ##### Fork节点搭建
 
 （1） 创建默认的Fork节点
+
 luashell exec new 1 1
 luashell stop 1 1 
 
 (2) 配置Fork节点
+
 把以下配置添加到Fork节点的datadir目录下的multiverse.conf文件
 
 ```conf
@@ -79,6 +83,7 @@ parentnode=localhost:6815
 - parentnode指定连接父级节点的IP以及端口（也可以是域名及端口）。父级节点可以是Fork Node，也可以是Root Node。 因为拓扑结构是树型的。
 
 （3） 启动Fork节点
+
 添加完毕配置以后，运行以下命令重新启动Fork节点：
 luashell exec run 1 1
 
