@@ -1224,17 +1224,17 @@ Returns encoded address for the given template id.
    "multisig":                          (object, required) a multiple sign template
    {
      "required": 0,                     (int, required) required weight > 0
-     [
-       "key": ""                        (string, required) public key
+     "pubkeys": [                       (array, required) public keys
+        "",
+        ""                              (string, required) public key
      ]
    }
    (if type=weighted)
    "weighted":                          (object, required) a weighted multiple sign template
    {
      "required": 0,                     (int, required) required weight
-     [
-       "pubkey":                        (object, required) public key
-       {
+      "pubkeys": [                      (array, required) public keys
+       {                                (object, required) public key
          "key": "",                     (string, required) public key
          "weight": 0                    (int, required) weight
        }
